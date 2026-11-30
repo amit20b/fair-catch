@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-E7DO2nmdoxy3iznuD8mYUF95Tfrzw8GdA++jYte8ASQ=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzNeh41dpTEiSM/Xqtf9hjTPBIfbw3kHlcn/00p6yt4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -213,6 +213,8 @@ input,select,textarea{font-size:16px!important}
 .cn-l{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card-2)}
 .cn-l span{display:flex;flex-direction:column;min-width:0;align-items:flex-end;text-align:right}.cn-l small{color:var(--muted);font-size:12px}
 .cn-y{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.cn-y .cn-row a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.es-stale.old{border-color:var(--even)}
+.es-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px}.es-steps li>b{display:block;margin-bottom:6px;font-size:14px}.es-steps small{display:block;margin-top:6px;font-size:12.5px}.es-steps .btn{min-height:42px}.es-open{display:inline-flex;align-items:center;text-decoration:none}.es-manual{margin-top:8px}.es-manual summary{cursor:pointer;font-size:13px;color:var(--muted)}.es-manual textarea{width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:inherit;font-size:16px}
 .cn-demo{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--muted)}
 .cn-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-color:var(--accent-line)}
 .off-d{margin:2px 0 6px}.off-d summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--bal);padding:4px 0}
@@ -1956,7 +1958,7 @@ function renderHome(el){
     ['scout','Scouting','Track your targets. Know when to strike','M16 16l4.5 4.5M11 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12'],
     ['waivers','Waivers','The best pickups, and what to bid','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2M19 14v6M16 17h6'],
     ['grades','Trade grades','Who won every trade in your league','M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z']];
-  el.innerHTML=`${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
+  el.innerHTML=`${espnStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
   <button type="button" class="hm-team" data-lsub="overview"><span><b class="hm-name">${esc(me.name)}</b><small>${esc(me.rec||'—')}${pfRk?` · Points #${pfRk}`:''} · Roster #${powerRk}</small>${(()=>{if(!isPro())return '';const O=titleOdds();if(!O||O.late)return '';const x=O.by[me.rid];return x?`<small class="hm-odds">Playoffs <b>${opct(x.po)}</b> · Title <b>${opct(x.ch)}</b></small>`:'';})()}</span>${weak.length?`<em>Needs ${weak.join(', ')}</em>`:'<em class="ok">No holes</em>'}</button>
   ${pushOn()?'':pushCard()}
   ${nAl?`<button type="button" class="hm-alert" data-lsub="overview"><i>${nAl}</i> new in your league: offers and updates <span aria-hidden="true">›</span></button>`:''}
@@ -2553,7 +2555,7 @@ function renderLeague(){
       <div class="idea-f"><span>Your lineup <b class="up">+${fmt(it.myGain)}</b> · Their lineup <b class="${it.thGain>=0?'up':'down'}">${it.thGain>=0?'+':'−'}${fmt(Math.abs(it.thGain))}</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-pitch="l${i}">Pitch</button><button class="btn" type="button" data-load="${i}">Open in Trade builder</button></span></div></li>`;};
   const sw=LEAGUES.length>1?`<div class="lg-switch" role="group" aria-label="Choose league">${LEAGUES.map((l,i)=>`<button type="button" data-lg="${i}" aria-pressed="${l===LEAGUE}"><small>${esc(l.platform||'')}</small>${esc(l.name)}</button>`).join('')}</div>`:'';
   const SEC={
-    overview:()=>`${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
+    overview:()=>`${espnStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
   <div class="box lg-top">
     <div><div class="lg-name">${esc(me.name)}</div><div class="muted">${esc(LEAGUE.name)} · ${N} teams · ${esc(LEAGUE.platform||'Sleeper')}</div></div>
     <div class="lg-stats"><div><span>Record</span><b class="num">${esc(me.rec||'—')}</b></div>${pfRk?`<div><span>Points for</span><b class="num">#${pfRk}</b></div>`:`<div><span>Standing</span><b class="num">${esc(LEAGUE.standing||'—')}</b></div>`}<div><span>Roster strength</span><b class="num">#${powerRk}</b></div></div>
@@ -3054,6 +3056,8 @@ function renderStartSit(el){
 let HQ='home', HSEL=[], HPOS='ANY';
 function openHelper(q){HQ=q||'home';if(HQ==='start'&&!HSEL.length)HSEL=[];document.getElementById('hscrim').hidden=false;document.getElementById('hsheet').hidden=false;document.getElementById('helpFab').hidden=true;renderHelper();}
 document.addEventListener('change',e=>{if(e.target&&(e.target.id==='akP'||e.target.id==='akT')){const v=e.target.value;if(e.target.id==='akP')AK.id=v===''?null:+v;else AK.rid=v===''?null:+v;askRefresh();}});
+document.addEventListener('paste',e=>{if(e.target&&e.target.id==='espnTxt'){const t=(e.clipboardData||window.clipboardData).getData('text');e.preventDefault();espnTakeText(t);}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='espnTxt'&&e.target.value.length>200)espnTakeText(e.target.value);});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='grTeam'){GR_T=e.target.value===''?null:+e.target.value;renderLeague();}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ofTeam'){OFS.rid=e.target.value===''?null:+e.target.value;ofRefresh();}});
 let OF_T=0;
@@ -4616,6 +4620,8 @@ document.addEventListener('click',e=>{
   const cna=t.closest('[data-cnadd]'); if(cna){cnAdd(cna.dataset.cnadd);return;}
   const ya=t.closest('[data-yadd]'); if(ya){yAdd(ya.dataset.yadd);return;}
   if(t.closest('[data-efind]')){espnFind();return;}
+  if(t.closest('[data-epaste]')){espnPaste();return;}
+  if(t.closest('[data-eupd]')&&LEAGUE&&LEAGUE.espn){const c=CONN.find(x=>x.platform==='ESPN'&&String(x.espn)===String(LEAGUE.espn));CN.eL={id:String(LEAGUE.espn),season:String((c&&c.season)||LEAGUE.season||espnSeason())};CN.eq='leagueId='+LEAGUE.espn;CN.eerr='';CN.eleague=null;LGMENU=false;CN.open=true;LSUB='overview';renderLeague();setTimeout(()=>{const b=document.getElementById('espnBox');if(b)b.scrollIntoView({block:'start',behavior:'smooth'});},60);return;}
   const ea=t.closest('[data-eadd]'); if(ea){espnAdd(ea.dataset.eadd);return;}
   if(t.closest('[data-yfind]')){yFind();return;}
   if(t.closest('[data-yout]')){YT.set(null);CN.yleagues=null;CN.yerr='';renderLeague();return;}
@@ -5510,7 +5516,7 @@ async function refreshYahoo(){
 
 // ---------- ESPN: public leagues, read straight from ESPN by the browser (server as a fallback) ----------
 // Switched on after the server update is live; the owner can test before that with localStorage 'faircatch-etest' = 1.
-const ESPN_READY=false;
+const ESPN_READY=true;
 try{if(location.hash==='#espntest'){localStorage.setItem('faircatch-etest','1');history.replaceState(null,'',location.pathname+location.search);}}catch(e){}
 const espnOn=()=>ESPN_READY||isOwner()||(()=>{try{return localStorage.getItem('faircatch-etest')==='1';}catch(e){return false;}})();
 // ESPN blocks requests from servers, so the browser asks ESPN first and the Fair Catch server is the fallback
@@ -5550,12 +5556,30 @@ function espnLeague(d,rid){
   return {id:'espn-'+d.id,espn:d.id,name:cleanName(d.name)||'ESPN league',platform:'ESPN',live:true,week:+d.week||1,fetched:now.slice(0,10),synced:now,s,slots,me:rid,
     median:false,teams,waiver:'',moves:[],hist:[],season:d.season,sched:(d.sched||[]).filter(([w])=>w<=(d.regWeeks||14)),pws:(d.regWeeks||14)+1,pteams:d.pteams||6};
 }
-async function espnFind(){
-  const inp=document.getElementById('espnId'); const raw=inp?inp.value.trim():''; const m=/leagueId=(\d+)/i.exec(raw)||/^(\d{3,12})$/.exec(raw);
-  if(!m){CN.eerr='Paste your ESPN league link or type the league ID (the number after leagueId=).';renderLeague();return;}
-  CN.eq=raw;CN.ebusy=true;CN.eerr='';CN.eleague=null;renderLeague();
-  try{const season=/seasonId=(\d{4})/.exec(raw);CN.eleague=await espnFetch(m[1],season?season[1]:'');}catch(e){CN.eerr=(e&&e.message)||String(e);}
-  CN.ebusy=false;renderLeague();
+// ESPN does not let other sites read its data, so the user opens their league's data on ESPN and pastes it here
+const espnSeason=()=>{const d=new Date();return String(d.getMonth()<2?d.getFullYear()-1:d.getFullYear());};
+function espnParse(raw){const m=/leagueId=(\d+)/i.exec(raw)||/^\s*(\d{3,12})\s*$/.exec(raw);if(!m)return null;const sz=/seasonId=(\d{4})/i.exec(raw);return {id:m[1],season:sz?sz[1]:espnSeason()};}
+const espnDataUrl=(id,season)=>`https://lm-api-reads.fantasy.espn.com/apps/fantasy/ffl/seasons/${season}/segments/0/leagues/${id}?view=mTeam&view=mRoster&view=mSettings&view=mMatchupScore&view=mStatus`;
+function espnFind(){
+  const inp=document.getElementById('espnId'); const raw=inp?inp.value.trim():''; const L=espnParse(raw);
+  if(!L){CN.eerr='Paste your ESPN league link or type the league ID (the number after leagueId=).';renderLeague();return;}
+  CN.eq=raw;CN.eL=L;CN.eerr='';CN.eleague=null;renderLeague();
+}
+function espnTakeText(txt){
+  txt=String(txt||'').trim(); if(!txt){CN.eerr='Nothing to paste yet. Copy all the text on the ESPN page first.';renderLeague();return;}
+  let j=null; try{j=JSON.parse(txt);}catch(e){const a=txt.indexOf('{'),b=txt.lastIndexOf('}');if(a>=0&&b>a){try{j=JSON.parse(txt.slice(a,b+1));}catch(e2){}}}
+  if(!j||typeof j!=='object'){CN.eerr='That is not the ESPN data page. Open it with the button above, select all the text, copy, and paste here.';renderLeague();return;}
+  if(j.messages||j.details||(!j.teams&&!j.settings)){CN.eerr='ESPN did not show this league. If it is private, sign in to ESPN in this same browser and open the data page again.';renderLeague();return;}
+  const d=trimEspn(j); if(!d.teams.length||!d.teams.some(t=>t.p.length)){CN.eerr='The rosters are missing from what you pasted. Copy the whole page (Select all), not just part of it.';renderLeague();return;}
+  CN.eleague=d;CN.eerr='';CN.eL=CN.eL||{id:d.id,season:d.season};
+  // updating a league that is already connected: no need to pick the team again
+  const c=CONN.find(x=>x.platform==='ESPN'&&String(x.espn)===String(d.id));
+  if(c){espnAdd(c.rid);return;}
+  renderLeague();
+}
+async function espnPaste(){
+  try{const t=await navigator.clipboard.readText();espnTakeText(t);}
+  catch(e){CN.eerr='Your browser did not allow reading the clipboard. Long-press the box below and choose Paste.';CN.eshowbox=true;renderLeague();}
 }
 function espnAdd(rid){
   const d=CN.eleague; if(!d) return;
@@ -5563,10 +5587,10 @@ function espnAdd(rid){
   const l=espnLeague(d,+rid), old=LEAGUES.find(x=>String(x.id)===l.id&&x.live);
   if(old){Object.assign(old,l);} else {if(!CONN.length&&!SHOWDEMO) BUILTIN.forEach(b=>{const i=LEAGUES.indexOf(b);if(i>=0)LEAGUES.splice(i,1);}); LEAGUES.unshift(l);}
   if(!CONN.some(c=>c.id===l.id)) CONN.push({platform:'ESPN',id:l.id,espn:d.id,season:d.season,rid:+rid,uname:'ESPN'});
-  saveConn();lgCacheSet(l);CN.open=false;CN.eleague=null;LSUB='overview';useLeague(old||l);toast('Connected '+l.name);
+  saveConn();lgCacheSet(l);CN.open=false;CN.eleague=null;CN.eL=null;CN.eshowbox=false;LSUB=isPhone()?'home':'overview';useLeague(old||l);toast((old?'Updated ':'Connected ')+l.name);
 }
 async function refreshEspn(){
-  if(!espnOn()) return;
+  return; // ESPN blocks background reads; leagues are updated by pasting (see the reminder in My League)
   for(const c of CONN){ if(c.platform!=='ESPN') continue;
     try{const d=await espnFetch(c.espn,c.season);const l=espnLeague(d,c.rid);const ex=LEAGUES.find(x=>x.live&&String(x.id)===c.id);
       if(ex)Object.assign(ex,l);else LEAGUES.unshift(l);lgCacheSet(l);
@@ -5574,13 +5598,24 @@ async function refreshEspn(){
     }catch(e){}
   }
 }
+// an ESPN league is a copy: after 3 days, remind to bring it over again
+function espnStale(){
+  if(!LEAGUE||LEAGUE.platform!=='ESPN')return '';
+  const t=Date.parse(String(LEAGUE.synced||'').replace(' ','T')+':00+02:00'), days=isNaN(t)?99:Math.floor((Date.now()-t)/864e5);
+  const old=days>=3;
+  return `<div class="box cn-banner es-stale${old?' old':''}"><div><b>${old?'Your ESPN rosters are '+days+' days old.':'ESPN rosters from '+esc(String(LEAGUE.synced||'').slice(5,16))+'.'}</b><span class="muted"> ESPN does not update here by itself. Bring it over again in 20 seconds.</span></div><button type="button" class="btn${old?' primary':''}" data-eupd="1">Update from ESPN</button></div>`;
+}
 function espnBox(){
   if(!espnOn()) return `<div class="cn-y"><div class="sh-lbl">ESPN</div><p class="muted" style="margin:0">ESPN leagues are coming very soon.</p></div>`;
-  if(!FC_SITE) return `<div class="cn-y"><div class="sh-lbl">ESPN</div><p class="muted">Connecting ESPN works on the Fair Catch website.</p></div>`;
-  const d=CN.eleague;
-  return `<div class="cn-y"><div class="sh-lbl">ESPN</div>
-    <p class="muted" style="margin:0 0 10px">Paste your league link from ESPN (or type the league ID). Works for leagues that are viewable to the public. No ESPN password, ever.</p>
-    <div class="cn-row"><label class="sr" for="espnId">ESPN league link or ID</label><input id="espnId" type="text" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="fantasy.espn.com/football/league?leagueId=…" value="${esc(CN.eq||'')}"><button type="button" class="btn primary" data-efind="1" ${CN.ebusy?'disabled':''}>${CN.ebusy?'Looking…':'Find'}</button></div>
+  const d=CN.eleague, L=CN.eL;
+  return `<div class="cn-y" id="espnBox"><div class="sh-lbl">ESPN</div>
+    <p class="muted" style="margin:0 0 10px">ESPN does not let other sites read leagues, so you bring it over in three quick steps. Works for public and private leagues. No ESPN password, ever.</p>
+    <ol class="es-steps">
+      <li><b>Your league</b><div class="cn-row"><label class="sr" for="espnId">ESPN league link or ID</label><input id="espnId" type="text" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="fantasy.espn.com/football/league?leagueId=…" value="${esc(CN.eq||'')}"><button type="button" class="btn${L?'':' primary'}" data-efind="1">${L?'Change':'Next'}</button></div></li>
+      ${L?`<li><b>Open your league data on ESPN</b><a class="btn primary es-open" href="${esc(espnDataUrl(L.id,L.season))}" target="_blank" rel="noopener">Open my ESPN data ↗</a><small class="muted">A page full of text opens. Private league? Sign in to ESPN in this browser first.</small></li>
+      <li><b>Select all the text, copy, and come back</b><small class="muted">Phone: long-press the text, Select All, Copy. Computer: Ctrl+A (⌘A), then Ctrl+C (⌘C).</small><button type="button" class="btn primary" data-epaste="1">Paste from ESPN</button>
+        <details class="es-manual"${CN.eshowbox?' open':''}><summary>Paste by hand</summary><textarea id="espnTxt" rows="3" placeholder="Long-press here and choose Paste"></textarea></details></li>`:''}
+    </ol>
     ${CN.eerr?`<p class="o-err" style="margin:10px 0 0">${esc(CN.eerr)}</p>`:''}
     ${d?`<div class="sh-lbl">${esc(d.name)}: which team is yours?</div><ul class="cn-list">${d.teams.map(t=>`<li class="cn-l"><span><b>${esc(cleanName(t.name))}</b><small>${t.rec[0]}-${t.rec[1]} · ${t.p.length} players</small></span><button type="button" class="btn primary" data-eadd="${t.rid}">This is me</button></li>`).join('')}</ul>`:''}</div>`;
 }
