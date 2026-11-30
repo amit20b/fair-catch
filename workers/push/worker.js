@@ -13,6 +13,8 @@
    (the settings the app syncs) to know each user's Scouting list and leagues. Its own tables start with push_. */
 
 const SITE = 'https://amit20b.github.io/fair-catch/';
+// only the real browser push services: the server never posts to any other address
+const PUSH_HOST = /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
 const APP_ORIGINS = ['https://amit20b.github.io', 'https://faircatchapp.com', 'https://www.faircatchapp.com', 'https://faircatch.app'];
 const enc = new TextEncoder();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -72,6 +74,7 @@ async function jwt(aud, priv) {
   return h + '.' + c + '.' + b64u(sig);
 }
 async function send(D, keys, sub, msg) {
+  if (!PUSH_HOST.test(sub.endpoint || '')) return 0;
   const body = await encrypt(sub, JSON.stringify(msg));
   const r = await fetch(sub.endpoint, { method: 'POST', headers: { 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '86400', Urgency: 'normal', Authorization: `vapid t=${await jwt(new URL(sub.endpoint).origin, keys.priv)}, k=${keys.pub}` }, body });
   if (r.status === 404 || r.status === 410) await D.prepare('DELETE FROM push_subs WHERE endpoint = ?1').bind(sub.endpoint).run();
@@ -144,7 +147,7 @@ export default {
       const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
       if (p === '/push/subscribe' && req.method === 'POST') {
         const s = body.sub || {}, k = s.keys || {};
-        if (!/^https:\/\//.test(s.endpoint || '') || !k.p256dh || !k.auth || s.endpoint.length > 1000) return json(req, { error: 'Bad subscription.' }, 400);
+        if (!PUSH_HOST.test(s.endpoint || '') || !k.p256dh || !k.auth || s.endpoint.length > 1000 || String(k.p256dh).length > 200 || String(k.auth).length > 100) return json(req, { error: 'Bad subscription.' }, 400);
         await D.prepare('INSERT OR REPLACE INTO push_subs (endpoint, user_id, p256dh, auth, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(s.endpoint, uid, k.p256dh, k.auth, Date.now()).run();
         const n = (await D.prepare('SELECT COUNT(*) AS n FROM push_subs WHERE user_id = ?1').bind(uid).first()).n;
         if (n > 5) await D.prepare('DELETE FROM push_subs WHERE user_id = ?1 AND endpoint IN (SELECT endpoint FROM push_subs WHERE user_id = ?1 ORDER BY created LIMIT ?2)').bind(uid, n - 5).run();
@@ -155,6 +158,7 @@ export default {
         return json(req, { ok: true });
       }
       if (p === '/push/test' && req.method === 'POST') {
+        if (!(await once(D, uid, 'test|' + Math.floor(Date.now() / 30000)))) return json(req, { error: 'Wait a few seconds and try again.' }, 429);   // one test every 30 seconds
         const n = await sendUser(D, await vapid(D), uid, { title: 'Alerts are on', body: "You'll get an alert when a player you scout moves, or a trade happens in your league.", url: SITE });
         return json(req, { ok: n > 0, sent: n });
       }
