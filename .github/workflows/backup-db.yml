@@ -1,0 +1,36 @@
+name: Weekly database backup
+# Exports the accounts database (fair-catch-accounts), encrypts it with the owner's public key (age),
+# and keeps it as a workflow artifact for 90 days. Only the owner's private key can open it.
+# Restore: age -d -i fair-catch-backup-key.txt -o db.sql backup.sql.age, then wrangler d1 execute ... --file db.sql
+on:
+  schedule:
+    - cron: '17 3 * * 0'   # every Sunday 03:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  AGE_RECIPIENT: age1k6522t8k9drlk2408lyhaga5hdvm3dezmlte3x7wxsatmwxufues2dtun6
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      - name: Export the database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 7d9cc22c480bdad5228629d28aabe3ed
+        run: |
+          npx -y wrangler@4 d1 export fair-catch-accounts --remote --output db.sql
+          test -s db.sql && echo "exported $(wc -c < db.sql) bytes, $(grep -c '^INSERT' db.sql) rows"
+      - name: Encrypt (the plain copy never leaves this job)
+        run: |
+          age -r "$AGE_RECIPIENT" -o "backup-$(date -u +%Y-%m-%d).sql.age" db.sql
+          shred -u db.sql
+          ls -l *.sql.age
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: '*.sql.age'
+          retention-days: 90
+          if-no-files-found: error
