@@ -343,6 +343,18 @@ const ONLINE_MS = 150000;   // a visitor counts as online if the app pinged with
 const day = (ms) => new Date(ms).toISOString().slice(0, 10);
 async function statsRoute(req, env, url) {
   const D = await db(env), now = Date.now();
+  // an app error report: message and place only (no personal data); the same error is counted, not stored again
+  if (url.pathname === '/stats/err' && req.method === 'POST') {
+    const b = await req.json().catch(() => ({}));
+    const clip = (v, n) => String(v || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
+    const msg = clip(b.m, 300), where = clip(b.w, 200).replace(/[?#].*$/, ''), ver = clip(b.v, 40), ua = clip(b.u, 60);
+    if (!msg) return json(req, { ok: true });
+    await D.prepare('CREATE TABLE IF NOT EXISTS app_errors (h TEXT PRIMARY KEY, msg TEXT, at_where TEXT, ver TEXT, ua TEXT, n INTEGER NOT NULL, first INTEGER NOT NULL, last INTEGER NOT NULL)').run();
+    const h = await sha(msg + '|' + where);
+    await D.prepare('INSERT INTO app_errors (h, msg, at_where, ver, ua, n, first, last) VALUES (?1, ?2, ?3, ?4, ?5, 1, ?6, ?6) ON CONFLICT(h) DO UPDATE SET n = n + 1, last = ?6, ver = ?4, ua = ?5').bind(h, msg, where, ver, ua, now).run();
+    if (Math.random() < 0.05) await D.prepare('DELETE FROM app_errors WHERE h NOT IN (SELECT h FROM app_errors ORDER BY last DESC LIMIT 300)').run();
+    return json(req, { ok: true });
+  }
   if (url.pathname === '/stats/ping' && req.method === 'POST') {
     const b = await req.json().catch(() => ({}));
     const vid = String(b.vid || '');
