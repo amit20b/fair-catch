@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-FzNeh41dpTEiSM/Xqtf9hjTPBIfbw3kHlcn/00p6yt4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KSugbnPJ2ewOOBySE9XT8xB0MnrqP58cfdRVu0VafY8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -5516,7 +5516,7 @@ async function refreshYahoo(){
 
 // ---------- ESPN: public leagues, read straight from ESPN by the browser (server as a fallback) ----------
 // Switched on after the server update is live; the owner can test before that with localStorage 'faircatch-etest' = 1.
-const ESPN_READY=true;
+const ESPN_READY=false;
 try{if(location.hash==='#espntest'){localStorage.setItem('faircatch-etest','1');history.replaceState(null,'',location.pathname+location.search);}}catch(e){}
 const espnOn=()=>ESPN_READY||isOwner()||(()=>{try{return localStorage.getItem('faircatch-etest')==='1';}catch(e){return false;}})();
 // ESPN blocks requests from servers, so the browser asks ESPN first and the Fair Catch server is the fallback
