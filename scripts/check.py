@@ -46,7 +46,8 @@ if len(sys.argv) > 3:
             if not o or p["id"] not in ro or rn[p["id"]] > 50: continue
             jump = ro[p["id"]] - rn[p["id"]]
             mk = (p.get("f1") or 1) / max(o.get("f1") or 1, 1)
-            if jump > 25 and mk < 1.25: problems.append("r1 %s jumped %d places (#%d to #%d) without the market moving" % (p["n"], jump, ro[p["id"]] + 1, rn[p["id"]] + 1))
+            ex = (p.get("e1") or 1) / max(o.get("e1") or 1, 1)   # experts moved him (back from injury, new role)
+            if jump > 25 and mk < 1.25 and ex < 1.5: problems.append("r1 %s jumped %d places (#%d to #%d) without the market moving" % (p["n"], jump, ro[p["id"]] + 1, rn[p["id"]] + 1))
         if len(players) < 0.9 * len(ro): problems.append("lost more than 10%% of players (%d to %d)" % (len(ro), len(players)))
     except FileNotFoundError:
         pass
