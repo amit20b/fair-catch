@@ -138,7 +138,7 @@ if len(sys.argv) > 2:
     out = {'date': TODAY.isoformat(), 'season': J('state.json').get('season'), 'k': K,
            'stats': BASE, 'players': [{
                'id': x['id'], 'n': x['name'], 't': x['team'], 'p': x['pos'] or [], 'a': round(x['age'], 1) if x['age'] else None,
-               'y': P[x['id']].get('y') or 0, 'i': x['inj'], 'gp': int(x['gp'] or 0), 'eg': round(x['exp_g'], 1),
+               'y': P[x['id']].get('y') or 0, 'no': (str(P[x['id']].get('nu')) if P[x['id']].get('nu') not in (None, '') else None), 'i': x['inj'], 'gp': int(x['gp'] or 0), 'eg': round(x['exp_g'], 1),
                'ad': x['adp_dyn'] if (x.get('adp_dyn') or 999) < 400 else None,
                's': [round(x['est'][k], 2) for k in BASE],
                'c': [round(x['cur'][k], 1) for k in BASE] if x['cur'] else None} for x in keep]}

@@ -59,7 +59,7 @@ jobs:
           A=https://api.sleeper.app/v1
           curl -fsS $A/state/nba -o state.json
           S=$(jq -r .season state.json); P=$(jq -r .previous_season state.json)
-          curl -fsS $A/players/nba | jq -c 'with_entries(.value |= {n:(.full_name // ((.first_name // "")+" "+(.last_name // ""))),t:.team,p:.fantasy_positions,a:.age,b:.birth_date,y:.years_exp,i:.injury_status,s:.status,ac:.active,r:.search_rank})' > players.json
+          curl -fsS $A/players/nba | jq -c 'with_entries(.value |= {n:(.full_name // ((.first_name // "")+" "+(.last_name // ""))),t:.team,p:.fantasy_positions,a:.age,b:.birth_date,y:.years_exp,i:.injury_status,s:.status,ac:.active,r:.search_rank,nu:.number})' > players.json
           curl -fsS $A/stats/nba/regular/$S -o season.json
           curl -fsS $A/stats/nba/regular/$P -o prev.json
           curl -fsS $A/projections/nba/regular/$S -o proj.json
