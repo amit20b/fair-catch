@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eLzQII6o5DNuufDn/zrORAqbrm2vO998gJ6FQtjh04s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CAlfYTfPCB+HXFkAaPaPnDIadlMB7IwKHrHkADj193s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -105,6 +105,7 @@ h2{font:400 30px/1 var(--fd);letter-spacing:.02em;margin:0;text-transform:upperc
 .side+.side{border-top:1px dashed var(--line)}
 .side-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .side-h h3{flex:1;margin:0;font:800 13px/1 var(--f);letter-spacing:.14em;text-transform:uppercase}
+.side:last-child .slot:not(.more-p){border-color:#1F5A43;color:var(--win)}.side:last-child .slot:not(.more-p) i{background:var(--win)}
 .c-give{color:var(--accent)}.c-get{color:var(--win)}
 .addp{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px 0 6px;border:1.5px solid var(--accent);border-radius:999px;color:var(--accent);font-weight:800;font-size:14.5px}
 .addp i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent)}
@@ -114,7 +115,11 @@ h2{font:400 30px/1 var(--fd);letter-spacing:.02em;margin:0;text-transform:upperc
 .side:last-child .pc{border-color:#1F5A43}
 .pc-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
 .rm{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--card-3);color:var(--ink)}
-.slot{display:block;width:100%;min-height:52px;border:1.5px dashed var(--line);border-radius:14px;color:var(--muted);font-weight:600;text-align:center}
+.slot{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;border:1.5px dashed var(--accent-line);border-radius:14px;color:var(--accent);font-weight:800;font-size:15.5px;background:transparent}
+.slot i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent)}
+.slot:active{background:var(--accent-soft)}
+.slot.more-p{min-height:46px;border-color:var(--line);color:var(--muted);font-weight:700;font-size:14px;gap:8px}
+.side-h{min-height:34px}
 .acts{display:flex;gap:8px;padding:4px 16px 16px}
 .act{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:1px solid var(--line);background:var(--card-2);border-radius:12px;font-weight:700}
 .starts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -384,8 +389,9 @@ function pcard(p,rm){return '<div class="pc"><button class="pc-main" data-p="'+p
 function kcard(pk,rm){return '<div class="pc"><span class="pc-main">'+'<span class="av av-pk" aria-hidden="true">'+String(pk.yr).slice(2)+'</span><span class="pc-t"><b>'+esc(pickName(pk))+'</b><small><span class="pb pb-pk">PICK</span><em>'+num(pickVal(pk))+'</em></small></span></span><button class="rm" data-rmp="'+rm+'" aria-label="Remove pick">'+ICON.x+'</button></div>'}
 function sideBlock(key,pk,label,cls){
   var ids=S[key], pks=S[pk], tot=tradeScore(sideVals(ids,pks),[]).a;
-  return '<section class="side"><div class="side-h"><h3 class="'+cls+'">'+label+'</h3><button class="addp" data-pick="'+key+'">'+'<i>'+ICON.plus+'</i>Add</button><b class="tot">'+num(tot)+'</b></div>'+
-    (ids.length||pks.length?ids.map(function(id){var p=IDX[id];return p?pcard(p,key+'|'+id):''}).join('')+pks.map(function(k,i){return kcard(k,pk+'|'+i)}).join(''):'<button class="slot" data-pick="'+key+'">Tap to add a player</button>')+'</section>';
+  var has=ids.length||pks.length;
+  return '<section class="side"><div class="side-h"><h3 class="'+cls+'">'+label+'</h3>'+(has?'<b class="tot">'+num(tot)+'</b>':'')+'</div>'+
+    (has?ids.map(function(id){var p=IDX[id];return p?pcard(p,key+'|'+id):''}).join('')+pks.map(function(k,i){return kcard(k,pk+'|'+i)}).join('')+'<button class="slot more-p" data-pick="'+key+'">'+ICON.plus+'Add another</button>':'<button class="slot" data-pick="'+key+'"><i>'+ICON.plus+'</i>Add a player</button>')+'</section>';
 }
 function renderTrade(){
   var lg=S.league, A=sideVals(S.give,S.gpk), B=sideVals(S.get,S.tpk), empty=!A.length&&!B.length;
