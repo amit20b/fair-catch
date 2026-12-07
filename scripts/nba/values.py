@@ -1,4 +1,5 @@
-"""Fair Catch NBA values (prototype). Input: Sleeper snapshot folder. Output: values.json + printout.
+"""Fair Catch NBA values. Usage: values.py <sleeper folder> [site json out]. Writes values.json next to the folder,
+and with a second argument the compact file the basketball page reads (site/nba/values.json).
 Per-game estimate = season rate shrunk toward a prior (last season + preseason projection), k games.
 Points: league scoring per game -> value above replacement x expected games left.
 9-cat: per-game z-scores over the rosterable pool, FG%/FT% weighted by attempts, turnovers full weight.
@@ -12,7 +13,7 @@ K = 18            # shrink strength (games)
 TEAMS, SLOTS = 12, 10
 POOL = TEAMS * 13  # rosterable players
 SEASON_G = 82
-TODAY = datetime.date(2026, 12, 7)
+TODAY = datetime.date.today()
 CATS = ['fg', 'ft', 'tpm', 'pts', 'reb', 'ast', 'stl', 'blk', 'to']
 BASE = ['pts', 'reb', 'ast', 'stl', 'blk', 'to', 'tpm', 'fgm', 'fga', 'ftm', 'fta', 'dd', 'td']
 TO_W = 1.0
@@ -130,7 +131,20 @@ for x in players:
         x['dyn'] = x['dyn_stats']
 
 json.dump([{k: v for k, v in x.items() if k not in ('est', 'cur', 'z')} for x in players], open(f'{D}/../values.json', 'w'))
-if __name__ == '__main__':
+if len(sys.argv) > 2:
+    keep = [x for x in players if x['fp'] > 8 or (x.get('adp_dyn') or 999) < 300]
+    if len(keep) < 250 or sorted(players, key=lambda x: -x['fp'])[0]['fp'] < 30:
+        sys.exit('nba: values look wrong (%d players), not written' % len(keep))
+    out = {'date': TODAY.isoformat(), 'season': J('state.json').get('season'), 'k': K,
+           'stats': BASE, 'players': [{
+               'id': x['id'], 'n': x['name'], 't': x['team'], 'p': x['pos'] or [], 'a': round(x['age'], 1) if x['age'] else None,
+               'y': P[x['id']].get('y') or 0, 'i': x['inj'], 'gp': int(x['gp'] or 0), 'eg': round(x['exp_g'], 1),
+               'ad': x['adp_dyn'] if (x.get('adp_dyn') or 999) < 400 else None,
+               's': [round(x['est'][k], 2) for k in BASE],
+               'c': [round(x['cur'][k], 1) for k in BASE] if x['cur'] else None} for x in keep]}
+    json.dump(out, open(sys.argv[2], 'w'), separators=(',', ':'))
+    print('nba: %d players written to %s' % (len(keep), sys.argv[2]))
+if __name__ == '__main__' and len(sys.argv) <= 2:
     for key in ['fp', 'pts_var', 'z9', 'cat_var', 'dyn']:
         top = sorted(players, key=lambda x: -x[key])[:15]
         print(key, ' | '.join(f"{x['name']} {x[key]:.1f}" for x in top))
