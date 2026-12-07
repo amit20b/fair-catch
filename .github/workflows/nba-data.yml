@@ -1,10 +1,10 @@
 name: NBA data snapshot
 # Manual only. Downloads public Sleeper NBA data (players, season and weekly stats, projections)
-# and keeps it as a workflow artifact for building the basketball values. Changes nothing on the site.
+# and pushes it to the separate branch nba-data for building the basketball values. Changes nothing on the site (main).
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   snap:
     runs-on: ubuntu-latest
@@ -23,8 +23,9 @@ jobs:
           curl -fsS $A/projections/nba/regular/$S -o proj.json || true
           for w in $(seq 1 $W); do curl -fsS $A/stats/nba/regular/$S/$w -o wk$w.json; done
           ls -l
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nba-data
-          path: nba/
-          retention-days: 7
+      - name: Save to branch nba-data
+        run: |
+          cd nba
+          git init -q -b nba-data && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "NBA data $(date -u +%F)"
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} nba-data
