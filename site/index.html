@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KSugbnPJ2ewOOBySE9XT8xB0MnrqP58cfdRVu0VafY8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEx2L1rnKEpGG1/Bsaeqhs8Ud12H7pHMckcpBpZwCaA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1278,6 +1278,27 @@ html.sheet-lock body{position:fixed;left:0;right:0;width:100%}
 .pu-card b{font-size:15px}.pu-card p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
 .pu-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pu-acts .btn{min-height:38px}
 .sportnav{display:flex;gap:3px;margin:0 0 10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;width:max-content;max-width:100%}.sportnav a{padding:6px 11px;border-radius:999px;color:var(--muted);text-decoration:none;font:700 12.5px/1 var(--f);white-space:nowrap}.sportnav a.on{background:var(--accent);color:var(--on-accent)}.sportnav i{font-style:normal;font-size:10px;font-weight:800;color:var(--accent);margin-left:3px;text-transform:uppercase;letter-spacing:.04em}
+
+/* small motions (also on the basketball page) */
+.ffill{transition:left .9s cubic-bezier(.34,1.45,.64,1),width .9s cubic-bezier(.34,1.45,.64,1),background-color .5s!important}
+.seg.sw{position:relative;isolation:isolate}
+.seg.sw::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc((100% - 6px - (var(--n) - 1) * 2px) / var(--n));border-radius:8px;background:var(--accent);transform:translateX(calc(var(--i,0) * (100% + 2px)));transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.seg.sw.noth::before{opacity:0}
+.seg.sw button[aria-pressed="true"]{background:transparent!important;color:var(--on-accent);transition:color .25s}
+#shareTrade.done,[data-cnfind].done{background:var(--win)!important;border-color:var(--win)!important;color:#06130C!important}
+.fc-spin{display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:fcspin .7s linear infinite}
+.pcard{transition:opacity .17s,transform .17s}
+.pcard.out{opacity:0;transform:scale(.92)}
+.toast{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.toast.in{animation:fctoast .35s cubic-bezier(.34,1.56,.64,1)}
+.t-undo{border:0;border-radius:999px;padding:4px 12px;background:var(--accent);color:var(--on-accent);font:800 12.5px/1.4 var(--f);cursor:pointer}
+@keyframes fcspin{to{transform:rotate(360deg)}}
+@keyframes fcpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.04);opacity:1}100%{transform:none}}
+@keyframes fcshake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes fctoast{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@media (prefers-reduced-motion:no-preference){.pcard.pop{animation:fcpop .45s cubic-bezier(.34,1.56,.64,1)}.pcard.pop .av{animation:fcpop .55s .05s cubic-bezier(.34,1.56,.64,1) both}.shake{animation:fcshake .42s}}
+@media (prefers-reduced-motion:reduce){.ffill,.seg.sw::before{transition:none!important}}
+@media (max-width:860px), (hover:none) and (pointer:coarse) and (max-width:1400px){.maintabs{background:color-mix(in srgb,var(--card) 74%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}}
 </style>
 
 <div class="wrap">
@@ -1659,14 +1680,14 @@ function slidePill(){
 /* ---------- receive columns ---------- */
 function pcard(side,a){
   const own=side==='A'&&LEAGUE?ownerOf(a.id):null, mine=side==='B'&&LEAGUE&&myIdsNow().includes(a.id);
-  return `<div class="pcard"><div class="av ${a.p}">${avFace(a)}${teamTag(a)}</div><div class="pmeta"><button type="button" class="pname pp" data-pp="${a.id}">${esc(a.n)}</button>
+  return `<div class="pcard${a.id===FC_JUST?' pop':''}"><div class="av ${a.p}">${avFace(a)}${teamTag(a)}</div><div class="pmeta"><button type="button" class="pname pp" data-pp="${a.id}">${esc(a.n)}</button>
     <div class="prow">${posChip(a)}${teamTag(a)?'':`<span class="team-code">${esc(a.p==='PICK'?'Rookie pick':(a.t||'FA'))}</span>`}${a.out?'<span class="inj">Out for season</span>':''}${side==='B'&&inLeagueCtx()&&isUntouch(a.id)?'<span class="inj">Untouchable</span>':''}</div>
     <div class="pval">${fmt(val(a))} <span>· #${RANK[a.id]||'–'}${a.a!=null?' · '+Math.floor(a.a)+'y':''}${mktTag(a)}</span></div>${(()=>{const o=BOOM[a.p]?outcomes(a):null;return o&&!o.few?`<div class="prange">Weekly range ${Math.round(o.fl)}–${Math.round(o.cl)} pts</div>`:'';})()}</div>
     <button class="rm" type="button" data-rm="${side}:${a.id}" aria-label="Remove ${esc(a.n)}"><svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>`;
 }
 function renderCols(r,g){
   const bonusTxt=(star,pad)=>star>0&&pad>0?`Includes +${fmt(star)} star bonus and +${fmt(pad)} for open roster spots`:star>0?`Includes +${fmt(star)} star bonus`:`Includes +${fmt(pad)} for open roster spots`;
-  const col=(side,cls,title,tot,adj,star,pad)=>`<div class="col ${cls}"><div class="col-h"><span>${title}</span>${T[side].length?`<button class="add-mini" type="button" data-open="${side}" aria-label="Add a player"><i aria-hidden="true">+</i>Add</button>`:''}<span class="tot num">${fmt(tot)}</span></div>
+  const col=(side,cls,title,tot,adj,star,pad)=>`<div class="col ${cls}"><div class="col-h"><span>${title}</span>${T[side].length?`<button class="add-mini" type="button" data-open="${side}" aria-label="Add a player"><i aria-hidden="true">+</i>Add</button>`:''}<span class="tot num" data-side="${side}" data-v="${Math.round(tot)}">${fmt(tot)}</span></div>
     ${T[side].map(id=>pcard(side,byId[id])).join('')}
     <button class="addcard" type="button" data-open="${side}">＋ Add player</button>
     ${adj>0?`<div class="bonus">${bonusTxt(star,pad)}</div>`:''}</div>`;
@@ -1900,7 +1921,8 @@ function renderPickList(){
 const HINTS={dynasty:'Long-term value: age, talent and picks.',contender:'Weights points this season. Picks lose value.',rebuild:'Rewards youth and picks, discounts older players.',redraft:'This season only. Picks removed. K and DST included.'};
 function renderSettings(){
   {const ps=document.getElementById('proSlot');if(ps)ps.innerHTML=proBadge();const as=document.getElementById('accSlot');if(as)as.innerHTML=accBtn();}
-  document.querySelectorAll('.seg').forEach(seg=>{const k=seg.dataset.key;seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(S[k]))));});
+  document.querySelectorAll('.seg').forEach(seg=>{const k=seg.dataset.key,bs=[...seg.querySelectorAll('button')];bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(S[k]))));
+    const i=bs.findIndex(b=>b.dataset.v===String(S[k]));seg.classList.add('sw');seg.classList.toggle('noth',i<0);seg.style.setProperty('--n',bs.length);if(i>=0)seg.style.setProperty('--i',i);});
   document.getElementById('modeHint').textContent=HINTS[S.mode];
   const ml={dynasty:'Dynasty',contender:'Dynasty · Contend',rebuild:'Dynasty · Rebuild',redraft:'Redraft'}[S.mode];
   const open=!document.getElementById('settings').hidden;
@@ -4535,7 +4557,7 @@ function render(){
   try{recordMyTrade(false);}catch(e){}
   const r=evaluate(T.A,T.B), g=grade(r);
   document.body.dataset.tr=(T.A.length||T.B.length)?'1':'0';
-  renderHead(r,g); renderCols(r,g); renderPanel(r,g); renderTrEmpty();
+  renderHead(r,g); renderCols(r,g); try{fcAfter();}catch(e){} renderPanel(r,g); renderTrEmpty();
   if(pickSide) renderPickList();
   if(mtab==='chart') renderChart();
   if(mtab==='league') renderLeague();
@@ -4571,10 +4593,24 @@ function fullRender(){
 }
 function addAsset(side,id){
   id=+id; if(T.A.includes(id)||T.B.includes(id)) return;
-  T.example=false; T[side].push(id); render();
+  T.example=false; T[side].push(id); FC_JUST=id; fcBuzz(); render();
 }
 
-let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1500);}
+/* small motions: buzz on Android, shake on error, totals that count, a new card that pops in */
+const FC_RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fcBuzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms||12);}catch(e){}}
+function fcShake(el){if(!el||FC_RM)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');fcBuzz([10,40,10]);}
+let FC_JUST=null;const FC_TOT={};
+function fcAfter(){
+  document.querySelectorAll('#cols .tot[data-side]').forEach(el=>{const k=el.dataset.side,to=+el.dataset.v,from=FC_TOT[k];FC_TOT[k]=to;
+    if(FC_RM||from==null||from===to){el.textContent=fmt(to);return;}let t0=null;
+    const step=ts=>{if(!t0)t0=ts;const q=Math.min(1,(ts-t0)/450),e=1-Math.pow(1-q,3);el.textContent=fmt(from+(to-from)*e);if(q<1)requestAnimationFrame(step);};requestAnimationFrame(step);});
+  if(!T.A.length)delete FC_TOT.A;if(!T.B.length)delete FC_TOT.B;FC_JUST=null;
+}
+function fcDone(b,label){if(!b)return;if(!b.dataset.orig)b.dataset.orig=b.innerHTML;b.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+label;b.classList.add('done');fcBuzz();clearTimeout(b._t);b._t=setTimeout(()=>{b.innerHTML=b.dataset.orig;b.classList.remove('done');},1800);}
+let tt;function toast(m,undo){const t=document.getElementById('toast');t.textContent=m;
+  if(undo){const u=document.createElement('button');u.type='button';u.className='t-undo';u.textContent='Undo';u.onclick=()=>{undo();t.hidden=true;};t.appendChild(u);}
+  t.hidden=false;t.classList.remove('in');void t.offsetWidth;t.classList.add('in');clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?4500:1500);}
 document.addEventListener('click',e=>{
   const t=e.target;
   const ut=t.closest('[data-untouch]'); if(ut){const id=+ut.dataset.untouch;if(UNTOUCH.has(id))UNTOUCH.delete(id);else UNTOUCH.add(id);saveUntouch();FT_KEY='';toast(UNTOUCH.has(id)?byId[id].n+' is untouchable':byId[id].n+' can be traded');renderLeague();return;}
@@ -4603,7 +4639,9 @@ document.addEventListener('click',e=>{
     if(pickSide==='R'){ROSTER=ROSTER.includes(id)?ROSTER.filter(x=>x!==id):[...ROSTER,id];saveRoster();SIM=null;renderPickList();return;}
     const side=pickSide;addAsset(side,id);closePicker();toast(`Added to ${side==='A'?myName():theirName()}`);return;
   }
-  const rm=t.closest('[data-rm]'); if(rm){const [s,id]=rm.dataset.rm.split(':');T[s]=T[s].filter(x=>x!==+id);T.example=false;render();return;}
+  const rm=t.closest('[data-rm]'); if(rm){const [s,id]=rm.dataset.rm.split(':'),at=T[s].indexOf(+id),card=rm.closest('.pcard');
+    const go=()=>{T[s]=T[s].filter(x=>x!==+id);T.example=false;render();const a=byId[+id];if(a)toast(a.n+' removed',()=>{if(!T[s].includes(+id)){T[s].splice(Math.max(0,at),0,+id);FC_JUST=+id;render();}});};
+    if(card&&!FC_RM){card.classList.add('out');setTimeout(go,170);}else go();return;}
   const tb=t.closest('[data-tab]'); if(tb){tab=tb.dataset.tab;render();return;}
   const mt=t.closest('[data-mtab]'); if(mt){if(mt.dataset.mtab==='league'&&mtab==='league'&&isPhone()&&LSUB!=='home'){CN.open=false;setLeagueSub('home');return;}setMain(mt.dataset.mtab);if(isPhone())window.scrollTo(0,0);return;}
   if(t.closest('[data-lgmenu]')){LGMENU=!LGMENU;renderLeague();return;}
@@ -4684,7 +4722,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PP!=null){closePlay
 document.getElementById('psClose').onclick=closePlayer;document.getElementById('helpFab').onclick=()=>openHelper('home');document.getElementById('hClose').onclick=closeHelper;document.getElementById('hscrim').onclick=closeHelper;document.getElementById('pscrim').onclick=closePlayer;
 document.getElementById('scrim').onclick=closePicker;
 document.getElementById('sheetClose').onclick=closePicker;
-document.getElementById('clear').onclick=()=>{T={A:[],B:[],example:false};if(inLeagueCtx()){PARTNER=null;TL=T;}render();};
+document.getElementById('clear').onclick=()=>{const keep={A:[...T.A],B:[...T.B],example:T.example},kp=PARTNER;if(!keep.A.length&&!keep.B.length)return;T={A:[],B:[],example:false};if(inLeagueCtx()){PARTNER=null;TL=T;}render();fcBuzz();toast('Trade cleared',()=>{T=keep;if(inLeagueCtx()){PARTNER=kp;TL=T;}render();});};
 document.getElementById('copy').onclick=()=>{
   try{recordMyTrade(true);}catch(e){}
   const r=evaluate(T.A,T.B), g=grade(r);
@@ -4740,17 +4778,18 @@ async function tradeCard(){
 }
 document.getElementById('helpTool').onclick=()=>document.getElementById('helpFab').click();
 document.getElementById('shareTrade').onclick=async()=>{
-  if(!T.A.length||!T.B.length){toast('Add players on both sides first');return;}
+  if(!T.A.length||!T.B.length){fcShake(document.getElementById('shareTrade'));toast('Add players on both sides first');return;}
   const url=tradeLink(), r=evaluate(T.A,T.B), g=grade(r);
   const text=`${g.status} ${g.line}. I get ${names(T.A).join(', ')}, they get ${names(T.B).join(', ')}.`;
   let blob=null; try{blob=await tradeCard();}catch(e){}
   const file=blob?new File([blob],'fair-catch-trade.png',{type:'image/png'}):null;
   try{
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text+'\n'+url});return;}
-    if(navigator.share){await navigator.share({title:'Fair Catch trade',text,url});return;}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text+'\n'+url});fcDone(document.getElementById('shareTrade'),'Shared');return;}
+    if(navigator.share){await navigator.share({title:'Fair Catch trade',text,url});fcDone(document.getElementById('shareTrade'),'Shared');return;}
   }catch(e){if(e&&e.name==='AbortError')return;}
   const fb=()=>{const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(err){}ta.remove();};
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(()=>toast('Link copied'),()=>{fb();toast('Link copied');}); else {fb();toast('Link copied');}
+  const sb=document.getElementById('shareTrade');
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(()=>fcDone(sb,'Copied'),()=>{fb();fcDone(sb,'Copied');}); else {fb();fcDone(sb,'Copied');}
   if(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fair-catch-trade.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
 };
 document.getElementById('sharedSwap').onclick=()=>{const a=T.A;T.A=T.B;T.B=a;document.getElementById('sharedNote').hidden=true;render();toast('Swapped: now it is from your side');};
@@ -5384,6 +5423,8 @@ async function cnFind(){
     if(!ls.length) CN.err=`${CN.user.name} has no Sleeper leagues for the ${season} season.`;
   }catch(e){const m=(e&&e.message)||String(e);CN.err=/Load failed|Failed to fetch|NetworkError|network/i.test(m)?(FC_SITE?'Could not reach Sleeper. Check your connection and try again.':'OFFSITE'):m;}
   CN.busy=false;renderLeague();
+  if(CN.err&&CN.err!=='OFFSITE'){fcShake(document.getElementById('cnUser'));}
+  else if(CN.leagues){const b=document.querySelector('[data-cnfind]');if(b)fcDone(b,'Found');}
 }
 async function cnAdd(lid){
   if(!isPro()&&CONN.length>=1&&!CONN.some(c=>c.id===lid)){openPro();return;}
@@ -5419,7 +5460,7 @@ function connectBox(){
     return `<li class="cn-l"><span><b>${esc(l.name)}</b><small>${l.teams} teams · ${esc(l.season)}</small></span>${on?'<span class="tag win">Connected</span>':`<button type="button" class="btn primary" data-cnadd="${esc(l.id)}" ${CN.adding?'disabled':''}>${CN.adding===l.id?'Connecting…':'Connect'}</button>`}</li>`;}).join('');
   return `<div class="box cn"><h3>Connect your league</h3>
     <p class="muted" style="margin:0 0 10px">Type your <b>Sleeper username</b>. We read your leagues and rosters straight from Sleeper: no password, read-only, saved only on this device.</p>
-    <div class="cn-row"><label class="sr" for="cnUser">Sleeper username</label><input id="cnUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Sleeper username" value="${esc(CN.q)}"><button type="button" class="btn primary" data-cnfind="1" ${CN.busy?'disabled':''}>${CN.busy?'Looking…':'Find my leagues'}</button></div>
+    <div class="cn-row"><label class="sr" for="cnUser">Sleeper username</label><input id="cnUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Sleeper username" value="${esc(CN.q)}"><button type="button" class="btn primary" data-cnfind="1" ${CN.busy?'disabled':''}>${CN.busy?'<span class="fc-spin" aria-hidden="true"></span>Looking…':'Find my leagues'}</button></div>
     ${CN.err==='OFFSITE'?`<p class="o-err" style="margin:10px 0 0">This preview can't reach Sleeper. Connecting a league works on the Fair Catch website.</p><a class="btn primary" style="margin-top:10px;display:inline-flex" href="https://amit20b.github.io/fair-catch/" target="_blank" rel="noopener">Open Fair Catch</a>`:CN.err?`<p class="o-err" style="margin:10px 0 0">${esc(CN.err)}</p>`:''}
     ${found?`<div class="sh-lbl">Your leagues${CN.user?` <small>(${esc(CN.user.name)})</small>`:''}</div><ul class="cn-list">${found}</ul>`:''}
     ${espnBox()}
