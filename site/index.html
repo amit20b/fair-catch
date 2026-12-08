@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uEx2L1rnKEpGG1/Bsaeqhs8Ud12H7pHMckcpBpZwCaA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SCuYkj3O+fP0Fgu6zksCz4SR7qIsrqXSkw6y2Q7y1vc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1290,6 +1290,7 @@ html.sheet-lock body{position:fixed;left:0;right:0;width:100%}
 .pcard{transition:opacity .17s,transform .17s}
 .pcard.out{opacity:0;transform:scale(.92)}
 .toast{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.toast[hidden]{display:none!important}
 .toast.in{animation:fctoast .35s cubic-bezier(.34,1.56,.64,1)}
 .t-undo{border:0;border-radius:999px;padding:4px 12px;background:var(--accent);color:var(--on-accent);font:800 12.5px/1.4 var(--f);cursor:pointer}
 @keyframes fcspin{to{transform:rotate(360deg)}}
@@ -1299,6 +1300,28 @@ html.sheet-lock body{position:fixed;left:0;right:0;width:100%}
 @media (prefers-reduced-motion:no-preference){.pcard.pop{animation:fcpop .45s cubic-bezier(.34,1.56,.64,1)}.pcard.pop .av{animation:fcpop .55s .05s cubic-bezier(.34,1.56,.64,1) both}.shake{animation:fcshake .42s}}
 @media (prefers-reduced-motion:reduce){.ffill,.seg.sw::before{transition:none!important}}
 @media (max-width:860px), (hover:none) and (pointer:coarse) and (max-width:1400px){.maintabs{background:color-mix(in srgb,var(--card) 74%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}}
+
+/* hold to confirm */
+[data-hold]{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+[data-hold]::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.3);transform:scaleX(0);transform-origin:left;pointer-events:none}
+[data-hold].holding::after{transform:scaleX(1);transition:transform .9s linear}
+[data-hold] .hl{position:relative;z-index:1}
+.sheet.grow,.psheet.grow{animation:none!important}
+/* plus menu on the Trade screen (phones) */
+.pfab{display:none}
+@media (max-width:860px), (hover:none) and (pointer:coarse) and (max-width:1400px){
+  body:not([data-v]) .pfab,body[data-v="calc"] .pfab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:47;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+  body:not([data-v]),body[data-v="calc"]{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+}
+.pf-btn{pointer-events:auto;width:58px;height:58px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 4px rgba(198,255,61,.12);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.pf-btn:active{transform:scale(.92)}
+.pfab.open .pf-btn{transform:rotate(135deg)}
+.pf-menu{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pf-menu button{pointer-events:none;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 16px 0 8px;border-radius:999px;background:var(--card-3,#1C2850);border:1px solid var(--line);color:var(--ink);font:700 14.5px/1 var(--f);white-space:nowrap;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.4);opacity:0;transform:translateY(14px) scale(.9);transition:opacity .2s,transform .35s cubic-bezier(.34,1.56,.64,1);transition-delay:calc(var(--d) * 35ms)}
+.pfab.open .pf-menu button{pointer-events:auto;opacity:1;transform:none}
+.pf-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:800 18px/1 var(--f);font-style:normal}
+.pf-ic.g{background:var(--win)}.pf-ic.s{background:var(--card-2);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.pf-btn,.pf-menu button{transition:none}}
 </style>
 
 <div class="wrap">
@@ -1393,6 +1416,15 @@ html.sheet-lock body{position:fixed;left:0;right:0;width:100%}
   <div class="grab"></div>
   <div class="sheet-h"><div><h2 id="psName">Player</h2><p id="psSub"></p></div><button class="close" type="button" id="psClose" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <div class="psbody" id="psBody"></div>
+</div>
+<div class="pfab" id="plusFab">
+  <div class="pf-menu" role="menu" aria-label="Quick actions">
+    <button type="button" role="menuitem" data-open="A" style="--d:3"><i class="pf-ic g">+</i>Add a player I receive</button>
+    <button type="button" role="menuitem" data-open="B" style="--d:2"><i class="pf-ic">+</i>Add a player they receive</button>
+    <button type="button" role="menuitem" data-pfshare="1" style="--d:1"><i class="pf-ic s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></i>Share this trade</button>
+    <button type="button" role="menuitem" data-teex="1" style="--d:0"><i class="pf-ic s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg></i>Try an example</button>
+  </div>
+  <button type="button" class="pf-btn" id="pfBtn" aria-label="Quick actions" aria-expanded="false" aria-haspopup="menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
 <button type="button" class="fab" id="helpFab" aria-label="Help me decide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Help me decide</span></button>
 <div class="scrim" id="hscrim" hidden></div>
@@ -2698,7 +2730,7 @@ function rangeBar(a,o){
   <div class="rlab"><div><span>Bad week</span><b>${f1(o.fl)}</b></div><div><span>Typical week</span><b>${f1(o.md)}</b></div><div><span>Great week</span><b>${f1(o.cl)}</b></div></div>`;
 }
 let PP=null;
-function openPlayer(id){const a=byId[+id];if(!a)return;PP=a.id;renderPlayer();document.getElementById('pscrim').hidden=false;document.getElementById('psheet').hidden=false;document.getElementById('psBody').scrollTop=0;}
+function openPlayer(id,from){const a=byId[+id];if(!a)return;PP=a.id;renderPlayer();document.getElementById('pscrim').hidden=false;const ps=document.getElementById('psheet');if(from&&!FC_RM)ps.classList.add('grow');ps.hidden=false;document.getElementById('psBody').scrollTop=0;if(from)fcGrow(ps,from);}
 function closePlayer(){PP=null;document.getElementById('pscrim').hidden=true;document.getElementById('psheet').hidden=true;}
 /* ---------- value history: day-by-day values kept by the hourly refresh (history.json next to the page) ---------- */
 let HIST=null, HIST_P=null;
@@ -4608,11 +4640,26 @@ function fcAfter(){
   if(!T.A.length)delete FC_TOT.A;if(!T.B.length)delete FC_TOT.B;FC_JUST=null;
 }
 function fcDone(b,label){if(!b)return;if(!b.dataset.orig)b.dataset.orig=b.innerHTML;b.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'+label;b.classList.add('done');fcBuzz();clearTimeout(b._t);b._t=setTimeout(()=>{b.innerHTML=b.dataset.orig;b.classList.remove('done');},1800);}
+/* hold to confirm: the button fills while you hold it, and only then acts */
+function fcHoldify(){document.querySelectorAll('[data-hold]:not([data-hw])').forEach(b=>{b.dataset.hw='1';let tm=null;const stop=()=>{clearTimeout(tm);b.classList.remove('holding');};
+  b.addEventListener('pointerdown',e=>{if(e.button>0)return;b.classList.add('holding');fcBuzz(8);tm=setTimeout(()=>{b.classList.remove('holding');b.dataset.held='1';fcBuzz([20,30,20]);b.click();b.dataset.held='';},900);});
+  ['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,stop));b.addEventListener('contextmenu',e=>e.preventDefault());});}
+function fcHoldOk(b,e){if(!b.hasAttribute('data-hold')||b.dataset.held==='1'||(e&&e.detail===0))return true;const l=b.querySelector('.hl');if(l){l.textContent='Keep holding…';setTimeout(()=>{l.textContent=b.dataset.hold;},1400);}fcShake(b);return false;}
+new MutationObserver(fcHoldify).observe(document.body,{childList:true,subtree:true});
+/* the player card grows from the row you tapped */
+function fcGrow(sheet,from){if(!from||FC_RM||!sheet.animate){sheet.classList.remove('grow');return;}
+  const a=from.getBoundingClientRect(),s=sheet.getBoundingClientRect();if(!a.height){sheet.classList.remove('grow');return;}
+  const ins=`inset(0px ${Math.max(0,s.right-a.right)}px ${Math.max(0,s.height-a.height)}px ${Math.max(0,a.left-s.left)}px round 16px)`;
+  const an=sheet.animate([{transform:`translateY(${a.top-s.top}px)`,clipPath:ins},{transform:'none',clipPath:'inset(0px 0px 0px 0px round 22px)'}],{duration:480,easing:'cubic-bezier(.16,1,.3,1)'});
+  an.onfinish=an.oncancel=()=>sheet.classList.remove('grow');}
 let tt;function toast(m,undo){const t=document.getElementById('toast');t.textContent=m;
   if(undo){const u=document.createElement('button');u.type='button';u.className='t-undo';u.textContent='Undo';u.onclick=()=>{undo();t.hidden=true;};t.appendChild(u);}
   t.hidden=false;t.classList.remove('in');void t.offsetWidth;t.classList.add('in');clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?4500:1500);}
 document.addEventListener('click',e=>{
   const t=e.target;
+  {const pf=document.getElementById('plusFab');if(t.closest('#pfBtn')){const o=!pf.classList.contains('open');pf.classList.toggle('open',o);t.closest('#pfBtn').setAttribute('aria-expanded',String(o));fcBuzz(8);return;}
+   if(pf&&pf.classList.contains('open')){pf.classList.remove('open');document.getElementById('pfBtn').setAttribute('aria-expanded','false');}
+   if(t.closest('[data-pfshare]')){document.getElementById('shareTrade').click();return;}}
   const ut=t.closest('[data-untouch]'); if(ut){const id=+ut.dataset.untouch;if(UNTOUCH.has(id))UNTOUCH.delete(id);else UNTOUCH.add(id);saveUntouch();FT_KEY='';toast(UNTOUCH.has(id)?byId[id].n+' is untouchable':byId[id].n+' can be traded');renderLeague();return;}
   const mf=t.closest('[data-mktf]'); if(mf){MKT_F=mf.dataset.mktf;MKT_LIMIT=5;renderLeague();return;}
   const mc=t.closest('[data-mkcat]'); if(mc){MKT_CAT=mc.dataset.mkcat;MKT_PICKED=true;MKT_LIMIT=5;renderLeague();return;}
@@ -4627,7 +4674,7 @@ document.addEventListener('click',e=>{
   const sca=t.closest('[data-scadd]'); if(sca){if(!isPro()){openPro();return;}const id=+sca.dataset.scadd;if(!isScouted(id))toggleScout(id);SC_Q='';toast('Scouting '+byId[id].n);renderLeague();return;}
   const scd=t.closest('[data-scdel]'); if(scd){const id=+scd.dataset.scdel;if(isScouted(id))toggleScout(id);toast('Removed '+byId[id].n);renderLeague();return;}
   const sct=t.closest('[data-scout]'); if(sct){if(!isPro()){closePlayer();openPro();return;}const id=+sct.dataset.scout,on=toggleScout(id);toast(on?'Scouting '+byId[id].n+': see the Scouting tab':'Removed '+byId[id].n+' from Scouting');renderPlayer();if(mtab==='league'&&LSUB==='scout')renderLeague();return;}
-  const ppl=t.closest('[data-pp]'); if(ppl&&!t.closest('[data-ftpick],[data-pick],[data-hsel],[data-scadd]')){openPlayer(ppl.dataset.pp);return;}
+  const ppl=t.closest('[data-pp]'); if(ppl&&!t.closest('[data-ftpick],[data-pick],[data-hsel],[data-scadd]')){openPlayer(ppl.dataset.pp,ppl.closest('.pcard,li,tr,.te-p')||ppl);return;}
   const ppf=t.closest('[data-ppfind]'); if(ppf){const id=+ppf.dataset.ppfind;closePlayer();FT_ID=id;FT_Q='';FT_LIMIT=4;LSUB='trades';setMain('league');setTimeout(()=>{const s=document.getElementById('ftSearch');if(s)s.scrollIntoView({block:'start',behavior:'smooth'});},350);return;}
   const ppa=t.closest('[data-ppadd]'); if(ppa){const [s,id]=ppa.dataset.ppadd.split(':');closePlayer();addAsset(s,id);toast(s==='A'?'Added to what you get':'Added to what you give');return;}
   const op=t.closest('[data-open]'); if(op){openPicker(op.dataset.open);return;}
@@ -4665,7 +4712,7 @@ document.addEventListener('click',e=>{
   const ea=t.closest('[data-eadd]'); if(ea){espnAdd(ea.dataset.eadd);return;}
   if(t.closest('[data-yfind]')){yFind();return;}
   if(t.closest('[data-yout]')){YT.set(null);CN.yleagues=null;CN.yerr='';renderLeague();return;}
-  const cnr=t.closest('[data-cnrm]'); if(cnr){cnRemove(cnr.dataset.cnrm);return;}
+  const cnr=t.closest('[data-cnrm]'); if(cnr){if(!fcHoldOk(cnr,e))return;cnRemove(cnr.dataset.cnrm);return;}
   const lgb=t.closest('[data-lg]'); if(lgb){LGMENU=false;if(CN.open){CN.open=false;if(LEAGUES[+lgb.dataset.lg]===LEAGUE){renderLeague();return;}}const l=LEAGUES[+lgb.dataset.lg];if(l&&l!==LEAGUE){LEAGUE=l;try{localStorage.setItem('faircatch-league',String(l.id))}catch(e){}S={...LEAGUE.s};const me=LEAGUE.teams.find(x=>x.rid===LEAGUE.me);ROSTER=me?idsOf(me.p):[];if(inLeagueCtx()){T={A:[],B:[],example:false};}TL={A:[],B:[],example:false};SIM=null;LCACHE=null;MGR=null;IDEA_POS='ANY';IDEA_TEAM='ANY';IDEA_LIMIT=4;PARTNER=null;FT_ID=null;FT_Q='';FT_KEY='';loadUntouch();fullRender();}return;}
   const ld=t.closest('[data-load]'); if(ld){const it=LIDEAS[+ld.dataset.load];if(it) loadTrade(it);return;}
   const ss=t.closest('[data-shsel]'); if(ss){const id=+ss.dataset.shsel;SH_SEL.has(id)?SH_SEL.delete(id):SH_SEL.add(id);SH_RUN=false;SH_LIMIT=4;const b=document.getElementById('shopBox');if(b){b.outerHTML=shopBox();}return;}
@@ -5455,7 +5502,7 @@ async function refreshConnected(){ // fresh rosters every time the app opens
 }
 function connectBox(){
   const conn=CONN.map(c=>{const l=LEAGUES.find(x=>x.live&&String(x.id)===c.id)||lgCacheGet(c.id)||{};
-    return `<li class="cn-l"><span><b>${esc(l.name||c.id)}</b><small>${esc(c.platform||'Sleeper')}${c.platform==='Yahoo'?'':' · '+esc(c.uname||'')}</small></span><button type="button" class="btn" data-cnrm="${esc(c.id)}">Remove</button></li>`;}).join('');
+    return `<li class="cn-l"><span><b>${esc(l.name||c.id)}</b><small>${esc(c.platform||'Sleeper')}${c.platform==='Yahoo'?'':' · '+esc(c.uname||'')}</small></span><button type="button" class="btn" data-cnrm="${esc(c.id)}" data-hold="Hold to remove"><span class="hl">Hold to remove</span></button></li>`;}).join('');
   const found=(CN.leagues||[]).map(l=>{const on=CONN.some(c=>c.id===l.id);
     return `<li class="cn-l"><span><b>${esc(l.name)}</b><small>${l.teams} teams · ${esc(l.season)}</small></span>${on?'<span class="tag win">Connected</span>':`<button type="button" class="btn primary" data-cnadd="${esc(l.id)}" ${CN.adding?'disabled':''}>${CN.adding===l.id?'Connecting…':'Connect'}</button>`}</li>`;}).join('');
   return `<div class="box cn"><h3>Connect your league</h3>
