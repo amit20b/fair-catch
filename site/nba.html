@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CAlfYTfPCB+HXFkAaPaPnDIadlMB7IwKHrHkADj193s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-rNXj7Auh2X/ukBnarJpBVAgZkNTKWlOPkYIZw77eVz8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -46,7 +46,7 @@ header.top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe
 .sportnav a.on{background:var(--accent);color:var(--on-accent)}
 
 /* bottom bar (phone), top tabs (wide screens) */
-.maintabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bar);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.maintabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:rgba(11,17,36,.72);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 .maintabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;color:var(--muted);font-size:11.5px;font-weight:700;text-align:center}
 .maintabs button[aria-selected="true"]{color:var(--accent)}
 @media (min-width:861px) and (hover:hover){
@@ -62,7 +62,7 @@ h2{font:400 30px/1 var(--fd);letter-spacing:.02em;margin:0;text-transform:upperc
 .fine{color:var(--muted);font-size:12.5px;margin:12px 2px 0}
 .fine.top{margin:0 2px 10px}
 .empty{color:var(--muted);text-align:center;padding:22px 8px;margin:0}
-.err{color:var(--lose);font-size:13.5px;margin:10px 0 0}
+.err,.connect .err{color:var(--lose);font-size:13.5px;font-weight:600;margin:10px 0 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:15px}
 .hero-ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:var(--accent-soft);border:1.5px solid var(--accent-line);color:var(--accent);margin:0 auto 14px}
 .hero-ic svg{width:30px;height:30px}
@@ -94,7 +94,7 @@ h2{font:400 30px/1 var(--fd);letter-spacing:.02em;margin:0;text-transform:upperc
 .v-even .v-title,.v-even .v-sub{color:var(--even)}.v-win .v-title,.v-win .v-sub{color:var(--win)}.v-lose .v-title,.v-lose .v-sub{color:var(--lose)}.v-wait .v-title{color:var(--ink)}.v-wait .v-sub{color:var(--muted);font-weight:600;font-size:14px}
 .track{position:relative;height:28px;margin:12px 0 6px;border-radius:999px;background:var(--card-2);border:1px solid var(--line)}
 .track .mid{position:absolute;left:50%;top:6px;bottom:6px;width:2px;background:var(--line);transform:translateX(-50%)}
-.track i{position:absolute;top:50%;width:44px;height:14px;border-radius:999px;transform:translate(-50%,-50%);background:var(--muted);transition:left .45s cubic-bezier(.16,1,.3,1)}
+.track i{position:absolute;top:50%;width:44px;height:14px;border-radius:999px;transform:translate(-50%,-50%);background:var(--muted);transition:left .7s cubic-bezier(.34,1.56,.64,1),background .3s}
 .v-even .track i{background:var(--even)}.v-win .track i{background:var(--win)}.v-lose .track i{background:var(--lose)}
 .track-l{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
 .hero{padding:26px 20px 18px;text-align:center;border-bottom:1px solid var(--line)}
@@ -120,7 +120,7 @@ h2{font:400 30px/1 var(--fd);letter-spacing:.02em;margin:0;text-transform:upperc
 .slot:active{background:var(--accent-soft)}
 .slot.more-p{min-height:46px;border-color:var(--line);color:var(--muted);font-weight:700;font-size:14px;gap:8px}
 .side-h{min-height:34px}
-.acts{display:flex;gap:8px;padding:4px 16px 16px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 16px 16px}
 .act{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:1px solid var(--line);background:var(--card-2);border-radius:12px;font-weight:700}
 .starts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .start{display:flex;flex-direction:column;gap:4px;min-height:96px;padding:14px;border:1px solid var(--line);background:var(--card);border-radius:16px}
@@ -236,6 +236,40 @@ button.tr-r:active{background:var(--card-2)}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (min-width:861px) and (hover:hover){.sheet{bottom:auto;top:50%;transform:translateY(-50%);border-radius:22px;border-bottom:1px solid var(--line);max-height:84vh}.sheet:not([hidden]){animation:pop .25s ease-out}.grab{display:none}@keyframes pop{from{opacity:0;transform:translateY(-48%)}to{opacity:1;transform:translateY(-50%)}}}
+/* small motions that make the buttons feel alive */
+.act{position:relative;overflow:hidden;transition:transform .12s,background .2s,border-color .2s,color .2s}
+.act:active,.btn:active,.slot:active,.addp:active,.rm:active{transform:scale(.96)}
+.act .lab,.act .ok,.sbtn .lab,.sbtn .ok{display:inline-flex;align-items:center;gap:8px;transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.act .ok,.sbtn .ok{position:absolute;inset:0;justify-content:center;opacity:0;transform:translateY(60%)}
+.act.done{background:var(--win-soft);border-color:#1F5A43;color:var(--win)}
+.act.done .lab,.sbtn.ok .lab{opacity:0;transform:translateY(-60%)}
+.act.done .ok,.sbtn.ok .ok{opacity:1;transform:none}
+.sbtn{position:relative;overflow:hidden;min-width:150px}
+.sbtn .spin{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid rgba(10,18,0,.25);border-top-color:var(--on-accent);opacity:0}
+.sbtn.busy .lab{opacity:0}.sbtn.busy .spin{opacity:1;animation:spin .7s linear infinite}
+.sbtn.ok{background:var(--win)}
+.sbtn:disabled{cursor:default}
+.seg.sw{position:relative;isolation:isolate;overflow:hidden}
+.seg.sw::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--n) - 1) * 4px) / var(--n));border-radius:9px;background:var(--accent);transform:translateX(calc(var(--i) * (100% + 4px)));transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.seg.sw button[aria-pressed="true"]{background:transparent;color:var(--on-accent);transition:color .25s}
+.seg.sw.off{opacity:.6;pointer-events:auto}
+.seg.sw.off button{cursor:not-allowed}
+.why{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--even-soft);color:var(--even);font-size:13.5px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:10px 10px 10px 16px;border-radius:14px;background:#1C2850;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.45);font-weight:700;font-size:14px;white-space:nowrap;transform:translate(-50%,20px);opacity:0;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .2s}
+.toast.in{transform:translate(-50%,0);opacity:1}
+.toast button{min-height:36px;padding:0 14px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:800}
+@media (min-width:861px) and (hover:hover){.toast{bottom:28px}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes popin{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.04);opacity:1}100%{transform:none}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.pc{transition:opacity .17s,transform .17s}
+.pc.out{opacity:0;transform:scale(.92)}
+@media (prefers-reduced-motion:no-preference){
+  .pc.pop{animation:popin .45s cubic-bezier(.34,1.56,.64,1)}
+  .pc.pop .av{animation:popin .55s .05s cubic-bezier(.34,1.56,.64,1) both}
+  .shake{animation:shake .42s}
+}
+@media (prefers-reduced-motion:reduce){.track i,.seg.sw::before,.toast,.act .lab,.act .ok{transition:none}}
 footer{color:var(--dim);font-size:12px;text-align:center;margin:28px 0 6px}
 footer a{color:var(--muted)}
 </style>
@@ -257,6 +291,7 @@ footer a{color:var(--muted)}
 </div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 <script>
 (function(){
 'use strict';
@@ -341,10 +376,22 @@ var ICON={
   x:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   trash:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   swap:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg>',
+  share:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>',
+  check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   search:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
 };
 var num=function(v){return Math.round(v||0).toLocaleString('en-US')};
+function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms||12)}catch(e){}}
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function shake(el){if(!el||RM)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');buzz([10,40,10])}
+var toastT=null;
+function toast(msg,undo){var t=$('#toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button id="tUndo">Undo</button>':'');t.hidden=false;t.classList.remove('in');void t.offsetWidth;t.classList.add('in');
+  if(undo)$('#tUndo').onclick=function(){undo();hideToast()};clearTimeout(toastT);toastT=setTimeout(hideToast,4500)}
+function hideToast(){var t=$('#toast');t.classList.remove('in');setTimeout(function(){t.hidden=true},250)}
+function countUp(el,from,to){if(RM||from===to||from==null){el.textContent=num(to);return}var t0=null;
+  var step=function(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/420),e=1-Math.pow(1-k,3);el.textContent=num(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+var PREV={give:null,get:null,pos:50}, JUST=null;
 function posRanks(){var c={};VAL.rank.forEach(function(p){var k=(p.p||[])[0]||'';c[k]=(c[k]||0)+1;p.pr=k+' '+c[k]})}
 /* Player faces: a tank-top jersey in the team's colors with his number (no logos, no photos), team code on a tag */
 var TEAMC={ATL:['#E03A3E','#FFFFFF'],BKN:['#000000','#FFFFFF'],BOS:['#007A33','#FFFFFF'],CHA:['#1D1160','#00788C'],CHI:['#CE1141','#000000'],CLE:['#860038','#FDBB30'],
@@ -385,12 +432,12 @@ function refresh(){compute();posRanks();render()}
 
 // ---------- trade ----------
 function sideVals(ids,pks){return ids.map(function(id){return val(IDX[id]||{vr:0,vd:0})}).concat(pks.map(pickVal))}
-function pcard(p,rm){return '<div class="pc"><button class="pc-main" data-p="'+p.id+'">'+avatar(p)+'<span class="pc-t"><b>'+esc(p.n)+injTag(p)+'</b><small>'+badge(p)+'<em>'+num(val(p))+'</em> · #'+p.rk+(p.a?' · '+age(p):'')+'</small></span></button><button class="rm" data-rm="'+rm+'" aria-label="Remove '+esc(p.n)+'">'+ICON.x+'</button></div>'}
+function pcard(p,rm){return '<div class="pc'+(p.id===JUST?' pop':'')+'"><button class="pc-main" data-p="'+p.id+'">'+avatar(p)+'<span class="pc-t"><b>'+esc(p.n)+injTag(p)+'</b><small>'+badge(p)+'<em>'+num(val(p))+'</em> · #'+p.rk+(p.a?' · '+age(p):'')+'</small></span></button><button class="rm" data-rm="'+rm+'" aria-label="Remove '+esc(p.n)+'">'+ICON.x+'</button></div>'}
 function kcard(pk,rm){return '<div class="pc"><span class="pc-main">'+'<span class="av av-pk" aria-hidden="true">'+String(pk.yr).slice(2)+'</span><span class="pc-t"><b>'+esc(pickName(pk))+'</b><small><span class="pb pb-pk">PICK</span><em>'+num(pickVal(pk))+'</em></small></span></span><button class="rm" data-rmp="'+rm+'" aria-label="Remove pick">'+ICON.x+'</button></div>'}
 function sideBlock(key,pk,label,cls){
   var ids=S[key], pks=S[pk], tot=tradeScore(sideVals(ids,pks),[]).a;
   var has=ids.length||pks.length;
-  return '<section class="side"><div class="side-h"><h3 class="'+cls+'">'+label+'</h3>'+(has?'<b class="tot">'+num(tot)+'</b>':'')+'</div>'+
+  return '<section class="side"><div class="side-h"><h3 class="'+cls+'">'+label+'</h3>'+(has?'<b class="tot" data-tot="'+key+'" data-v="'+Math.round(tot)+'">'+num(tot)+'</b>':'')+'</div>'+
     (has?ids.map(function(id){var p=IDX[id];return p?pcard(p,key+'|'+id):''}).join('')+pks.map(function(k,i){return kcard(k,pk+'|'+i)}).join('')+'<button class="slot more-p" data-pick="'+key+'">'+ICON.plus+'Add another</button>':'<button class="slot" data-pick="'+key+'"><i>'+ICON.plus+'</i>Add a player</button>')+'</section>';
 }
 function renderTrade(){
@@ -403,20 +450,35 @@ function renderTrade(){
     var title=cls==='wait'?'Add the other side':cls==='even'?'Fair trade':cls==='win'?'You win this trade':'They win this trade';
     var sub=cls==='wait'?'Then you see who wins':cls==='even'?'Only '+num(gap)+' apart':(cls==='win'?'You come out ':'They come out ')+num(gap)+' ahead';
     var pos=cls==='wait'?50:50+Math.max(-46,Math.min(46,t.d*100));
-    head='<div class="verdict v-'+cls+'"><b class="v-title">'+title+'</b><div class="track"><span class="mid"></span><i style="left:'+pos+'%"></i></div><div class="track-l"><span>◀ They win</span><span>Fair</span><span>You win ▶</span></div><b class="v-sub">'+sub+'</b></div>';
+    head='<div class="verdict v-'+cls+'"><b class="v-title">'+title+'</b><div class="track"><span class="mid"></span><i id="mk" data-to="'+pos+'" style="left:'+PREV.pos+'%"></i></div><div class="track-l"><span>◀ They win</span><span>Fair</span><span>You win ▶</span></div><b class="v-sub">'+sub+'</b></div>';
   }
   var opp='';
   if(lg){var me=myRoster();opp='<label class="with"><span>Trading with</span><select id="oppSel">'+lg.rosters.filter(function(r){return !me||r.roster_id!==me.roster_id}).map(function(r){return '<option value="'+r.roster_id+'"'+(r.roster_id===S.opp?' selected':'')+'>'+esc(r.team)+'</option>'}).join('')+'</select>'+ICON.chev+'</label>'}
   $('#app').innerHTML=opp+'<div class="desk">'+head+'<div class="sides">'+sideBlock('give','gpk','They receive','c-give')+sideBlock('get','tpk','I receive','c-get')+'</div>'+
-    (empty?'':'<div class="acts"><button class="act" id="clr">'+ICON.trash+'Clear</button><button class="act" id="swp">'+ICON.swap+'Swap sides</button></div>')+'</div>'+
+    (empty?'':'<div class="acts"><button class="act" id="clr">'+ICON.trash+'Clear</button><button class="act" id="swp">'+ICON.swap+'Swap</button><button class="act" id="shr"><span class="lab">'+ICON.share+'Share</span><span class="ok">'+ICON.check+'Copied</span></button></div>')+'</div>'+
     (empty?'<div class="starts"><button class="start" id="ex"><b>Try an example</b><span>See a full verdict in one tap</span></button><button class="start" id="goLg"><b>Trades in my league</b><span>Connect Sleeper to trade from real rosters</span></button></div>':'')+
     (!empty&&A.length&&B.length?'<p class="fine">Within 10% counts as fair. The side with the best player gets a premium, so two good players do not automatically beat one star.'+consNote(A,B)+'</p>':'');
   if(lg)$('#oppSel').onchange=function(){S.opp=+this.value;S.get=[];S.tpk=[];renderTrade()};
-  if($('#clr'))$('#clr').onclick=function(){S.give=[];S.get=[];S.gpk=[];S.tpk=[];renderTrade()};
+  if($('#clr'))$('#clr').onclick=function(){var keep={give:S.give,get:S.get,gpk:S.gpk,tpk:S.tpk};S.give=[];S.get=[];S.gpk=[];S.tpk=[];renderTrade();buzz();
+    toast('Trade cleared',function(){S.give=keep.give;S.get=keep.get;S.gpk=keep.gpk;S.tpk=keep.tpk;renderTrade()})};
+  if($('#shr'))$('#shr').onclick=function(){var b=this,url=tradeUrl();
+    var done=function(){b.classList.add('done');buzz();setTimeout(function(){b.classList.remove('done')},1800)};
+    if(navigator.share&&('ontouchstart' in window)){navigator.share({title:'Fair Catch trade',url:url}).then(done).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(url).then(done,function(){prompt('Copy this link',url)})}else prompt('Copy this link',url)};
+  // after paint: totals count up, marker springs
+  $$('[data-tot]').forEach(function(el){var k=el.dataset.tot,v=+el.dataset.v;countUp(el,PREV[k],v);PREV[k]=v});
+  if(!A.length)PREV.give=null;if(!B.length)PREV.get=null;
+  var mk=$('#mk');if(mk){requestAnimationFrame(function(){requestAnimationFrame(function(){mk.style.left=mk.dataset.to+'%'})});PREV.pos=+mk.dataset.to}else PREV.pos=50;
+  JUST=null;
   if($('#swp'))$('#swp').onclick=function(){var g=S.give,gp=S.gpk;S.give=S.get;S.gpk=S.tpk;S.get=g;S.tpk=gp;renderTrade()};
   if($('#ex'))$('#ex').onclick=function(){var r=VAL.rank;S.give=[r[0].id];S.get=[r[5].id,r[14].id];renderTrade()};
   if($('#goLg'))$('#goLg').onclick=function(){S.tab='league';render()};
 }
+function tradeUrl(){var enc=function(ids,pks){return ids.concat(pks.map(function(k){return 'p'+k.yr+k.slot})).join('.')};
+  return location.origin+location.pathname+'#t='+enc(S.give,S.gpk)+'~'+enc(S.get,S.tpk)}
+function readTradeUrl(){var m=/#t=([\w.]*)~([\w.]*)/.exec(location.hash);if(!m)return false;
+  var dec=function(s,ids,pks){(s?s.split('.'):[]).forEach(function(x){var q=/^p(\d{4})([12][EML])$/.exec(x);if(q)pks.push({yr:+q[1],slot:q[2]});else if(IDX[x])ids.push(x)})};
+  S.give=[];S.gpk=[];S.get=[];S.tpk=[];dec(m[1],S.give,S.gpk);dec(m[2],S.get,S.tpk);S.tab='trade';return true}
 function consNote(A,B){var d=B.length-A.length;if(S.type==='dyn'||!d)return '';return ' '+(d>0?'You get '+d+' more player'+(d>1?'s':'')+', so someone has to be dropped.':'You get '+(-d)+' fewer, so the open roster spot goes to a free agent.')}
 // add-player sheet
 function openPicker(key){
@@ -458,7 +520,7 @@ function renderLeague(){
   var lg=S.league, app=$('#app');
   if(!lg){
     var u=ls.get('user')||'';
-    app.innerHTML='<div class="connect"><div class="hero-ic">'+ICON.league+'</div><h2>Connect your league</h2><p>Enter your Sleeper username. Fair Catch only reads your league: your roster, every trade, and who is on waivers.</p><div class="cn"><input id="su" placeholder="Sleeper username" value="'+esc(u)+'" autocapitalize="off" autocomplete="username" enterkeyhint="go"><button class="btn" id="sgo">Find my leagues</button></div><div id="sres"></div><p class="fine">Yahoo basketball leagues are coming soon. ESPN does not let outside apps read leagues.</p></div>';
+    app.innerHTML='<div class="connect"><div class="hero-ic">'+ICON.league+'</div><h2>Connect your league</h2><p>Enter your Sleeper username. Fair Catch only reads your league: your roster, every trade, and who is on waivers.</p><div class="cn"><input id="su" placeholder="Sleeper username" value="'+esc(u)+'" autocapitalize="off" autocomplete="username" enterkeyhint="go"><button class="btn sbtn" id="sgo"><span class="lab">Find my leagues</span><span class="spin" aria-hidden="true"></span><span class="ok">'+ICON.check+'Found</span></button></div><div id="sres"></div><p class="fine">Yahoo basketball leagues are coming soon. ESPN does not let outside apps read leagues.</p></div>';
     var go=function(){findLeagues($('#su').value.trim())};$('#sgo').onclick=go;$('#su').onkeydown=function(e){if(e.key==='Enter')go()};return;
   }
   var me=myRoster(), owned={}; lg.rosters.forEach(function(r){r.players.forEach(function(id){owned[id]=1})});
@@ -498,17 +560,19 @@ function gradesHtml(lg,limit){
   }).join('');
 }
 function findLeagues(u){
-  var res=$('#sres');if(!u){res.innerHTML='';return}
-  res.innerHTML='<p class="fine">Looking…</p>';
+  var res=$('#sres'),btn=$('#sgo'),inp=$('#su');if(!u){res.innerHTML='<p class="err">Type your Sleeper username first.</p>';shake(inp);return}
+  res.innerHTML='';btn.classList.add('busy');btn.disabled=true;
+  var fail=function(m){btn.classList.remove('busy');btn.disabled=false;res.innerHTML='<p class="err">'+esc(m)+'</p>';shake(inp)};
   fetch(SLEEPER+'user/'+encodeURIComponent(u)).then(function(r){return r.json()}).then(function(us){
     if(!us||!us.user_id)throw new Error('No Sleeper user with that name.');
     ls.set('user',u);
     return fetch(SLEEPER+'user/'+us.user_id+'/leagues/nba/'+D.season).then(function(r){return r.json()}).then(function(L){
-      if(!L||!L.length){res.innerHTML='<p class="fine">No basketball leagues for '+esc(u)+' this season.</p>';return}
+      if(!L||!L.length){fail('No basketball leagues for '+u+' this season.');return}
+      btn.classList.remove('busy');btn.classList.add('ok');buzz();setTimeout(function(){btn.classList.remove('ok');btn.disabled=false},1600);
       res.innerHTML='<div class="lg-pick">'+L.map(function(l){return '<button data-lg="'+l.league_id+'"><b>'+esc(l.name)+'</b><small>'+l.total_rosters+' teams · '+(l.settings&&l.settings.type===2?'Dynasty':l.settings&&l.settings.type===1?'Keeper':'Redraft')+'</small></button>'}).join('')+'</div>';
       $$('[data-lg]',res).forEach(function(b){b.onclick=function(){loadLeague(b.dataset.lg,us.user_id)}});
     });
-  }).catch(function(e){res.innerHTML='<p class="err">'+esc(e.message||'Could not reach Sleeper. Try again.')+'</p>'});
+  }).catch(function(e){fail(e.message||'Could not reach Sleeper. Try again.')});
 }
 function loadLeague(id,uid){
   var res=$('#sres');if(res)res.innerHTML='<p class="fine">Loading the league…</p>';
@@ -537,14 +601,20 @@ function refreshAfterLeague(){var v=ls.get('state')||{};S.fmt=v.fmt||'pts';S.typ
 // ---------- settings ----------
 function openSettings(){
   var lg=S.league;
-  var seg=function(key,opts){return '<div class="seg'+(lg?' off':'')+'" data-key="'+key+'">'+opts.map(function(o){return '<button data-v="'+o[0]+'" aria-pressed="'+(String(S[key])===String(o[0]))+'">'+o[1]+'</button>'}).join('')+'</div>'};
+  var seg=function(key,opts){var i=0;opts.forEach(function(o,j){if(String(S[key])===String(o[0]))i=j});
+    return '<div class="seg sw'+(lg?' off':'')+'" data-key="'+key+'" style="--n:'+opts.length+';--i:'+i+'">'+opts.map(function(o){return '<button data-v="'+o[0]+'" aria-pressed="'+(String(S[key])===String(o[0]))+'"'+(lg?' aria-disabled="true"':'')+'>'+o[1]+'</button>'}).join('')+'</div>'};
   openSheet('<h2 class="sh-h">Settings</h2>'+(lg?'<p class="sh-sub">Taken from your league: '+esc(lg.name)+'</p>':'<p class="sh-sub">Match these to your league</p>')+
     '<div class="set"><span>Scoring</span>'+seg('fmt',[['pts','Points'],['cat','9-Cat']])+'</div>'+
     '<div class="set"><span>League type</span>'+seg('type',[['redraft','Redraft'],['dyn','Dynasty']])+'</div>'+
     '<div class="set"><span>Teams</span>'+seg('teams',[[10,'10'],[12,'12'],[14,'14']])+'</div>'+
     (S.fmt==='cat'?'<div class="set"><span>Punt</span><div class="pills sm">'+CATS.map(function(c){return '<button data-punt="'+c+'"'+(S.punt[c]?' class="on"':'')+'>'+CATN[c]+'</button>'}).join('')+'</div></div>':'')+
+    '<p class="why" id="why" hidden>These come from your league on Sleeper. To change them, go to My League and use a different league.</p>'+
     '<div class="sh-acts"><button class="btn" id="setDone">Done</button></div>');
-  if(!lg)$$('#sheet .seg button').forEach(function(b){b.onclick=function(){var k=b.parentNode.dataset.key;S[k]=k==='teams'?+b.dataset.v:b.dataset.v;ls.set('state',{fmt:S.fmt,type:S.type,teams:S.teams});refresh();openSettings()}});
+  $$('#sheet .seg button').forEach(function(b){b.onclick=function(){var sg=b.parentNode,k=sg.dataset.key;
+    if(lg){var w=$('#why');w.hidden=false;shake(sg);return}
+    var bs=$$('button',sg);bs.forEach(function(x,j){var on=x===b;x.setAttribute('aria-pressed',on);if(on)sg.style.setProperty('--i',j)});
+    S[k]=k==='teams'?+b.dataset.v:b.dataset.v;ls.set('state',{fmt:S.fmt,type:S.type,teams:S.teams});buzz(8);
+    setTimeout(function(){refresh();if(k==='fmt'){var y=$('#sheet').scrollTop;openSettings();$('#sheet').scrollTop=y}},k==='fmt'?320:0)}});
   $$('#sheet [data-punt]').forEach(function(b){b.onclick=function(){S.punt[b.dataset.punt]=!S.punt[b.dataset.punt];refresh();openSettings()}});
   $('#setDone').onclick=closeSheet;
 }
@@ -562,7 +632,7 @@ function openPlayer(id){
     '<h3 class="sec">9-Cat profile</h3><div class="sgrid z">'+zc+'</div><p class="fine">Compared with the players rostered in a '+S.teams+'-team league. Above zero helps you.</p>'+
     '<div class="sh-acts">'+(inTrade?'':'<button class="btn" id="tAdd">Add to trade</button>')+'</div>');
   if($('#tAdd'))$('#tAdd').onclick=function(){var key='get';if(S.league){var me=myRoster();if(me&&me.players.indexOf(id)>=0)key='give';else{var o=S.league.rosters.filter(function(r){return r.players.indexOf(id)>=0})[0];if(o&&o.roster_id!==S.opp){S.opp=o.roster_id;S.get=[];S.tpk=[]}}}
-    S[key].push(id);closeSheet();S.tab='trade';render()};
+    S[key].push(id);JUST=id;buzz();closeSheet();S.tab='trade';render()};
 }
 
 // ---------- sheet ----------
@@ -575,8 +645,8 @@ document.addEventListener('click',function(e){
   if(t.dataset.tab){S.tab=t.dataset.tab;closeSheet();render();window.scrollTo(0,0);return}
   if(t.dataset.lt){LT=t.dataset.lt;renderLeague();return}
   if(t.dataset.pick){openPicker(t.dataset.pick);return}
-  if(t.dataset.add){var a=t.dataset.add.split('|');if(S[a[0]].indexOf(a[1])<0)S[a[0]].push(a[1]);closeSheet();renderTrade();return}
-  if(t.dataset.rm){var r=t.dataset.rm.split('|');S[r[0]]=S[r[0]].filter(function(x){return x!==r[1]});renderTrade();return}
+  if(t.dataset.add){var a=t.dataset.add.split('|');if(S[a[0]].indexOf(a[1])<0)S[a[0]].push(a[1]);JUST=a[1];buzz();closeSheet();renderTrade();return}
+  if(t.dataset.rm){var r=t.dataset.rm.split('|'),card=t.closest('.pc');if(card&&!RM){card.classList.add('out');setTimeout(function(){S[r[0]]=S[r[0]].filter(function(x){return x!==r[1]});renderTrade()},170)}else{S[r[0]]=S[r[0]].filter(function(x){return x!==r[1]});renderTrade()}return}
   if(t.dataset.rmp){var q=t.dataset.rmp.split('|');S[q[0]].splice(+q[1],1);renderTrade();return}
   if(t.dataset.p)openPlayer(t.dataset.p);
 });
@@ -587,6 +657,7 @@ fetch('nba/values.json',{cache:'no-cache'}).then(function(r){return r.json()}).t
   D=d;d.stats.forEach(function(k,i){ST[k]=i});d.players.forEach(function(p){p.id=String(p.id);IDX[p.id]=p});
   $('#dUpd').textContent='Values updated '+new Date(d.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · ';
   var h=(location.hash||'').slice(1);if(['trade','rank','league'].indexOf(h)>=0)S.tab=h;
+  compute();posRanks();readTradeUrl();
   refresh();
   var sl=ls.get('league');if(sl&&sl.id)loadLeague(sl.id,sl.uid);
 }).catch(function(){$('#app').innerHTML='<p class="empty">Could not load the basketball values. Check your connection and reload.</p>'});
