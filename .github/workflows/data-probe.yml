@@ -1,0 +1,35 @@
+name: Data probe
+# Manual only. Downloads public data used to design new features (FantasyCalc values with picks,
+# API headers of other fantasy platforms) and pushes it to the separate branch probe-data. Changes nothing on the site.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download
+        run: |
+          mkdir out && cd out
+          F=https://api.fantasycalc.com/values/current
+          curl -fsS "$F?isDynasty=true&numQbs=2&numTeams=12&ppr=1" -o fc_dsf.json || echo fail > fc_dsf.err
+          curl -fsS "$F?isDynasty=true&numQbs=1&numTeams=12&ppr=1" -o fc_d1q.json || echo fail > fc_d1q.err
+          O="Origin: https://amit20b.github.io"
+          Y=$(date +%Y)
+          { echo "== MFL players"; curl -sS -D - -o mfl_players.json -H "$O" "https://api.myfantasyleague.com/$Y/export?TYPE=players&JSON=1" | head -30
+            echo "== MFL league (sample id)"; curl -sS -D - -o mfl_league.json -H "$O" "https://api.myfantasyleague.com/$Y/export?TYPE=league&L=10000&JSON=1" | head -30
+            echo "== MFL preflight"; curl -sS -D - -o /dev/null -X OPTIONS -H "$O" -H "Access-Control-Request-Method: GET" "https://api.myfantasyleague.com/$Y/export?TYPE=players&JSON=1" | head -20
+            echo "== Fleaflicker"; curl -sS -D - -o ff_sample.json -H "$O" "https://www.fleaflicker.com/api/FetchLeagueStandings?sport=NFL&league_id=197269" | head -30
+            echo "== Fleaflicker preflight"; curl -sS -D - -o /dev/null -X OPTIONS -H "$O" -H "Access-Control-Request-Method: GET" "https://www.fleaflicker.com/api/FetchLeagueStandings?sport=NFL&league_id=197269" | head -20
+          } > headers.txt 2>&1
+          head -c 3000 mfl_league.json > mfl_league.head || true
+          head -c 3000 ff_sample.json > ff_sample.head || true
+          rm -f mfl_players.json
+          ls -l
+      - name: Save to branch probe-data
+        run: |
+          cd out
+          git init -q -b probe-data && git add -A
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "probe $(date -u +%F)"
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} probe-data
