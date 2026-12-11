@@ -19,14 +19,14 @@ def get(url, headers=None):
 G = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026'
 B = G + '/segments/0/leagues/42654852'
 ids = [3043078, 4241389, 3139477]
+F = lambda o: {'x-fantasy-filter': json.dumps({'players': o})}
 for name, url, h in [
-    ('wl', G + '/players?view=players_wl', {'x-fantasy-filter': json.dumps({'filterIds': {'value': ids}})}),
-    ('wl2', G + '/players?scoringPeriodId=0&view=players_wl', {'x-fantasy-filter': json.dumps({'filterActive': {'value': True}})}),
-    ('light', B + '?view=mTeam&view=mSettings&view=mStatus', None),
-    ('roster_ids', B + '?view=mRoster', {'x-fantasy-filter': json.dumps({'players': {'filterStatsForTopScoringPeriodIds': {'value': 0}, 'filterRanksForScoringPeriodIds': {'value': [0]}}})}),
-    ('kona_small', B + '?view=kona_player_info', {'x-fantasy-filter': json.dumps({'players': {'filterIds': {'value': ids}, 'filterStatsForTopScoringPeriodIds': {'value': 0}, 'filterRanksForScoringPeriodIds': {'value': [0]}}})}),
+    ('r_a', B + '?view=mRoster', F({'filterStatsForTopScoringPeriodIds': {'value': 1, 'additionalValue': ['002026']}, 'filterRanksForScoringPeriodIds': {'value': [1]}})),
+    ('r_b', B + '?view=mRoster', F({'filterStatsForTopScoringPeriodIds': {'value': 1, 'additionalValue': ['002026']}, 'filterRanksForScoringPeriodIds': {'value': [1]}, 'filterRanksForRankTypes': {'value': ['PPR']}, 'filterRanksForSlotIds': {'value': [0]}})),
+    ('r_c', B + '?view=mRoster', F({'filterStatsForSourceIds': {'value': [1]}, 'filterStatsForSplitTypeIds': {'value': [0]}, 'filterStatsForExternalIds': {'value': [2026]}})),
+    ('r_none', B + '?view=mRoster', None),
 ]:
     c, b = get(url, h)
-    log.write(f'{name} {c} size={len(b)} {b[:400]}\n'); open(f'{name}.json', 'w').write(b[:30000])
+    log.write(f'{name} {c} size={len(b)} {b[:200]}\n'); open(f'{name}.json', 'w').write(b[:400000])
 log.close()
 print(open('log.txt').read())
