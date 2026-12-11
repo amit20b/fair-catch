@@ -12,20 +12,13 @@ jobs:
       - name: Download
         run: |
           mkdir out && cd out
-          F=https://api.fantasycalc.com/values/current
-          curl -fsS "$F?isDynasty=true&numQbs=2&numTeams=12&ppr=1" -o fc_dsf.json || echo fail > fc_dsf.err
-          curl -fsS "$F?isDynasty=true&numQbs=1&numTeams=12&ppr=1" -o fc_d1q.json || echo fail > fc_d1q.err
-          O="Origin: https://amit20b.github.io"
-          Y=$(date +%Y)
-          { echo "== MFL players"; curl -sS -D - -o mfl_players.json -H "$O" "https://api.myfantasyleague.com/$Y/export?TYPE=players&JSON=1" | head -30
-            echo "== MFL league (sample id)"; curl -sS -D - -o mfl_league.json -H "$O" "https://api.myfantasyleague.com/$Y/export?TYPE=league&L=10000&JSON=1" | head -30
-            echo "== MFL preflight"; curl -sS -D - -o /dev/null -X OPTIONS -H "$O" -H "Access-Control-Request-Method: GET" "https://api.myfantasyleague.com/$Y/export?TYPE=players&JSON=1" | head -20
-            echo "== Fleaflicker"; curl -sS -D - -o ff_sample.json -H "$O" "https://www.fleaflicker.com/api/FetchLeagueStandings?sport=NFL&league_id=197269" | head -30
-            echo "== Fleaflicker preflight"; curl -sS -D - -o /dev/null -X OPTIONS -H "$O" -H "Access-Control-Request-Method: GET" "https://www.fleaflicker.com/api/FetchLeagueStandings?sport=NFL&league_id=197269" | head -20
-          } > headers.txt 2>&1
-          head -c 3000 mfl_league.json > mfl_league.head || true
-          head -c 3000 ff_sample.json > ff_sample.head || true
-          rm -f mfl_players.json
+          M=https://api.myfantasyleague.com/2026/export
+          curl -sS "$M?TYPE=leagueSearch&SEARCH=dynasty&JSON=1" -o mfl_search.json
+          L=$(jq -r '[.leagues.league[]?.id] | .[0]' mfl_search.json); echo "MFL league $L"; echo "$L" > mfl_id.txt
+          for T in league rosters leagueStandings schedule rules; do curl -sS "$M?TYPE=$T&L=$L&JSON=1" -o mfl_$T.json; done
+          curl -sS "$M?TYPE=players&JSON=1" | jq -c '.players.player[:40], (.players.player|length)' > mfl_players_head.json
+          F=https://www.fleaflicker.com/api
+          for T in FetchLeagueRosters FetchLeagueStandings FetchLeagueRules FetchLeagueScoreboard; do curl -sS "$F/$T?sport=NFL&league_id=197269" -o ff_$T.json; done
           ls -l
       - name: Save to branch probe-data
         run: |
