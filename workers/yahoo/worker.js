@@ -310,8 +310,8 @@ async function ffLeague(id, sport) {
   if (!R.rosters || !R.rosters.length) throw Object.assign(new Error('NOTFOUND'), { st: 404 });
   const cur = +(((SB || {}).schedulePeriod || {}).ordinal) || 1, season = (ST && ST.season) || '';
   const periods = arr((SB || {}).eligibleSchedulePeriods).map((p) => +p.ordinal).filter(Boolean);
-  // finished weeks never change, so each is kept for a week; the current week for 10 minutes
-  const wks = await Promise.all(periods.map((w) => (w === cur ? Promise.resolve([w, SB]) : xcached(`ff/${sport}/${id}/${season}/w${w}`, w < cur ? 604800 : 21600, () => xget(F('FetchLeagueScoreboard', '&scoring_period=' + w))).then((x) => [w, x]).catch(() => [w, null]))));
+  // every week of the season, for the schedule (one call each; the whole answer is cached for 10 minutes below)
+  const wks = await Promise.all(periods.slice(0, 18).map((w) => (w === cur ? Promise.resolve([w, SB]) : xget(F('FetchLeagueScoreboard', '&scoring_period=' + w)).then((x) => [w, x]).catch(() => [w, null]))));
   const teamIds = R.rosters.map((x) => (x.team || {}).id).filter(Boolean).slice(0, 16);
   const [TR, ROS] = await Promise.all([
     Promise.all([0, 10].map((o) => xget(F('FetchTrades', '&filter=TRADES_COMPLETED&result_offset=' + o)).catch(() => ({})))),
@@ -333,7 +333,7 @@ async function xleagueRoute(req, env, url) {
   const now = new Date(), season = ((url.searchParams.get('season') || '').replace(/\D/g, '').slice(0, 4)) || String(now.getUTCMonth() < 2 ? now.getUTCFullYear() - 1 : now.getUTCFullYear());
   if (!id) return json(req, { error: 'Enter your league ID.' }, 400);
   try {
-    const out = await xcached(`${kind}2/${season}/${id}`, 600, () => (kind === 'mfl' ? mflLeague(id, season) : ffLeague(id, 'NFL')));
+    const out = await xcached(`${kind}2/${season}/${id}`, 600, () => (kind === 'mfl' ? mflLeague(id, season) : ffLeague(id, 'NFL'))).catch((e) => { console.warn('league read failed', kind, id, e && e.message); throw e; });
     if (!out.teams.length || !out.teams.some((t) => t.p.length)) return json(req, { error: 'NOTFOUND' }, 404);
     return json(req, out);
   } catch (e) {
