@@ -1,4 +1,5 @@
-/* Fair Catch: the page always comes fresh from the network when online (stored copy for offline); data files open from the device and refresh in the background.
+/* Fair Catch: the page always comes fresh from the network when online (stored copy for offline), except the switch between football and basketball,
+   which opens the stored copy at once and refreshes it in the background; data files open from the device and refresh in the background.
    Only this site's own files are kept. The admin page and anything from other sites (Sleeper, Yahoo, the account server) are never stored here. */
 const CACHE = 'fc-v1';
 // replacing an older version: once active, tell open screens to refresh so they show the new one
@@ -10,6 +11,13 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
   if (UPGRADE) for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage({ type: 'fc-updated' });
 })()));
 const stamp = (r) => r && (r.headers.get('etag') || r.headers.get('last-modified') || '');
+// the app says which page the sport switch opens next (path → when it asked)
+const FAST = new Map();
+self.addEventListener('message', (e) => {
+  if (!e.data || e.data.type !== 'fc-fast') return;
+  try { const u = new URL(e.data.url, self.registration.scope); if (u.origin === location.origin) FAST.set(u.pathname, Date.now()); } catch (err) {}
+  if (e.ports && e.ports[0]) e.ports[0].postMessage(1);
+});
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
@@ -18,8 +26,23 @@ self.addEventListener('fetch', (e) => {
   const key = page ? url.origin + url.pathname : req;
   // the page itself: newest from the network first (up to 4 seconds), the stored copy only when offline or slow
   if (page) {
+    const asked = FAST.get(url.pathname); if (asked) FAST.delete(url.pathname);
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
+      // switching between football and basketball: open the stored copy at once (if it is from the last 12 hours) and refresh it in the background
+      if (asked && Date.now() - asked < 6000) {
+        const hit = await cache.match(key, { ignoreSearch: true });
+        const age = hit ? Date.now() - Date.parse(hit.headers.get('date') || '') : NaN;
+        if (hit && age >= -6e4 && age < 12 * 3600e3) {
+          e.waitUntil(fetch(url.origin + url.pathname, { cache: 'no-cache', credentials: 'same-origin' }).then(async (res) => {
+            if (!res || !res.ok || res.type !== 'basic') return;
+            const was = stamp(hit); await cache.put(key, res.clone());
+            // a newer version was there: tell that screen (it refreshes itself at a quiet moment)
+            if (was && stamp(res) !== was && e.resultingClientId) { const c = await self.clients.get(e.resultingClientId); if (c) c.postMessage({ type: 'fc-updated' }); }
+          }).catch(() => {}));
+          return hit;
+        }
+      }
       const net = fetch(url.origin + url.pathname + url.search, { cache: 'no-cache', credentials: 'same-origin' }).then(async (res) => {
         if (res && res.ok && res.type === 'basic') await cache.put(key, res.clone());
         return res;

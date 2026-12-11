@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gjWX0TAoxCd7fz2o7Mw+aI40BXPoC6NfMtAB6DdCP54=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-82rQDgZCYapbJvCOr33BBTmC/gRTwNuEEEe51rk+YMA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1289,25 +1289,32 @@ html.sheet-lock body{position:fixed;left:0;right:0;width:100%}
 .sportnav a{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color .22s ease,transform .12s ease}
 .sportnav a:active{transform:scale(.95)}
 .sportnav .sp-pill{position:absolute;left:0;top:3px;bottom:3px;width:0;border-radius:999px;background:var(--accent);pointer-events:none;z-index:0;
-  transition:transform .42s cubic-bezier(.3,1.3,.45,1),width .42s cubic-bezier(.3,1.3,.45,1);box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
+  transition:transform .42s cubic-bezier(.3,1.3,.45,1) var(--spd,0s),width .42s cubic-bezier(.3,1.3,.45,1) var(--spd,0s);box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
 .sportnav.sp-js a{position:relative;z-index:1}
 .sportnav.sp-js a.on{background:transparent}
 .sportnav a.on i{color:var(--on-accent);opacity:.75}
-html.sp-leave .wrap>:not(.top):not(.sportnav):not(.maintabs){transition:opacity .22s ease,transform .26s cubic-bezier(.4,0,1,1);opacity:.35;pointer-events:none}
-html.sp-to-nba .wrap>:not(.top):not(.sportnav):not(.maintabs){transform:translateX(-18px)}
-html.sp-to-fb .wrap>:not(.top):not(.sportnav):not(.maintabs){transform:translateX(18px)}
+/* while the next sport opens the page stays as it is (no dimming); a thin bar runs along the top only if it takes a moment */
+html.sp-leave .wrap>:not(.top):not(.sportnav):not(.maintabs){pointer-events:none}
+html.sp-leave::after{content:"";position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:3px;z-index:2147483000;background:var(--accent);box-shadow:0 0 10px var(--accent);transform-origin:0 50%;transform:scaleX(0);pointer-events:none;animation:sp-prog 2.4s cubic-bezier(.08,.6,.2,1) .25s forwards}
+@keyframes sp-prog{to{transform:scaleX(.9)}}
+html.boot.sp-in .wrap{visibility:visible;animation:none}
+html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3,.45,1) var(--spd,0s),width .42s cubic-bezier(.3,1.3,.45,1) var(--spd,0s)!important}
 @view-transition{navigation:auto}
 .top .brand{view-transition-name:fc-brand}
 .sportnav{view-transition-name:fc-sport}
 .maintabs{view-transition-name:fc-tabs}
 ::view-transition-group(*){animation-duration:.36s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
-::view-transition-old(root){animation:.24s cubic-bezier(.4,0,1,1) both sp-out-r}
-::view-transition-new(root){animation:.38s cubic-bezier(.2,.8,.2,1) both sp-in-l}
+/* the switch itself is drawn live by the new page (its highlight finishes the slide), never stretched */
+::view-transition-old(fc-sport){animation:none;opacity:0}
+::view-transition-new(fc-sport){animation:none}
+::view-transition-old(fc-sport),::view-transition-new(fc-sport){inline-size:auto;block-size:auto}
+::view-transition-old(root){animation:.16s cubic-bezier(.4,0,1,1) both sp-out-r}
+::view-transition-new(root){animation:.34s cubic-bezier(.2,.8,.2,1) .04s both sp-in-l}
 @keyframes sp-out-l{to{opacity:0;transform:translateX(-14%)}}
 @keyframes sp-out-r{to{opacity:0;transform:translateX(14%)}}
 @keyframes sp-in-l{from{opacity:0;transform:translateX(-14%)}}
 @keyframes sp-in-r{from{opacity:0;transform:translateX(14%)}}
-@media (prefers-reduced-motion:reduce){.sportnav .sp-pill,.sportnav a{transition:none}html.sp-leave .wrap>*{transform:none!important}
+@media (prefers-reduced-motion:reduce){.sportnav .sp-pill,.sportnav a{transition:none}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 
@@ -6105,42 +6112,74 @@ proValidate();
   addEventListener('resize',()=>document.querySelectorAll('input.has-clr').forEach(place));
   scan();})();
 
-/* ---------- switching sport (football ⇄ basketball): the highlight slides over at once, the page slides across
-   (browsers with page transitions), and going back to the sport you just came from is instant (kept in memory) ---------- */
+/* ---------- switching sport (football ⇄ basketball): the highlight slides over at once and keeps sliding on the next page
+   (one motion across the page change), the page slides across (browsers with page transitions), the other sport opens from
+   the copy kept on the device (no network wait), and when that sport is right next to this page in the history it comes
+   back from memory instantly ---------- */
 (function(){
   var nav=document.querySelector('.sportnav'); if(!nav) return;
   var links=[].slice.call(nav.querySelectorAll('a')), cur=links.filter(function(a){return a.classList.contains('on')})[0]; if(!cur) return;
-  var me=cur.getAttribute('href')==='nba.html'?'nba':'fb', busy=false, VT=('onpagereveal' in window);
+  var other=links.filter(function(a){return a!==cur})[0];
+  var me=cur.getAttribute('href')==='nba.html'?'nba':'fb', to=me==='fb'?'nba':'fb', busy=false, hid=false, sliding=0, gen=0, DUR=420;
   var pill=document.createElement('span'); pill.className='sp-pill'; pill.setAttribute('aria-hidden','true'); nav.insertBefore(pill,nav.firstChild);
-  var place=function(a,anim){pill.style.transition=anim?'':'none';pill.style.width=a.offsetWidth+'px';pill.style.transform='translateX('+a.offsetLeft+'px)';if(!anim){void pill.offsetWidth;pill.style.transition='';}};
+  var place=function(a,anim,lag){pill.style.transition=anim?'':'none';pill.style.setProperty('--spd',anim&&lag?(-lag)+'ms':'0s');pill.style.width=a.offsetWidth+'px';pill.style.transform='translateX('+a.offsetLeft+'px)';if(!anim){void pill.offsetWidth;pill.style.transition='';}};
   var onNow=function(){return nav.querySelector('a.on')||cur};
-  place(cur,false); nav.classList.add('sp-js');
+  var read=function(){try{return JSON.parse(sessionStorage.getItem('fc-sp')||'null');}catch(e){return null;}};
+  var save=function(f){try{sessionStorage.setItem('fc-sp',JSON.stringify(f));}catch(e){}};
+  // arriving from the other sport: the highlight carries on from where it was when the last page stopped drawing
+  var arrive=function(){var f=read();try{sessionStorage.removeItem('fc-sp');}catch(e){}
+    var ok=f&&f.to===me&&f.from!==me&&Date.now()-f.t<20000, lag=ok?Math.max(0,(f.s||Date.now())-f.t):1e9;
+    clearTimeout(sliding); sliding=0;
+    // the football page hides itself for its first two frames while it fills in; arriving by the switch it is shown at once instead
+    if(ok&&document.documentElement.classList.contains('boot'))document.documentElement.classList.add('sp-in');
+    if(other&&lag<DUR-40){place(other,false);place(cur,true,lag);sliding=setTimeout(function(){sliding=0;pill.style.setProperty('--spd','0s');},DUR-lag+40);}
+    else place(cur,false);
+    return ok?f:null;};
+  var f0=arrive(); nav.classList.add('sp-js');
   addEventListener('resize',function(){place(onNow(),false)});
-  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){place(onNow(),false)});
-  var reset=function(){busy=false;links.forEach(function(a){a.classList.toggle('on',a===cur)});document.documentElement.classList.remove('sp-leave','sp-to-nba','sp-to-fb');place(cur,false);};
-  // reached from the other sport by this switch: the page before this one in the history is that sport
-  try{var f=JSON.parse(sessionStorage.getItem('fc-sp')||'null');sessionStorage.removeItem('fc-sp');
-    if(f&&f.to===me&&f.from!==me&&Date.now()-f.t<20000){var st0=history.state&&typeof history.state==='object'?history.state:{};var o={};for(var k in st0)o[k]=st0[k];o.spFrom=f.from;history.replaceState(o,'');}}catch(e){}
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){if(!sliding)place(onNow(),false)});
+  var reset=function(){busy=false;links.forEach(function(a){a.classList.toggle('on',a===cur)});document.documentElement.classList.remove('sp-leave','sp-to-nba','sp-to-fb');};
+  // reached from the other sport by a new page load: remember that the page before this one is that sport (for browsers without the history list below)
+  try{if(f0&&f0.k==='push'){var st0=history.state&&typeof history.state==='object'?history.state:{};var o={};for(var k in st0)o[k]=st0[k];o.spFrom=f0.from;history.replaceState(o,'');}}catch(e){}
+  // is the other sport the page just before or just after this one in the history? then going there is instant (kept in memory)
+  var NAV=window.navigation&&typeof window.navigation.entries==='function'?window.navigation:null;
+  var isOther=function(u){try{var p=new URL(u,location.href).pathname;return to==='nba'?/\/nba\.html$/.test(p):/\/(index\.html)?$/.test(p);}catch(e){return false;}};
+  var way=function(){
+    if(NAV&&NAV.currentEntry){try{var es=NAV.entries(),i=NAV.currentEntry.index,p=i>0?es[i-1]:null,n=es[i+1];
+      if(p&&isOther(p.url))return 'back'; if(n&&isOther(n.url))return 'fwd'; return '';}catch(e){}}
+    var st=history.state||{};return st.spFrom===to?'back':'';};
+  // tell the service worker that the next page load is this switch, so it opens the stored copy at once and refreshes it in the background
+  var hint=function(url,done){var sw=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!sw||typeof MessageChannel==='undefined')return done();
+    try{var ch=new MessageChannel();ch.port1.onmessage=function(){done();};sw.postMessage({type:'fc-fast',url:url},[ch.port2]);}catch(e){done();}};
   links.forEach(function(a){
     a.addEventListener('click',function(e){
       if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0) return;
       e.preventDefault();
       if(a===cur){if(!busy)window.scrollTo({top:0,behavior:'smooth'});return;}
       if(busy) return; busy=true;
-      var to=me==='fb'?'nba':'fb', st=history.state||{}, back=st.spFrom===to;
-      cur.classList.remove('on'); a.classList.add('on'); place(a,true);
+      var w=way(), t=Date.now(), gone=false, g=++gen;
+      cur.classList.remove('on'); a.classList.add('on'); clearTimeout(sliding); sliding=0; place(a,true);
       document.documentElement.classList.add('sp-leave','sp-to-'+to);
       try{if(navigator.vibrate)navigator.vibrate(8);}catch(err){}
-      try{if(back)sessionStorage.removeItem('fc-sp');else sessionStorage.setItem('fc-sp',JSON.stringify({from:me,to:to,t:Date.now()}));}catch(err){}
-      setTimeout(function(){if(back)history.back();else location.href=a.href;},VT?140:220);
-      setTimeout(function(){if(busy&&document.visibilityState==='visible')reset();},9000); // nothing happened (offline): put it back
+      save({from:me,to:to,t:t,k:w||'push'});
+      var go=function(){if(gone)return;gone=true;
+        if(w==='back')history.back(); else if(w==='fwd')history.forward(); else location.href=a.href;
+        // the history step did not happen after all: open the page the normal way
+        if(w)setTimeout(function(){if(g===gen&&!hid&&busy&&document.visibilityState==='visible'){save({from:me,to:to,t:t,k:'push'});location.href=a.href;}},2500);};
+      hint(a.href,function(){if(g===gen)setTimeout(go,Math.max(0,70-(Date.now()-t)));});
+      setTimeout(function(){if(g===gen)go();},220);
+      setTimeout(function(){if(g===gen&&busy&&!hid&&document.visibilityState==='visible'){reset();place(cur,false);}},9000); // nothing happened (offline): put it back
     });
   });
-  // back on this page from memory: the switch shows this sport again
-  addEventListener('pageshow',function(e){if(e.persisted){try{sessionStorage.removeItem('fc-sp');}catch(err){}reset();}});
-  // the other sport's page, fetched once in the background so the first switch is quick
-  setTimeout(function(){try{var other=links.filter(function(a){return a!==cur})[0];if(!other||sessionStorage.getItem('fc-sp-pre-'+me))return;sessionStorage.setItem('fc-sp-pre-'+me,'1');
-    fetch(other.href,{credentials:'same-origin'}).then(function(r){return r.text()}).catch(function(){});}catch(e){}},4000);
+  // the moment this page stops being drawn: the next page picks up the highlight's slide from here
+  var mark=function(){if(!busy)return;var f=read();if(f&&f.from===me&&!f.s){f.s=Date.now();save(f);}};
+  addEventListener('pageswap',mark);
+  addEventListener('pagehide',function(){mark();hid=true;});
+  // back on this page from memory: show this sport again, the highlight finishing its slide
+  addEventListener('pageshow',function(e){if(e.persisted){gen++;hid=false;reset();arrive();}});
+  // the other sport's page, fetched once in the background so the first switch opens from the device
+  setTimeout(function(){try{if(!other||sessionStorage.getItem('fc-sp-pre-'+me))return;sessionStorage.setItem('fc-sp-pre-'+me,'1');
+    fetch(other.href,{credentials:'same-origin'}).then(function(r){return r.text()}).catch(function(){});}catch(e){}},2500);
 })();
 /* swipe a sheet down to close it (phone): from the handle or header anywhere, or from the content when it is scrolled to the top */
 (()=>{let sh=null,y0=0,dy=0,t0=0,sc=null,go=false;
