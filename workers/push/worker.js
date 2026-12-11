@@ -10,7 +10,7 @@
      GET  /push/discord      the user's Discord channels;  POST /push/discord { league_id, hook }  ;  POST /push/discord/remove { league_id }
    Every hour (cron):
      - a player on your Scouting list moved 10% or more in value this week
-     - a trade went through in one of your Sleeper leagues
+     - a trade went through in one of your Sleeper, MyFantasyLeague or Fleaflicker leagues
      - a player on your basketball watchlist moved 10% or more since the last alert, or was ruled out
      - Discord: each trade in a Sleeper league whose commissioner added a channel, with Fair Catch grades,
        and a power ranking every Tuesday. It only ever posts to discord.com webhook addresses.
@@ -195,6 +195,21 @@ async function nbaWatch(D, uid, NBA, msgs) {
   }
 }
 
+// MyFantasyLeague and Fleaflicker: completed trades straight from their public APIs (only ids and times are needed here)
+const UAH = { Accept: 'application/json', 'User-Agent': 'FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)' };
+async function xTrades(l) {
+  try {
+    if (l.xk === 'mfl') {
+      const yr = String(l.season || new Date().getUTCFullYear()).replace(/\D/g, '').slice(0, 4);
+      const j = await fetch(`https://api.myfantasyleague.com/${yr}/export?TYPE=transactions&L=${encodeURIComponent(l.xid)}&TRANS_TYPE=TRADE&DAYS=2&JSON=1`, { headers: UAH }).then((r) => (r.ok ? r.json() : {}));
+      const tx = (j.transactions || {}).transaction;
+      return (Array.isArray(tx) ? tx : tx ? [tx] : []).filter((x) => x.type === 'TRADE').map((x) => ({ id: `${x.timestamp}-${x.franchise}-${x.franchise2}`, ts: (+x.timestamp || 0) * 1000 }));
+    }
+    const j = await fetch(`https://www.fleaflicker.com/api/FetchTrades?sport=NFL&league_id=${encodeURIComponent(l.xid)}&filter=TRADES_COMPLETED`, { headers: UAH }).then((r) => (r.ok ? r.json() : {}));
+    return (j.trades || []).map((t) => ({ id: String(t.id), ts: +t.approvedOn || +t.proposedOn || 0 }));
+  } catch (e) { return []; }
+}
+
 async function hourly(env) {
   const D = env.DB; await tables(D); const keys = await vapid(D);
   const state0 = await sj('/state/nfl'), week0 = Math.max(1, +((state0 && (state0.week || state0.display_week)) || 1));
@@ -234,6 +249,14 @@ async function hourly(env) {
       if (!(key in txCache)) txCache[key] = await sj(`/league/${encodeURIComponent(l.id)}/transactions/${week}`);
       for (const t of (txCache[key] || []).filter((x) => x.type === 'trade' && x.status === 'complete' && Date.now() - (+x.status_updated || 0) < 3 * 3600e3)) {
         if (await once(D, uid, 'trade|' + t.transaction_id)) msgs.push({ title: `A trade just went through in ${l.name || 'your league'}`, body: 'See who won it in Trade grades.', url: SITE + '#grades:' + l.id });
+      }
+    }
+    // 2b. a new trade in one of your MyFantasyLeague or Fleaflicker leagues
+    for (const l of (Array.isArray(conn) ? conn : []).filter((x) => x && (x.xk === 'mfl' || x.xk === 'ff') && x.xid).slice(0, 4)) {
+      const key = l.xk + '|' + l.xid;
+      if (!(key in txCache)) txCache[key] = await xTrades(l);
+      for (const t of txCache[key].filter((x) => Date.now() - x.ts < 3 * 3600e3)) {
+        if (await once(D, uid, 'trade|' + key + '|' + t.id)) msgs.push({ title: `A trade just went through in ${clean(l.name) || 'your ' + (l.xk === 'mfl' ? 'MyFantasyLeague' : 'Fleaflicker') + ' league'}`, body: 'See who won it in Trade grades.', url: SITE + '#grades:' + l.id });
       }
     }
     // 3. basketball watchlist
