@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SCuYkj3O+fP0Fgu6zksCz4SR7qIsrqXSkw6y2Q7y1vc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C0AJj4oQUYsnbAnHGSJpN+/ZU2z2c+CFsdSudGJiQyM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1322,6 +1322,15 @@ html.sheet-lock body{position:fixed;left:0;right:0;width:100%}
 .pf-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:800 18px/1 var(--f);font-style:normal}
 .pf-ic.g{background:var(--win)}.pf-ic.s{background:var(--card-2);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.pf-btn,.pf-menu button{transition:none}}
+.mkc{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);margin-bottom:12px}
+.mkc-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.mkc-row:nth-child(2){border-bottom:0}
+.mkc-row span{font-size:13px;color:var(--muted)}.mkc-row small{display:block;font-size:11px;color:var(--dim)}
+.mkc-row b{font-family:var(--f-display);font-size:20px;font-variant-numeric:tabular-nums}
+.mkc-tag{margin-top:6px;border-radius:9px;padding:7px 10px;font-size:13px;line-height:1.35}
+.mkc-tag.sell{background:var(--even-soft);color:var(--ink)}.mkc-tag.sell b{color:var(--even)}
+.mkc-tag.buy{background:var(--win-soft);color:var(--ink)}.mkc-tag.buy b{color:var(--win)}
+.mkc-tag b{display:block}
 </style>
 
 <div class="wrap">
@@ -1630,6 +1639,33 @@ function mktTag(a){
   if(r>=1.2) return ` · <span style="color:var(--win)" title="Real trades pay more than expert value">mkt ↑</span>`;
   if(r<=.8) return ` · <span style="color:var(--lose)" title="Real trades pay less than expert value">mkt ↓</span>`;
   return '';
+}
+// market check: what real trades pay (FantasyCalc) next to our value. The two scales curve differently, so the market
+// price is shown on our scale: the value our list gives to the rank the market gives him (market #14 = our #14's value)
+function mktRaw(a,mode){
+  mode=mode||S.mode; if(!a||a.p==='PICK') return 0;
+  const sf=S.qb==='sf', ros=sf?a.f2:a.f1, dyn=sf?a.m:a.m1;
+  if(mode==='redraft') return ros||0;
+  if(!dyn) return 0;
+  if(mode==='contender') return ros?.45*dyn+.55*ros:0;
+  if(mode==='rebuild') return dyn*ageMult(a);
+  return dyn;
+}
+let MKV=null, MKV_K='';
+function mktVal(a){
+  const k=JSON.stringify(S); if(MKV_K!==k){ MKV_K=k; MKV={};
+    const xs=POOL.filter(x=>x.a.p!=='PICK').map(x=>({a:x.a,v:x.v,m:mktRaw(x.a)*scoringMult(x.a.p)})).filter(x=>x.m>0);
+    if(xs.length>=40){ const ours=xs.map(x=>x.v).sort((p,q)=>q-p);
+      xs.slice().sort((p,q)=>q.m-p.m).forEach((x,i)=>{MKV[x.a.id]={v:ours[i],r:i+1,n:xs.length};}); } }
+  return a&&MKV[a.id]||null;
+}
+function mktCheckHtml(a){
+  const ours=val(a), mk=mktVal(a); if(!mk||ours<300) return '';
+  const r=mk.v/ours, pct=Math.round(Math.abs(r-1)*100);
+  const t=r>=1.12?['sell','Sell window',`Real trades pay about ${pct}% more for him than our value. A good time to sell him, or to ask for more.`]
+        :r<=.88?['buy','Buy window',`Real trades pay about ${pct}% less for him than our value. A good time to buy him.`]
+        :['','In line with the market','Real trades pay about what we value him at.'];
+  return `<h3 class="pp-h">Market check</h3><div class="mkc"><div class="mkc-row"><span>Fair Catch value</span><b>${fmt(ours)}</b></div><div class="mkc-row"><span>Market price <small>#${mk.r} in real trades on FantasyCalc</small></span><b>${fmt(mk.v)}</b></div>${t[0]?`<div class="mkc-tag ${t[0]}"><b>${t[1]}</b> ${t[2]}</div>`:`<p class="pp-note" style="margin:6px 0 0">${t[2]}</p>`}</div>`;
 }
 const plusIcon='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10" cy="8" r="4" fill="currentColor"/><path d="M2.5 20c.6-4 3.6-6.5 7.5-6.5s6.9 2.5 7.5 6.5z" fill="currentColor"/><path d="M19 6v6M16 9h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -2918,6 +2954,7 @@ function renderPlayer(){
   const trend=l3==null||ppg==null?'':l3>=ppg*1.2?'<small class="up">Heating up</small>':l3<=ppg*.8?'<small class="down">Cooling off</small>':'<small>Steady</small>';
   h+=`<div class="pp-kpis"><div><span>Trade value</span><b>${fmt(val(a))}</b><small>#${RANK[a.id]||'–'} overall</small></div>`+
      (BOOM[a.p]?`<div><span>Points / game</span><b>${ppg!=null?f1(ppg):'–'}</b><small>${rk?a.p+rk+' this season':g.length?'':'No games yet'}</small></div><div><span>Last 3 games</span><b>${l3!=null?f1(l3):'–'}</b>${trend}</div>`:'')+`</div>`;
+  h+=mktCheckHtml(a);
   {const ps=poSched(a); if(ps){h+=`<div class="pp-week"><span>Playoffs</span><b class="po-l ${ps.cls}">${ps.lbl}</b> ${esc(poLine(ps))}</div>`;}}
   h+=`<h3 class="pp-h">Trade value over time</h3><div id="ppHist">${HIST?histHtml(a):'<p class="pp-note">Loading…</p>'}</div>`;
   if(!HIST) loadHist().then(()=>{const el=document.getElementById('ppHist');if(el&&PP===a.id)el.innerHTML=HIST?histHtml(a):'<p class="pp-note">Value history is not available here.</p>';});

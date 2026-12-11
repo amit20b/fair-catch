@@ -85,7 +85,9 @@ if os.path.exists(ecr_p):                     # expert rankings always; market p
     # market-listed players we do not have yet
     for nk, (v, ps, nm) in (fcs["fc_r1q"] or {}).items():
         if nk not in byname and ps in ("QB", "RB", "WR", "TE"):
-            rec = dict(n=nm, p=ps, t="FA", d1=0, d2=0, r1=0, r2=0, id=max(x["id"] for x in data["players"]) + 1)
+            nid = max(x["id"] for x in data["players"]) + 1
+            if 1000 <= nid < 2000: nid = 2000          # ids 1000-1999 belong to rookie picks
+            rec = dict(n=nm, p=ps, t="FA", d1=0, d2=0, r1=0, r2=0, id=nid)
             data["players"].append(rec); byname[nk] = rec
     changed = 0
     for nk, p in byname.items():
@@ -113,6 +115,7 @@ if os.path.exists(ecr_p):                     # expert rankings always; market p
         if nk in sc["fc_dsf"] and nk in dsf:
             p["m"] = round(sc["fc_dsf"][nk]); p["x"] = round(dyn_curve(dsf[nk])); p["d2"] = round(0.55 * p["m"] + 0.45 * p["x"])
         if nk in sc["fc_d1q"] and nk in d1q: p["d1"] = round(0.55 * sc["fc_d1q"][nk] + 0.45 * dyn_curve(d1q[nk]))
+        if nk in sc["fc_d1q"]: p["m1"] = round(sc["fc_d1q"][nk])      # dynasty 1QB market price, for the player card's market check
         if r1 != p.get("r1"): changed += 1
         p["r1"], p["r2"], p["f1"], p["f2"] = r1, r2, round(f1), round(f2)
     mx = max(pp.get("r1", 0) for pp in data["players"] if pp["p"] in ("QB", "RB", "WR", "TE"))
@@ -127,6 +130,47 @@ if os.path.exists(ecr_p):                     # expert rankings always; market p
     report.append("values: %d players changed, median change %.1f%% (FantasyCalc market list: %s players%s; expert rankings %s)" % (changed, med * 100, len(fcs["fc_r1q"] or {}), "" if fcs["fc_r1q"] else ", market prices kept from last time", scrape))
 else:
     report.append("values: skipped (no expert rankings file)")
+
+# ---------- rookie picks: the FantasyCalc dynasty market (1QB and superflex), on the players' scale (the market's #1 = 10,000) ----------
+def fc_picks(name):
+    pth = os.path.join(wd, name)
+    if not os.path.exists(pth): return None
+    vals, out = [], {}
+    for ln in open(pth, encoding="utf-8").read().splitlines():
+        f = [x.strip() for x in ln.strip().split("|")]
+        if len(f) < 3: continue
+        try: v = float(f[2])
+        except ValueError: continue
+        vals.append(v)
+        m = re.match(r"^(20\d\d) (1st|2nd|3rd|4th)(?: \((Early|Mid|Late)\))?$", f[0])
+        if f[1].upper() == "PICK" and m: out[m.group(1) + " " + (m.group(3) + " " if m.group(3) else "") + m.group(2)] = v
+    top = max(vals) if vals else 0
+    return {k: v / top * 10000 for k, v in out.items()} if top and len(out) >= 8 else None
+pk1, pk2 = fc_picks("fc_d1q.txt"), fc_picks("fc_dsf.txt")
+if pk1 and pk2:
+    byn = {p["n"]: p for p in data["picks"]}
+    nid = max(p["id"] for p in data["picks"]) + 1
+    moved = []
+    for nm in sorted(set(pk1) & set(pk2)):
+        p = byn.get(nm)
+        if not p:
+            p = dict(n=nm, p="PICK", d1=0, d2=0, r1=0, r2=0, id=nid); nid += 1
+            data["picks"].append(p); byn[nm] = p; moved.append(nm + " added")
+        n1, n2 = round(pk1[nm]), round(pk2[nm])
+        if p["d2"] and abs(n2 - p["d2"]) > 0.25 * p["d2"]: moved.append("%s %d -> %d" % (nm, p["d2"], n2))
+        p["d1"], p["d2"] = n1, n2
+    for p in data["picks"]:          # 5th-round picks: the market lists none, so three quarters of the same 4th
+        m = re.match(r"^(20\d\d) ((?:Early |Mid |Late )?)5th$", p["n"])
+        f = byn.get(m.group(1) + " " + m.group(2) + "4th") if m else None
+        if f: p["d1"], p["d2"] = round(f["d1"] * .75), round(f["d2"] * .75)
+    tier = {"Early ": 0, "Mid ": 1, "": 2, "Late ": 3}
+    def pkey(p):
+        m = re.match(r"^(20\d\d) ((?:Early |Mid |Late )?)(\d)", p["n"])
+        return (int(m.group(1)), int(m.group(3)), tier.get(m.group(2), 1)) if m else (9999, 9, 9)
+    data["picks"].sort(key=pkey)
+    report.append("picks: %d market prices%s" % (len(set(pk1) & set(pk2)), (" (" + "; ".join(moved[:8]) + ")") if moved else ""))
+else:
+    report.append("picks: kept (no market pick prices this run)")
 
 # ---------- stats ----------
 ALIAS = {"chigoziemokonkwo": "chigokonkwo", "kennethgainwell": "kennygainwell", "joshpalmer": "joshuapalmer", "marquisebrown": "hollywoodbrown", "matthewhibner": "matthibner"}
