@@ -1,0 +1,4 @@
+r_a 200 size=1829381 {"draftDetail":{"drafted":true,"inProgress":false},"gameId":1,"id":42654852,"scoringPeriodId":14,"seasonId":2026,"segmentId":0,"status":{"activatedDate":1788908661418,"createdAsLeagueType":3,"currentL
+r_b 200 size=1829381 {"draftDetail":{"drafted":true,"inProgress":false},"gameId":1,"id":42654852,"scoringPeriodId":14,"seasonId":2026,"segmentId":0,"status":{"activatedDate":1788908661418,"createdAsLeagueType":3,"currentL
+r_c 200 size=1829381 {"draftDetail":{"drafted":true,"inProgress":false},"gameId":1,"id":42654852,"scoringPeriodId":14,"seasonId":2026,"segmentId":0,"status":{"activatedDate":1788908661418,"createdAsLeagueType":3,"currentL
+r_none 200 size=1829381 {"draftDetail":{"drafted":true,"inProgress":false},"gameId":1,"id":42654852,"scoringPeriodId":14,"seasonId":2026,"segmentId":0,"status":{"activatedDate":1788908661418,"createdAsLeagueType":3,"currentL
