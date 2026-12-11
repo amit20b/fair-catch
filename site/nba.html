@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-+/sQOt4zhRln4y2lL/r0miEn+g5nDc08T7bMs+XzqH8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wiip1CINDs/8eaxmLCGsGAfcYgNw6YweGq+TJwq8zug='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -295,6 +295,29 @@ button.tr-r:active{background:var(--card-2)}
 @media (prefers-reduced-motion:reduce){.pf-btn,.pf-menu button{transition:none}}
 footer{color:var(--dim);font-size:12px;text-align:center;margin:28px 0 6px}
 footer a{color:var(--muted)}
+/* watchlist, plan, trade finder */
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.ghost.on{border-color:var(--accent-line);color:var(--accent)}
+.wst{font-style:normal;color:var(--accent);margin-right:5px;font-size:13px}
+.wch{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.wch.up{color:var(--win)}.wch.dn{color:var(--lose)}
+.dl{margin:12px 0 0;padding:9px 12px;border-radius:12px;background:var(--card-2);border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--ink)}
+.dl.soon{background:var(--even-soft);border-color:transparent;color:var(--even)}
+.start.fnd{width:100%;min-height:0;margin-top:12px;text-align:left;border-color:var(--accent-line);background:var(--accent-soft)}
+.start.fnd b{color:var(--accent)}
+.need{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 14px}
+.need>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.need small{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.need b{font-size:14px;line-height:1.3}
+.idea{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.idea-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.idea-h b{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idea-h span{font-weight:800;font-size:13px;color:var(--muted);white-space:nowrap}.idea-h span.up{color:var(--win)}
+.idea-r{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:baseline;padding:3px 0}
+.idea-r small{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.idea-r span{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
+.idea-w{margin:6px 0 10px;color:var(--muted);font-size:13px}
+.idea .btn{width:100%;min-height:42px;font-size:14px}
 </style>
 </head>
 <body>
@@ -332,8 +355,8 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){r
 var ls={get:function(k){try{return JSON.parse(localStorage.getItem('fcb-'+k))}catch(e){return null}},set:function(k,v){try{localStorage.setItem('fcb-'+k,JSON.stringify(v))}catch(e){}}};
 var SLEEPER='https://api.sleeper.app/v1/';
 var D=null, IDX={}, ST={}, VAL={};
-var S={tab:'trade',fmt:'pts',type:'redraft',teams:12,starters:10,punt:{},sc:null,league:null,give:[],get:[],gpk:[],tpk:[]};
-var saved=ls.get('state'); if(saved){['fmt','type','teams'].forEach(function(k){if(saved[k])S[k]=saved[k]})}
+var S={tab:'trade',fmt:'pts',type:'redraft',strat:'bal',teams:12,starters:10,punt:{},sc:null,league:null,give:[],get:[],gpk:[],tpk:[]};
+var saved=ls.get('state'); if(saved){['fmt','type','teams','strat'].forEach(function(k){if(saved[k])S[k]=saved[k]})}
 var DEF_SC={pts:1,reb:1.2,ast:1.5,stl:3,blk:3,to:-1};
 var CATS=['fg','ft','tpm','pts','reb','ast','stl','blk','to'], CATN={fg:'FG%',ft:'FT%',tpm:'3PM',pts:'PTS',reb:'REB',ast:'AST',stl:'STL',blk:'BLK',to:'TO'};
 var SCK=['pts','reb','ast','stl','blk','to','tpm','dd','td'];
@@ -382,11 +405,14 @@ function compute(){
   VAL.rank=P.slice().sort(function(a,b){return val(b)-val(a)});
   VAL.rank.forEach(function(p,i){p.rk=i+1});
 }
-function val(p){return S.type==='dyn'?p.vd:p.vr}
+// dynasty plan: win now counts this season more; rebuild favors youth and picks (same idea as the football page)
+function agem(a){a=a||26;return a<=22?1.15:a<=24?1.08:a<=26.5?1:a<=28.5?.92:a<=30.5?.82:a<=32.5?.7:.58}
+function val(p){if(S.type!=='dyn')return p.vr;if(S.strat==='win')return Math.round(.45*p.vd+.55*p.vr);if(S.strat==='reb')return Math.round(p.vd*agem(p.a));return p.vd}
+function stratMult(){return S.type!=='dyn'?1:S.strat==='win'?.7:S.strat==='reb'?1.2:1}
 // draft picks: priced against the dynasty board (a 1st early = about the 24th asset, mid = 74th, late = 120th, a 2nd = 190th)
 var PICKS={'1E':24,'1M':74,'1L':120,'2E':160,'2M':190,'2L':230};
 var PFLOOR={'1E':.30,'1M':.16,'1L':.10,'2E':.05,'2M':.035,'2L':.025};
-function pickVal(pk){var b=VAL.dsSorted, r=PICKS[pk.slot]||74, v=(b[Math.min(b.length-1,r-1)]||{vd:0}).vd; v=Math.max(v,(PFLOOR[pk.slot]||.05)*10000); return Math.round(v*Math.pow(0.88,pk.yr-2027))}
+function pickVal(pk){var b=VAL.dsSorted, r=PICKS[pk.slot]||74, v=(b[Math.min(b.length-1,r-1)]||{vd:0}).vd; v=Math.max(v,(PFLOOR[pk.slot]||.05)*10000); return Math.round(v*Math.pow(0.88,pk.yr-2027)*stratMult())}
 function pickName(pk){return pk.yr+' '+(pk.slot[0]==='1'?'1st':'2nd')+' ('+({E:'early',M:'mid',L:'late'})[pk.slot[1]]+')'}
 
 // ---------- trade math: no plain sums, the best player gets a premium; within 10% is even ----------
@@ -463,10 +489,30 @@ function avatar(p){var k=POSC[(p.p||[])[0]]||'c', t=TEAMC[tcode(p.t)], c=tcode(p
 function badge(p){var k=POSC[(p.p||[])[0]]||'c';return '<span class="pb pb-'+k+'">'+esc(p.pr||((p.p||[])[0]||''))+'</span>'}
 function injTag(p){if(!p.i)return '';var o=/Out|IR|Sus/.test(p.i);return '<span class="inj '+(o?'out':'dtd')+'">'+esc(p.i==='GTD'?'DTD':p.i)+'</span>'}
 function age(p){return p.a?Math.floor(p.a)+'y':''}
-function fmtLabel(){return (S.fmt==='cat'?'9-Cat':'Points')+' · '+(S.type==='dyn'?'Dynasty':'Redraft')+' · '+S.teams+' teams'}
+var PLAN={win:'Win now',bal:'Balanced',reb:'Rebuild'};
+function fmtLabel(){return (S.fmt==='cat'?'9-Cat':'Points')+' · '+(S.type==='dyn'?(S.strat&&S.strat!=='bal'?PLAN[S.strat]:'Dynasty'):'Redraft')+' · '+S.teams+' teams'}
 function norm(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
 function myRoster(){var lg=S.league;return lg&&lg.rosters.filter(function(r){return r.roster_id===lg.my})[0]}
 function rosterOf(rid){var lg=S.league;return lg&&lg.rosters.filter(function(r){return r.roster_id===rid})[0]}
+
+// ---------- watchlist: players you follow; their value change since you added them, and news on your next visit ----------
+var WATCH=ls.get('watch')||{};
+function saveW(){ls.set('watch',WATCH)}
+function wKey(){return S.fmt+'|'+S.teams+'|'+JSON.stringify(S.sc||DEF_SC)+'|'+Object.keys(S.punt).filter(function(k){return S.punt[k]}).join(',')}
+function wNow(p){return S.type==='dyn'?p.vd:p.vr}
+function wToggle(id){var p=IDX[id];if(!p)return;
+  if(WATCH[id]){delete WATCH[id];saveW();toast('Removed '+p.n+' from your watchlist');return false}
+  var d=new Date().toISOString().slice(0,10);WATCH[id]={d:d,k:wKey(),r:p.vr,y:p.vd,lr:p.vr,ly:p.vd,li:p.i||''};saveW();buzz();toast('Watching '+p.n);return true}
+function wChange(p){var w=WATCH[p.id];if(!w||w.k!==wKey())return null;var b=S.type==='dyn'?w.y:w.r,now=wNow(p);if(!b)return null;return {pct:(now-b)/b,d:w.d}}
+function wChip(p){var c=wChange(p);if(!c)return '';var a=Math.round(Math.abs(c.pct)*100),dd=new Date(c.d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  return '<small class="wch '+(a<2?'':c.pct>0?'up':'dn')+'">'+(a<2?'Steady':(c.pct>0?'▲ ':'▼ ')+a+'%')+' since '+dd+'</small>'}
+function watchNews(){var ids=Object.keys(WATCH).filter(function(id){return IDX[id]});if(!ids.length)return;var k=wKey(),msgs=[];
+  ids.forEach(function(id){var p=IDX[id],w=WATCH[id],last=S.type==='dyn'?w.ly:w.lr,now=wNow(p),ln=p.n.split(' ').slice(-1)[0];
+    if(w.k===k&&last&&Math.abs(now-last)/last>=.08)msgs.push(ln+' '+(now>last?'▲':'▼')+Math.round(Math.abs(now-last)/last*100)+'%');
+    if((p.i||'')!==(w.li||'')&&p.i)msgs.push(ln+' now '+(p.i==='GTD'?'DTD':p.i));
+    if(w.k!==k){w.k=k;w.r=p.vr;w.y=p.vd}
+    w.lr=p.vr;w.ly=p.vd;w.li=p.i||''});
+  saveW();if(msgs.length)setTimeout(function(){toast('Watchlist: '+msgs.slice(0,3).join(', ')+(msgs.length>3?' and '+(msgs.length-3)+' more':''))},900)}
 
 function render(){
   var pf=$('#plusFab');if(pf){pf.hidden=S.tab!=='trade';pf.classList.remove('open');$('#pfBtn').setAttribute('aria-expanded','false')}
@@ -548,13 +594,13 @@ var RQ='', RPOS='All';
 function renderRank(){
   $('#app').innerHTML='<div class="vh"><h2>Value chart</h2><button class="fmt" id="fmt2">Change'+ICON.chev+'</button></div><p class="fine top" style="margin-top:4px">'+esc(fmtLabel())+(S.league?' · from '+esc(S.league.name):'')+'</p>'+
     '<div class="srch big">'+ICON.search+'<input id="rq" type="search" placeholder="Filter by name or team" autocomplete="off" enterkeyhint="search" value="'+esc(RQ)+'"><button class="srch-x" aria-label="Clear search">'+ICON.x+'</button></div>'+
-    '<div class="pills" id="posF">'+['All','PG','SG','SF','PF','C'].map(function(x){return '<button data-v="'+x+'"'+(x===RPOS?' class="on"':'')+'>'+x+'</button>'}).join('')+'</div>'+
+    '<div class="pills" id="posF">'+['All','PG','SG','SF','PF','C','W'].map(function(x){return '<button data-v="'+x+'"'+(x===RPOS?' class="on"':'')+'>'+(x==='W'?'★ Watching'+(Object.keys(WATCH).length?' '+Object.keys(WATCH).length:''):x)+'</button>'}).join('')+'</div>'+
     '<div class="tbl"><div class="th"><span>#</span><span>Player</span><span>Value</span></div><div id="rl"></div></div>'+
     '<p class="fine">'+(S.type==='dyn'?'Dynasty: the next five seasons with an age curve, blended with the dynasty draft market.':'Rest of season: value above a replacement starter, times the games he is expected to play. Injuries count.')+' Values are computed by Fair Catch from this season\'s stats.</p>';
   var max=(VAL.rank[0]?val(VAL.rank[0]):1)||1;
-  var draw=function(){var n=norm(RQ), L=VAL.rank.filter(function(p){return (!n||norm(p.n+' '+(p.t||'')).indexOf(n)>=0)&&(RPOS==='All'||(p.p||[]).indexOf(RPOS)>=0)}).slice(0,200);
+  var draw=function(){var n=norm(RQ), L=VAL.rank.filter(function(p){return (!n||norm(p.n+' '+(p.t||'')).indexOf(n)>=0)&&(RPOS==='All'||(RPOS==='W'?!!WATCH[p.id]:(p.p||[]).indexOf(RPOS)>=0))}).slice(0,200);
     $('.srch').classList.toggle('has',!!RQ);
-    $('#rl').innerHTML=L.length?L.map(function(p){return '<button class="tr-r" data-p="'+p.id+'"><span class="rk">'+p.rk+'</span><span class="pl">'+avatar(p)+'<span class="pc-t"><b>'+esc(p.n)+injTag(p)+'</b><small>'+badge(p)+(p.a?'age '+Math.floor(p.a):'')+'</small></span></span><span class="vl"><b>'+num(val(p))+'</b><i style="width:'+Math.max(2,Math.round(val(p)/max*100))+'%"></i></span></button>'}).join(''):'<p class="empty">No players found.</p>'};
+    $('#rl').innerHTML=L.length?L.map(function(p){return '<button class="tr-r" data-p="'+p.id+'"><span class="rk">'+p.rk+'</span><span class="pl">'+avatar(p)+'<span class="pc-t"><b>'+(WATCH[p.id]?'<i class="wst" aria-label="On your watchlist">★</i>':'')+esc(p.n)+injTag(p)+'</b><small>'+badge(p)+(p.a?'age '+Math.floor(p.a):'')+'</small></span></span><span class="vl"><b>'+num(val(p))+'</b>'+(RPOS==='W'?wChip(p):'<i style="width:'+Math.max(2,Math.round(val(p)/max*100))+'%"></i>')+'</span></button>'}).join(''):(RPOS==='W'?'<p class="empty">Nobody yet. Open any player and tap ☆ Watch to follow his value.</p>':'<p class="empty">No players found.</p>')};
   var q=$('#rq');q.oninput=function(){RQ=q.value;draw()};$('.srch-x').onclick=function(){RQ='';q.value='';draw()};
   $$('#posF button').forEach(function(b){b.onclick=function(){RPOS=b.dataset.v;$$('#posF button').forEach(function(x){x.classList.toggle('on',x===b)});draw()}});
   $('#fmt2').onclick=openSettings;draw();
@@ -574,20 +620,79 @@ function renderLeague(){
   var myPow=power.map(function(x){return x.r.roster_id}).indexOf(lg.my)+1, pmax=(power[0]||{v:1}).v||1;
   var fa=VAL.rank.filter(function(p){return !owned[p.id]&&!(p.i&&/Out|IR|Sus/.test(p.i))&&val(p)>0});
   var roster=me?me.players.map(function(id){return IDX[id]}).filter(Boolean).sort(function(a,b){return val(b)-val(a)}):[];
-  var tabs=[['overview','Overview'],['roster','Roster'],['fa','Waivers'],['trades','Trades'],['power','Power']];
+  var tabs=[['overview','Overview'],['find','Find trades'],['roster','Roster'],['fa','Waivers'],['trades','Trades'],['power','Power']];
   var body='';
   var plist=function(L){return '<div class="tbl">'+L.map(function(p){return '<button class="tr-r" data-p="'+p.id+'"><span class="rk">'+p.rk+'</span><span class="pl">'+avatar(p)+'<span class="pc-t"><b>'+esc(p.n)+injTag(p)+'</b><small>'+badge(p)+(p.a?'age '+Math.floor(p.a):'')+'</small></span></span><span class="vl"><b>'+num(val(p))+'</b></span></button>'}).join('')+'</div>'};
   if(LT==='overview'){
     body='<div class="team"><span><small>My team</small><b class="tn">'+esc(me?me.team:'Not found')+'</b><span class="tm">Power rank <b>#'+myPow+'</b> of '+lg.rosters.length+' · Top '+(S.starters+3)+' value <b>'+num(power[myPow-1]?power[myPow-1].v:0)+'</b></span></span></div>'+
+     deadlineHtml(lg)+(me?'<button class="start fnd" data-lt="find"><b>Find a trade</b><span>Fair trades with every team that fix what your team is missing</span></button>':'')+
      '<h3 class="sec">Best free agents</h3>'+plist(fa.slice(0,3))+'<button class="more" data-lt="fa">See all free agents</button>'+
      '<h3 class="sec">Latest trade</h3>'+(lg.trades.length?gradesHtml(lg,1):'<p class="empty">No trades in this league yet.</p>')+(lg.trades.length>1?'<button class="more" data-lt="trades">See all '+lg.trades.length+' trades</button>':'');
-  }else if(LT==='roster')body=me?plist(roster):'<p class="empty">We could not find your team in this league.</p>';
+  }else if(LT==='find')body=me?findHtml(lg,me):'<p class="empty">We could not find your team in this league.</p>';
+  else if(LT==='roster')body=me?plist(roster):'<p class="empty">We could not find your team in this league.</p>';
   else if(LT==='fa')body='<p class="fine top">Not on any roster. Injured players are left out.</p>'+plist(fa.slice(0,25));
   else if(LT==='trades')body='<p class="fine top">Every trade this season, graded with today\'s values.</p>'+(lg.trades.length?gradesHtml(lg):'<p class="empty">No trades in this league yet.</p>');
   else body='<div class="tbl">'+power.map(function(x,i){return '<div class="tr-r pw'+(x.r.roster_id===lg.my?' me':'')+'"><span class="rk">'+(i+1)+'</span><span class="pl"><span class="pc-t"><b>'+esc(x.r.team)+(x.r.roster_id===lg.my?' · you':'')+'</b><span class="pbar"><i style="width:'+Math.round(x.v/pmax*100)+'%"></i></span></span></span><span class="vl"><b>'+num(x.v)+'</b></span></div>'}).join('')+'</div><p class="fine">Sum of each team\'s top '+(S.starters+3)+' players by value.</p>';
   app.innerHTML='<button class="lg-sel" id="lgx"><span><small>Sleeper · '+lg.rosters.length+' teams · '+(S.type==='dyn'?'Dynasty':lg.ltype===1?'Keeper':'Redraft')+'</small>'+esc(lg.name)+'</span>'+ICON.chev+'</button>'+
     '<div class="utabs" role="tablist">'+tabs.map(function(t){return '<button role="tab" data-lt="'+t[0]+'" aria-selected="'+(t[0]===LT)+'">'+t[1]+'</button>'}).join('')+'</div><div class="lgbody">'+body+'</div>';
   $('#lgx').onclick=function(){openSheet('<h2 class="sh-h">Your league</h2><p class="sh-sub">'+esc(lg.name)+'</p><div class="sh-acts"><button class="btn hold" id="lgOff" data-hold="Hold to use a different league"><span class="hl">Hold to use a different league</span></button></div><p class="fine" style="text-align:center">Your trade and league view here will reset.</p>');$('#lgOff').onclick=function(e){if(!holdOk(this,e))return;closeSheet();S.league=null;S.sc=null;ls.set('league',null);S.give=[];S.get=[];S.gpk=[];S.tpk=[];refreshAfterLeague()}};
+}
+// ---------- trade finder: fair trades with each team that fix your weakest categories (9-cat) or upgrade your starters (points) ----------
+var IDEAS=[];
+function deadlineHtml(lg){var d=+lg.deadline;if(!d||d>=99)return '';var w=+lg.week||1,left=d-w;
+  return '<p class="dl'+(left<=1?' soon':'')+'">'+(left<0?'The trade deadline has passed (week '+d+').':left===0?'Trade deadline: this week (week '+d+').':'Trade deadline: week '+d+', '+left+' week'+(left>1?'s':'')+' from now.')+'</p>'}
+function catTotals(r){var top=r.players.map(function(id){return IDX[id]}).filter(Boolean).sort(function(a,b){return val(b)-val(a)}).slice(0,S.starters),t={};
+  CATS.forEach(function(c){t[c]=0;top.forEach(function(p){t[c]+=p.z[c]})});return t}
+function catWeights(lg,rid){ // weak categories count more, strong ones less, punted ones not at all
+  var all=lg.rosters.map(function(r){return {rid:r.roster_id,t:catTotals(r)}}), n=all.length, w={}, rk={};
+  CATS.forEach(function(c){var o=all.slice().sort(function(a,b){return b.t[c]-a.t[c]}), i=o.map(function(x){return x.rid}).indexOf(rid)+1;rk[c]=i;
+    w[c]=S.punt[c]?0:i>n*2/3?1.6:i<=n/3?.5:1});return {w:w,rk:rk,n:n}}
+function zSum(ps,c){return ps.reduce(function(s,p){return s+(p.z[c]||0)},0)}
+function ord(n){return n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th')}
+function findTrades(lg,me){
+  var cat=S.fmt==='cat', out=[], hurt=function(p){return p.i&&/Out|IR|Sus/.test(p.i)};
+  var mine=me.players.map(function(id){return IDX[id]}).filter(function(p){return p&&val(p)>0}).sort(function(a,b){return val(b)-val(a)}).slice(0,13);
+  var owned={};lg.rosters.forEach(function(r){r.players.forEach(function(id){owned[id]=1})});
+  var fa=VAL.rank.filter(function(p){return !owned[p.id]&&!hurt(p)})[0];
+  var W=cat?catWeights(lg,me.roster_id):null, gives=mine.map(function(p){return [p]});
+  for(var i=0;i<mine.length;i++)for(var j=i+1;j<Math.min(mine.length,10);j++)gives.push([mine[i],mine[j]]);
+  lg.rosters.forEach(function(r){if(r.roster_id===me.roster_id)return;
+    var TW=cat?catWeights(lg,r.roster_id):null;
+    var theirs=r.players.map(function(id){return IDX[id]}).filter(function(p){return p&&val(p)>0&&!hurt(p)}).sort(function(a,b){return val(b)-val(a)}).slice(0,13);
+    theirs.forEach(function(t){gives.forEach(function(g){
+      var sc=tradeScore([val(t)],g.map(val)); if(sc.d<-0.02||sc.d>0.1)return;           // fair, or a little in your favor
+      var got=[t].concat(g.length>1&&fa?[fa]:[]), mineG=0, theirG=0, best=[], need=[];
+      if(cat){CATS.forEach(function(c){var dm=zSum(got,c)-zSum(g,c), dt=zSum(g,c)-t.z[c];mineG+=W.w[c]*dm;theirG+=TW.w[c]*dt;
+          if(dm>0.4&&W.w[c]>1)best.push([dm,c]);if(TW.w[c]>1&&dt>0.4)need.push([dt,c])});
+        if(mineG<0.8)return;}
+      else{var up=g.length>1?val(t)/Math.max.apply(null,g.map(val))-1:0;mineG=2*Math.min(up,.6)+5*sc.d;theirG=(g.length>1?1:0)+(0.1-sc.d)*10;if(mineG<=0.05)return;}
+      out.push({rid:r.roster_id,team:r.team,give:g,get:[t],d:sc.d,score:mineG+0.35*Math.max(-3,theirG),
+        best:best.sort(function(a,b){return b[0]-a[0]}).slice(0,2).map(function(x){return x[1]}),need:need.sort(function(a,b){return b[0]-a[0]}).slice(0,1).map(function(x){return x[1]})});
+    })});
+  });
+  out.sort(function(a,b){return b.score-a.score});
+  var perTeam={}, perGet={}, perOne={}, res=[];
+  out.forEach(function(x){var k=x.get[0].id;
+    if(res.length>=8||(perTeam[x.rid]||0)>=2||perGet[k]||x.give.some(function(p){return (perOne[p.id]||0)>=2}))return;
+    perTeam[x.rid]=(perTeam[x.rid]||0)+1;perGet[k]=1;x.give.forEach(function(p){perOne[p.id]=(perOne[p.id]||0)+1});res.push(x)});
+  return {ideas:res,W:W}
+}
+function findHtml(lg,me){
+  var F=findTrades(lg,me), cat=S.fmt==='cat';IDEAS=F.ideas;
+  var head=deadlineHtml(lg);
+  if(cat){var weak=CATS.filter(function(c){return F.W.w[c]>1}).map(function(c){return CATN[c]+' ('+ord(F.W.rk[c])+')'}), strong=CATS.filter(function(c){return F.W.w[c]>0&&F.W.w[c]<1}).map(function(c){return CATN[c]});
+    head+='<div class="need"><div><small>Your team needs</small><b>'+(weak.length?esc(weak.join(', ')):'Nothing big')+'</b></div><div><small>You can spare</small><b>'+(strong.length?esc(strong.join(', ')):'Nothing much')+'</b></div></div>';}
+  else head+='<p class="fine top">Fair trades that turn depth into a better starter, or leave you a little ahead.</p>';
+  if(!IDEAS.length)return head+'<p class="empty">No fair trade helps your team right now. Check back after the next games.</p>';
+  var names=function(ps){return ps.map(function(p){return '<button class="lnk" data-p="'+p.id+'">'+esc(p.n)+'</button>'}).join(' + ')};
+  return head+IDEAS.map(function(x,i){
+    var why=cat?(x.best.length?'Helps your '+x.best.map(function(c){return CATN[c]}).join(' and '):'Adds value across your categories')+(x.need.length?'. They need '+CATN[x.need[0]]+', which you send.':'.')
+      :(x.give.length>1?'Two of yours for one better player: your lineup gets stronger and a roster spot opens.':x.d>0.02?'A fair swap that leaves you a little ahead.':'An even swap: about the same value both ways.');
+    var pct=Math.round(Math.abs(x.d)*100);
+    return '<div class="idea"><div class="idea-h"><b>'+esc(x.team)+'</b><span class="'+(x.d>0.02?'up':'')+'">'+(x.d>0.02?'You +'+pct+'%':'Even')+'</span></div>'+
+      '<div class="idea-r"><small class="c-give">You give</small><span>'+names(x.give)+'</span></div><div class="idea-r"><small class="c-get">You get</small><span>'+names(x.get)+'</span></div>'+
+      '<p class="idea-w">'+esc(why)+'</p><button class="btn ghost" data-idea="'+i+'">Open in trade desk</button></div>'}).join('')+
+    '<p class="fine">Ideas use today\'s values'+(cat?' and each team\'s category ranks (its top '+S.starters+' players)':'')+'. Within 10% counts as fair. In a 2-for-1, your open roster spot goes to the best free agent.</p>';
 }
 function gradeLetter(d){return d>=0.25?['A+','g-a']:d>=0.1?['A','g-a']:d>-0.1?['B','g-b']:d>-0.25?['C','g-c']:['D','g-d']}
 function gradesHtml(lg,limit){
@@ -631,7 +736,7 @@ function loadLeague(id,uid){
       var trades=[].concat.apply([],T).filter(function(t){return t&&t.type==='trade'&&t.status==='complete'}).sort(function(a,b){return (b.status_updated||0)-(a.status_updated||0)});
       var rosters=ro.map(function(r){return {roster_id:r.roster_id,owner:r.owner_id,co:r.co_owners||[],team:un[r.owner_id]||('Team '+r.roster_id),players:(r.players||[]).map(String)}});
       var mine=rosters.filter(function(r){return r.owner===uid||r.co.indexOf(uid)>=0})[0];
-      var lg={id:id,uid:uid,name:l.name,ltype:(l.settings||{}).type,rosters:rosters,my:mine?mine.roster_id:null,trades:trades,sc:l.scoring_settings||DEF_SC,
+      var lg={id:id,uid:uid,name:l.name,ltype:(l.settings||{}).type,deadline:(l.settings||{}).trade_deadline,week:wk,rosters:rosters,my:mine?mine.roster_id:null,trades:trades,sc:l.scoring_settings||DEF_SC,
         starters:(l.roster_positions||[]).filter(function(p){return p!=='BN'&&p!=='IR'}).length||10,teams:l.total_rosters||12};
       ls.set('league',{id:id,uid:uid});applyLeague(lg);
     });
@@ -647,20 +752,21 @@ function refreshAfterLeague(){var v=ls.get('state')||{};S.fmt=v.fmt||'pts';S.typ
 // ---------- settings ----------
 function openSettings(){
   var lg=S.league;
-  var seg=function(key,opts){var i=0;opts.forEach(function(o,j){if(String(S[key])===String(o[0]))i=j});
-    return '<div class="seg sw'+(lg?' off':'')+'" data-key="'+key+'" style="--n:'+opts.length+';--i:'+i+'">'+opts.map(function(o){return '<button data-v="'+o[0]+'" aria-pressed="'+(String(S[key])===String(o[0]))+'"'+(lg?' aria-disabled="true"':'')+'>'+o[1]+'</button>'}).join('')+'</div>'};
+  var seg=function(key,opts,free){var i=0,off=lg&&!free;opts.forEach(function(o,j){if(String(S[key])===String(o[0]))i=j});
+    return '<div class="seg sw'+(off?' off':'')+'" data-key="'+key+'" style="--n:'+opts.length+';--i:'+i+'">'+opts.map(function(o){return '<button data-v="'+o[0]+'" aria-pressed="'+(String(S[key])===String(o[0]))+'"'+(off?' aria-disabled="true"':'')+'>'+o[1]+'</button>'}).join('')+'</div>'};
   openSheet('<h2 class="sh-h">Settings</h2>'+(lg?'<p class="sh-sub">Taken from your league: '+esc(lg.name)+'</p>':'<p class="sh-sub">Match these to your league</p>')+
     '<div class="set"><span>Scoring</span>'+seg('fmt',[['pts','Points'],['cat','9-Cat']])+'</div>'+
     '<div class="set"><span>League type</span>'+seg('type',[['redraft','Redraft'],['dyn','Dynasty']])+'</div>'+
+    (S.type==='dyn'?'<div class="set"><span>Your plan</span>'+seg('strat',[['win','Win now'],['bal','Balanced'],['reb','Rebuild']],true)+'<p class="fine" style="margin:0 2px">'+({win:'Win now counts this season more and discounts picks.',bal:'Balanced: the next five seasons, as the market sees them.',reb:'Rebuild favors young players and picks, and discounts players past 28.'})[S.strat||'bal']+'</p></div>':'')+
     '<div class="set"><span>Teams</span>'+seg('teams',[[10,'10'],[12,'12'],[14,'14']])+'</div>'+
     (S.fmt==='cat'?'<div class="set"><span>Punt</span><div class="pills sm">'+CATS.map(function(c){return '<button data-punt="'+c+'"'+(S.punt[c]?' class="on"':'')+'>'+CATN[c]+'</button>'}).join('')+'</div></div>':'')+
     '<p class="why" id="why" hidden>These come from your league on Sleeper. To change them, go to My League and use a different league.</p>'+
     '<div class="sh-acts"><button class="btn" id="setDone">Done</button></div>');
   $$('#sheet .seg button').forEach(function(b){b.onclick=function(){var sg=b.parentNode,k=sg.dataset.key;
-    if(lg){var w=$('#why');w.hidden=false;shake(sg);return}
+    if(lg&&k!=='strat'){var w=$('#why');w.hidden=false;shake(sg);return}
     var bs=$$('button',sg);bs.forEach(function(x,j){var on=x===b;x.setAttribute('aria-pressed',on);if(on)sg.style.setProperty('--i',j)});
-    S[k]=k==='teams'?+b.dataset.v:b.dataset.v;ls.set('state',{fmt:S.fmt,type:S.type,teams:S.teams});buzz(8);
-    setTimeout(function(){refresh();if(k==='fmt'){var y=$('#sheet').scrollTop;openSettings();$('#sheet').scrollTop=y}},k==='fmt'?320:0)}});
+    S[k]=k==='teams'?+b.dataset.v:b.dataset.v;var sv0=ls.get('state')||{};ls.set('state',lg?{fmt:sv0.fmt||'pts',type:sv0.type||'redraft',teams:sv0.teams||12,strat:S.strat}:{fmt:S.fmt,type:S.type,teams:S.teams,strat:S.strat});buzz(8);
+    setTimeout(function(){refresh();if(k==='fmt'||k==='type'||k==='strat'){var y=$('#sheet').scrollTop;openSettings();$('#sheet').scrollTop=y}},k==='fmt'?320:0)}});
   $$('#sheet [data-punt]').forEach(function(b){b.onclick=function(){S.punt[b.dataset.punt]=!S.punt[b.dataset.punt];refresh();openSettings()}});
   $('#setDone').onclick=closeSheet;
 }
@@ -672,11 +778,13 @@ function openPlayer(id,from){
   var zc=CATS.map(function(k){var z=p.z[k];return '<div><b class="'+(z>0.5?'up':z<-0.5?'dn':'')+'">'+(z>0?'+':'')+z.toFixed(1)+'</b><small>'+CATN[k]+'</small></div>'}).join('');
   var inTrade=S.give.concat(S.get).indexOf(id)>=0;
   openSheet('<div class="ps-h">'+avatar(p)+'<div><h2 class="sh-h">'+esc(p.n)+'</h2><p class="sh-sub">'+badge(p)+esc(p.t||'Free agent')+(p.a?' · age '+Math.floor(p.a):'')+injTag(p)+'</p></div></div>'+
-    '<div class="vals"><div><b>'+num(p.vr)+'</b><small>Rest of season</small></div><div><b>'+num(p.vd)+'</b><small>Dynasty</small></div><div><b>#'+p.rk+'</b><small>Rank now</small></div></div>'+
+    '<div class="vals"><div><b>'+num(p.vr)+'</b><small>Rest of season</small></div><div><b>'+num(S.type==='dyn'?val(p):p.vd)+'</b><small>'+(S.type==='dyn'&&S.strat!=='bal'?'Dynasty · '+PLAN[S.strat]:'Dynasty')+'</small></div><div><b>#'+p.rk+'</b><small>Rank now</small></div></div>'+
     '<h3 class="sec">Per game this season</h3><div class="sgrid">'+[['pts','PTS'],['reb','REB'],['ast','AST'],['tpm','3PM'],['stl','STL'],['blk','BLK'],['to','TO']].map(function(x){return '<div><b>'+g(x[0]).toFixed(1)+'</b><small>'+x[1]+'</small></div>'}).join('')+'<div><b>'+fg+'</b><small>FG%</small></div></div>'+
     '<p class="fine">'+p.gp+' games played'+(p.eg?', about '+Math.round(p.eg)+' more expected':'')+'. FT% '+ft+'.'+(p.gp<15?' Few games so far, so his value leans on last season and his preseason outlook.':'')+'</p>'+
     '<h3 class="sec">9-Cat profile</h3><div class="sgrid z">'+zc+'</div><p class="fine">Compared with the players rostered in a '+S.teams+'-team league. Above zero helps you.</p>'+
-    '<div class="sh-acts">'+(inTrade?'':'<button class="btn" id="tAdd">Add to trade</button>')+'</div>',from);
+    (WATCH[id]&&wChange(p)?'<p class="fine">On your watchlist: '+wChip(p).replace(/<[^>]+>/g,'')+'.</p>':'')+
+    '<div class="sh-acts">'+(inTrade?'':'<button class="btn" id="tAdd">Add to trade</button>')+'<button class="btn ghost'+(WATCH[id]?' on':'')+'" id="wBtn" aria-pressed="'+!!WATCH[id]+'">'+(WATCH[id]?'★ Watching':'☆ Watch')+'</button></div>',from);
+  $('#wBtn').onclick=function(){var on=wToggle(id);this.classList.toggle('on',!!on);this.setAttribute('aria-pressed',String(!!on));this.textContent=on?'★ Watching':'☆ Watch';if(S.tab==='rank')renderRank()};
   if($('#tAdd'))$('#tAdd').onclick=function(){var key='get';if(S.league){var me=myRoster();if(me&&me.players.indexOf(id)>=0)key='give';else{var o=S.league.rosters.filter(function(r){return r.players.indexOf(id)>=0})[0];if(o&&o.roster_id!==S.opp){S.opp=o.roster_id;S.get=[];S.tpk=[]}}}
     S[key].push(id);JUST=id;buzz();closeSheet();S.tab='trade';render()};
 }
@@ -687,7 +795,8 @@ function closeSheet(){$('#sheet').hidden=true;$('#scrim').hidden=true;document.b
 $('#scrim').onclick=closeSheet;
 (function(){var y0=null,sh=$('#sheet');sh.addEventListener('touchstart',function(e){y0=sh.scrollTop<=0?e.touches[0].clientY:null},{passive:true});sh.addEventListener('touchend',function(e){if(y0!=null&&e.changedTouches[0].clientY-y0>70)closeSheet();y0=null},{passive:true})})();
 document.addEventListener('click',function(e){
-  var t=e.target.closest('[data-add],[data-rm],[data-rmp],[data-p],[data-pick],[data-tab],[data-lt]');if(!t)return;
+  var t=e.target.closest('[data-add],[data-rm],[data-rmp],[data-p],[data-pick],[data-tab],[data-lt],[data-idea]');if(!t)return;
+  if(t.dataset.idea){var I=IDEAS[+t.dataset.idea];if(!I)return;S.opp=I.rid;S.give=I.give.map(function(p){return p.id});S.get=I.get.map(function(p){return p.id});S.gpk=[];S.tpk=[];JUST=S.get[0];buzz();S.tab='trade';render();window.scrollTo(0,0);return}
   if(t.dataset.tab){S.tab=t.dataset.tab;closeSheet();render();window.scrollTo(0,0);return}
   if(t.dataset.lt){LT=t.dataset.lt;renderLeague();return}
   if(t.dataset.pick){openPicker(t.dataset.pick);return}
@@ -709,7 +818,7 @@ fetch('nba/values.json',{cache:'no-cache'}).then(function(r){return r.json()}).t
   $('#dUpd').textContent='Values updated '+new Date(d.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · ';
   var h=(location.hash||'').slice(1);if(['trade','rank','league'].indexOf(h)>=0)S.tab=h;
   compute();posRanks();readTradeUrl();
-  refresh();
+  refresh();watchNews();
   var sl=ls.get('league');if(sl&&sl.id)loadLeague(sl.id,sl.uid);
 }).catch(function(){$('#app').innerHTML='<p class="empty">Could not load the basketball values. Check your connection and reload.</p>'});
 })();
