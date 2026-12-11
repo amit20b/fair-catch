@@ -15,7 +15,7 @@ jobs:
           M=https://api.myfantasyleague.com/2026/export
           curl -sS "$M?TYPE=leagueSearch&SEARCH=dynasty&JSON=1" -o mfl_search.json
           L=$(jq -r '[.leagues.league[]?.id] | .[0]' mfl_search.json); echo "MFL league $L"; echo "$L" > mfl_id.txt
-          for T in league rosters leagueStandings schedule rules; do curl -sS "$M?TYPE=$T&L=$L&JSON=1" -o mfl_$T.json; done
+          for T in league rosters leagueStandings schedule rules; do curl -sSL "$M?TYPE=$T&L=$L&JSON=1" -o mfl_$T.json; done
           curl -sS "$M?TYPE=players&JSON=1" | jq -c '.players.player[:40], (.players.player|length)' > mfl_players_head.json
           F=https://www.fleaflicker.com/api
           for T in FetchLeagueRosters FetchLeagueStandings FetchLeagueRules FetchLeagueScoreboard; do curl -sS "$F/$T?sport=NFL&league_id=197269" -o ff_$T.json; done
