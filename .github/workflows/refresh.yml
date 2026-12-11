@@ -107,6 +107,10 @@ jobs:
         with:
           ref: main
       - uses: actions/configure-pages@v5
+      # one page per player for search engines, built from the data already in the site (never committed)
+      - name: Player pages
+        continue-on-error: true
+        run: python3 scripts/pages.py site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

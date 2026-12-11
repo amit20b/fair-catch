@@ -135,13 +135,17 @@ if len(sys.argv) > 2:
     keep = [x for x in players if x['fp'] > 8 or (x.get('adp_dyn') or 999) < 300]
     if len(keep) < 250 or sorted(players, key=lambda x: -x['fp'])[0]['fp'] < 30:
         sys.exit('nba: values look wrong (%d players), not written' % len(keep))
+    # default-settings values (points redraft, dynasty, 9-cat redraft; 12 teams) on the app's 0-10,000 scale, for the player pages
+    mx = {k: max(max(x[k] for x in players), 1e-9) for k in ('pts_var', 'dyn', 'cat_var')}
+    sv = lambda x, k: max(0, round(x[k] / mx[k] * 10000))
     out = {'date': TODAY.isoformat(), 'season': J('state.json').get('season'), 'k': K,
            'stats': BASE, 'players': [{
                'id': x['id'], 'n': x['name'], 't': x['team'], 'p': x['pos'] or [], 'a': round(x['age'], 1) if x['age'] else None,
                'y': P[x['id']].get('y') or 0, 'no': (str(P[x['id']].get('nu')) if P[x['id']].get('nu') not in (None, '') else None), 'i': x['inj'], 'gp': int(x['gp'] or 0), 'eg': round(x['exp_g'], 1),
                'ad': x['adp_dyn'] if (x.get('adp_dyn') or 999) < 400 else None,
                's': [round(x['est'][k], 2) for k in BASE],
-               'c': [round(x['cur'][k], 1) for k in BASE] if x['cur'] else None} for x in keep]}
+               'c': [round(x['cur'][k], 1) for k in BASE] if x['cur'] else None,
+               'v': [sv(x, 'pts_var'), sv(x, 'dyn'), sv(x, 'cat_var')]} for x in keep]}
     json.dump(out, open(sys.argv[2], 'w'), separators=(',', ':'))
     print('nba: %d players written to %s' % (len(keep), sys.argv[2]))
 if __name__ == '__main__' and len(sys.argv) <= 2:
