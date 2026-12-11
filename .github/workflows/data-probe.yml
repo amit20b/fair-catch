@@ -12,22 +12,12 @@ jobs:
       - name: Download
         run: |
           mkdir out && cd out
-          M=https://api.myfantasyleague.com/2026/export
-          L=10005
-          curl -sSL "$M?TYPE=transactions&L=$L&TRANS_TYPE=TRADE&JSON=1" -o mfl_trades.json
-          curl -sSL "$M?TYPE=weeklyResults&L=$L&W=13&JSON=1" -o mfl_weekly.json
-          curl -sSL "$M?TYPE=futureDraftPicks&L=$L&JSON=1" -o mfl_fdp.json
-          curl -sSL "$M?TYPE=rosters&L=$L&JSON=1" -o mfl_rosters.json
-          F=https://www.fleaflicker.com/api
-          Q="sport=NFL&league_id=197269"
-          curl -sS "$F/FetchTrades?$Q&filter=TRADES_COMPLETED" -o ff_trades.json
-          curl -sS "$F/FetchLeagueTransactions?$Q" -o ff_tx.json
-          curl -sS "$F/FetchRoster?$Q&team_id=1323091" -o ff_roster.json
-          curl -sS "$F/FetchUserLeagues?sport=NFL&user_id=474882" -o ff_user.json
-          curl -sS "$F/FetchLeagueStandings?$Q" -o ff_standings.json
-          curl -sS "$F/FetchLeagueScoreboard?$Q&scoring_period=3" -o ff_sb3.json
-          curl -sS "$F/FetchTeamPicks?$Q&team_id=1323091" -o ff_picks.json
-          ls -l
+          E=https://lm-api-reads.fantasy.espn.com/apps/fantasy/ffl/seasons/2026/segments/0/leagues
+          for id in 1 2 3 4 5 100 1000 10000; do
+            c=$(curl -s -o b_$id.txt -w "%{http_code}" -H "Accept: application/json" -H "User-Agent: FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)" "$E/$id?view=mSettings")
+            echo "$id $c $(head -c 160 b_$id.txt)" >> espn.txt
+          done
+          cat espn.txt
       - name: Save to branch probe-data
         run: |
           cd out
