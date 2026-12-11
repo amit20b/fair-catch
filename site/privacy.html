@@ -10,7 +10,7 @@ a{color:var(--accent)}h1{font-size:34px;line-height:1.1;margin:18px 0 6px}h2{fon
 ul{padding-left:22px}li{margin:4px 0}.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}
 footer{margin-top:40px;color:var(--muted);font-size:14px}
 </style></head><body><main><a class="back" href="./">← Back to Fair Catch</a>
-<h1>Privacy policy</h1><p class="k">Last updated November 7, 2026</p>
+<h1>Privacy policy</h1><p class="k">Last updated December 11, 2026</p>
 
 <div class="box">The short version: we keep your email and a scrambled copy of your password so you can sign in. If you sign in, your leagues and settings are saved to your account so they follow you to other devices. If you do not, they stay on your own device. We do not sell your data, show ads or use tracking cookies. To count visitors, we use a random number that does not identify you.</div>
 
@@ -26,6 +26,8 @@ footer{margin-top:40px;color:var(--muted);font-size:14px}
 <li><b>Account details:</b> when you joined, and until when you have Pro.</li>
 <li><b>Sign-in sessions:</b> a scrambled copy of each sign-in token, so we can tell it is you. Sessions end after 60 days or when you sign out.</li>
 <li><b>Your saved leagues and settings:</b> while you are signed in, the leagues you connect (league names, team names and rosters as Sleeper or Yahoo show them), your Sleeper username, your settings and the trade you are building are saved to your account, so they follow you to any device you sign in on. They are deleted with your account.</li>
+<li><b>Phone alerts</b> (if you turn them on): your browser's push address and keys, so we can send you alerts, and the players on your basketball watchlist with their last values, so we know when one moves. Turning alerts off deletes the push address.</li>
+<li><b>Discord</b> (if you add a Discord channel to a league): the channel's webhook address and the league's name, so we can post the league's trades and a weekly ranking there. Remove it in the app any time.</li>
 <li><b>Email links:</b> when you confirm your email or reset your password, we keep a scrambled copy of the one-time link until it is used or expires (30 minutes for a reset, 2 days to confirm).</li>
 <li><b>Free Pro month:</b> if you got one of the free months, we keep a one-way scrambled form of your email so the same email cannot claim it twice. It cannot be turned back into your email.</li>
 </ul>
@@ -41,6 +43,7 @@ footer{margin-top:40px;color:var(--muted);font-size:14px}
 <h2>Services Fair Catch talks to</h2>
 <ul>
 <li><b>Sleeper</b>: when you connect a Sleeper league, your browser reads public league data (rosters, teams, settings) straight from Sleeper.</li>
+<li><b>ESPN, MyFantasyLeague and Fleaflicker</b>: these sites do not let browsers read them directly, so our server reads your league's public data (rosters, teams, settings, trades) for you and passes it to the app. It keeps a short copy to answer faster (about 10 minutes, a week for past schedules and trades, a few hours for draft picks) and nothing else. If you find your Fleaflicker leagues by email, the email goes to Fleaflicker for that search and is not kept. For a private MyFantasyLeague league, the API key you paste stays on your device; the app sends it with each request and our server passes it to MyFantasyLeague without keeping it.</li>
 <li><b>Email</b>: confirmation and password reset emails are sent through an email delivery service (Cloudflare or Resend), which receives your email address and the message to deliver it.</li>
 <li><b>Yahoo</b> (when available): you sign in on Yahoo's own page and allow read-only access. Our server passes your request to Yahoo and back. It does not keep your Yahoo tokens or league data.</li>
 <li><b>Google</b>: if you choose "Continue with Google", for sign-in only. The app also loads its fonts from Google Fonts, which means Google sees your IP address when the page loads.</li>

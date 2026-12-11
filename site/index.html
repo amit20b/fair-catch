@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kl37x84IpMALfiraTv+BcG4CGH0OmDbU0TsNxW9ifb4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-XBpb03WI8ABlz6y/lKK+9EzUomLNoiczEVE2otU4HQ0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -711,6 +711,11 @@ footer{text-align:left!important;border-top:1px solid var(--line);padding-top:14
 @media (max-width:480px){.ros{grid-template-columns:1fr}}
 .ros>div{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ros-h{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ros-pk{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.pk-row{display:flex;flex-wrap:wrap;gap:6px}
+.pk-c{display:inline-flex;align-items:baseline;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;min-width:0}
+.pk-c small{color:var(--muted);font-size:11.5px}
+.pk-c i{font-style:normal;font-family:var(--f-num);font-weight:700;color:var(--muted)}
 .pr li{display:grid;grid-template-columns:24px 1fr auto 70px;gap:8px;align-items:center;padding:6px 8px;border-radius:8px}
 .pr li.me{background:var(--win-soft)}
 .pr-r{font-family:var(--f-num);font-weight:700;color:var(--muted)}
@@ -2075,12 +2080,17 @@ function partnerTeam(){return LEAGUE&&PARTNER!=null?LEAGUE.teams.find(t=>t.rid==
 function myTeam(){return LEAGUE?LEAGUE.teams.find(t=>t.rid===LEAGUE.me)||null:null;}
 function myName(){const m=inLeagueCtx()?myTeam():null;return m?m.name:'My Team';}
 function theirName(){const p=inLeagueCtx()?partnerTeam():null;return p?p.name:'Their Team';}
+function myPicksHtml(){
+  const t=myTeam(); if(!t||!Array.isArray(t.pk)||S.mode==='redraft') return '';
+  return `<div class="ros-pk"><div class="ros-h">Draft picks</div>${t.pk.length?`<div class="pk-row">${t.pk.map(n=>{const a=byId[byName[n]];return a?`<span class="pk-c"><b>${esc(n)}</b>${t.pkf&&t.pkf[n]?`<small>from ${esc(t.pkf[n])}</small>`:''}<i>${fmt(val(a))}</i></span>`:'';}).join('')}</div>`:'<span class="muted">No picks in the next drafts.</span>'}</div>`;
+}
 function myIdsNow(){const m=myTeam();return ROSTER.length?ROSTER:(m?idsOf(m.p):[]);}
 // which players can go on each side: you receive from their roster, they receive from yours
 let OWNER=null, OWNER_L=null;
 function ownerOf(id){ // the other league team that rosters this player
   if(!LEAGUE) return null;
-  if(OWNER_L!==LEAGUE){OWNER={};LEAGUE.teams.forEach(t=>{if(t.rid!==LEAGUE.me) idsOf(t.p).forEach(i=>{OWNER[i]=t;});});OWNER_L=LEAGUE;}
+  if(OWNER_L!==LEAGUE){OWNER={};const pc={};LEAGUE.teams.forEach(t=>{if(t.rid!==LEAGUE.me){idsOf(t.p).forEach(i=>{OWNER[i]=t;});idsOf(t.pk||[]).forEach(i=>{pc[i]=(pc[i]||[]).concat([t]);});}});
+    Object.entries(pc).forEach(([i,ts])=>{if(ts.length===1)OWNER[i]=ts[0];});OWNER_L=LEAGUE;} // a pick name two teams own does not tell which team
   return OWNER[id]||null;
 }
 function autoPartner(){ // whoever owns the players you receive is the team you are trading with
@@ -2093,10 +2103,10 @@ function autoPartner(){ // whoever owns the players you receive is the team you 
 }
 function sidePool(side){
   if(!inLeagueCtx()||PICK_ALL) return null;
-  if(side==='B') return new Set(myIdsNow());
+  if(side==='B') return new Set(myIdsNow().concat(idsOf((myTeam()||{}).pk||[])));
   const p=partnerTeam();
-  if(p) return new Set(idsOf(p.p));
-  ownerOf(-1); return new Set(Object.keys(OWNER).map(Number)); // no team yet: every other team's players
+  if(p) return new Set(idsOf(p.p).concat(idsOf(p.pk||[])));
+  ownerOf(-1); return new Set(Object.keys(OWNER).map(Number).concat(...LEAGUE.teams.filter(t=>t.rid!==LEAGUE.me).map(t=>idsOf(t.pk||[])))); // no team yet: every other team's players and picks
 }
 function leagueTeams(){
   const meId=LEAGUE.me;
@@ -2689,6 +2699,7 @@ function renderLeague(){
   <div class="box" id="rosterBox"><h3>Your roster</h3>
     <p class="muted" style="margin:0 0 10px">Tap the lock on a player you would never trade. Trade ideas, the trade finder and Balance will not offer him.</p>
     <div class="ros"><div><div class="ros-h">Starters</div>${sortIds(start).map(lockRow).join('')}</div><div><div class="ros-h">Bench</div>${sortIds(bench).map(lockRow).join('')||'<span class="muted">—</span>'}</div></div>
+    ${myPicksHtml()}
   </div>
   <div class="box"><h3>Waiver adds</h3>
     <p class="muted" style="margin:0 0 10px">Your best moves in order: do #1 first, then #2 on the new roster, and so on. ${esc(LEAGUE.waiver||'')}.</p>
@@ -3995,7 +4006,7 @@ async function dcLoad(){
   try{const r=await fetch(PW+'/push/discord',{headers:{Authorization:'Bearer '+ACC.tok}});const j=await r.json().catch(()=>({}));DC=Array.isArray(j.hooks)?j.hooks:[];if(mtab==='league')renderLeague();}catch(e){DC_TOK='';}
 }
 function discordCard(){
-  if(!LEAGUE||!LEAGUE.live||LEAGUE.platform!=='Sleeper') return '';
+  if(!LEAGUE||!LEAGUE.live||!(LEAGUE.platform==='Sleeper'||(LEAGUE.xk&&!LEAGUE.priv)||(LEAGUE.platform==='ESPN'&&LEAGUE.pub))) return '';
   const ic='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M15 11h.01"/></svg>';
   const why='Post every trade in this league to your Discord channel with Fair Catch grades, plus a power ranking every Tuesday.';
   let body=why, act='';
@@ -4787,6 +4798,7 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-eupd]')&&LEAGUE&&LEAGUE.espn){const c=CONN.find(x=>x.platform==='ESPN'&&String(x.espn)===String(LEAGUE.espn));CN.eL={id:String(LEAGUE.espn),season:String((c&&c.season)||LEAGUE.season||espnSeason())};CN.eq='leagueId='+LEAGUE.espn;CN.eerr='';CN.eleague=null;LGMENU=false;CN.open=true;LSUB='overview';renderLeague();setTimeout(()=>{const b=document.getElementById('espnBox');if(b)b.scrollIntoView({block:'start',behavior:'smooth'});},60);return;}
   const ea=t.closest('[data-eadd]'); if(ea){espnAdd(ea.dataset.eadd);return;}
   const xf=t.closest('[data-xfind]'); if(xf){xFind(xf.dataset.xfind);return;}
+  const xk=t.closest('[data-xkey]'); if(xk){xKey(xk.dataset.xkey);return;}
   const xa=t.closest('[data-xadd]'); if(xa){const q=xa.dataset.xadd.split(':');xAdd(q[0],q[1]);return;}
   const xl=t.closest('[data-xlg]'); if(xl){const q=xl.dataset.xlg.split(':');xLeagueFor(q[0],q[1],q[2]);return;}
   if(t.closest('[data-yfind]')){yFind();return;}
@@ -4836,7 +4848,9 @@ document.addEventListener('click',e=>{
   const cp=t.closest('[data-cpos]'); if(cp){chartPos=cp.dataset.cpos;chartLimit=120;renderChart();return;}
   const ad=t.closest('[data-add]'); if(ad){const [s,id]=ad.dataset.add.split(':');addAsset(s,id);toast(`Added to ${s==='A'?myName():theirName()}`);return;}
   if(t.id==='more'){chartLimit+=150;renderChart();return;}
-  const sb=t.closest('.seg button'); if(sb){S[sb.parentElement.dataset.key]=sb.dataset.v;SIM=null;fullRender();return;}
+  const sb=t.closest('.seg button'); if(sb){const k=sb.parentElement.dataset.key;S[k]=sb.dataset.v;SIM=null;
+    if(k==='mode'&&LEAGUE&&LEAGUE.live&&LEAGUE.s){LEAGUE.s.mode=S.mode;const c=CONN.find(x=>String(x.id)===String(LEAGUE.id));if(c){c.mode=S.mode;saveConn();}lgCacheSet(LEAGUE);}
+    fullRender();return;}
   const ac=t.closest('[data-act]');
   if(ac&&ac.dataset.act==='swap'){T={A:T.B,B:T.A,example:T.example};render();return;}
   if(ac&&ac.dataset.act==='settings'){const s=document.getElementById('settings');s.hidden=!s.hidden;renderSettings();return;}
@@ -5478,8 +5492,44 @@ async function sj(u){const r=await fetch(SLP+u);if(!r.ok) throw new Error('Sleep
 const nearest=(v,opts)=>opts.reduce((b,o)=>Math.abs(o-v)<Math.abs(b-v)?o:b,opts[0]);
 const saveConn=()=>{try{localStorage.setItem('faircatch-connected',JSON.stringify(CONN));}catch(e){}};
 const lgCacheSet=l=>{try{localStorage.setItem('faircatch-lg-'+l.id,JSON.stringify(l));}catch(e){}};
+/* ---------- draft picks each team owns, in dynasty leagues: [year, round, original team] → our pick names ---------- */
+const ORDN=r=>r+(['th','st','nd','rd'][r]||'th');
+function pickNameOf(y,r,tier){const g=`${y} ${ORDN(+r)}`;if(tier){const t=`${y} ${tier} ${ORDN(+r)}`;if(byName[t]!=null)return t;}return byName[g]!=null?g:'';}
+function applyPicks(l,own){
+  if(!l||!own||!Object.keys(own).length) return l;
+  const yrs=[].concat(...Object.values(own)).map(k=>+k[0]).filter(Boolean), y0=yrs.length?Math.min(...yrs):0;
+  // next year's draft: the weakest third of the league picks early, the strongest third late (record, then points)
+  const w=t=>{const m=/^(\d+)-(\d+)/.exec(String(t.rec||''));return (m?(+m[1]-+m[2])*1e5:0)+(+t.pf||0);};
+  const order=l.teams.slice().sort((a,b)=>w(a)-w(b)).map(t=>+t.rid), n=order.length||1, played=l.teams.some(t=>w(t)!==0);
+  const tier=rid=>{const i=order.indexOf(+rid);return !played||i<0?'':i<n/3?'Early':i<2*n/3?'Mid':'Late';};
+  const tName=rid=>(l.teams.find(t=>+t.rid===+rid)||{}).name||'';
+  l.teams.forEach(t=>{const used=new Set();t.pk=[];t.pkf={};
+    (own[t.rid]||[]).slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(([y,r,o])=>{
+      let nm=pickNameOf(y,r,+y===y0?tier(o||t.rid):''); if(nm&&used.has(nm)) nm=pickNameOf(y,r,'');
+      if(!nm||used.has(nm)) return; used.add(nm); t.pk.push(nm); if(o&&+o!==+t.rid&&tName(o)) t.pkf[nm]=tName(o);});});
+  return l;
+}
+// Sleeper: every team owns its own picks for the next three drafts, except the ones traded (traded_picks)
+function slpPicks(lg,ro,tp){
+  const s0=+lg.season||new Date().getFullYear(), pre=/pre_draft|drafting/.test(String(lg.status||''));
+  const yrs=pre?[s0,s0+1,s0+2]:[s0+1,s0+2,s0+3], rounds=Math.min(5,+((lg.settings||{}).draft_rounds)||4), own={}, at={};
+  ro.forEach(r=>yrs.forEach(y=>{for(let k=1;k<=rounds;k++)at[y+'|'+k+'|'+r.roster_id]=r.roster_id;}));
+  (Array.isArray(tp)?tp:[]).forEach(x=>{const key=(+x.season)+'|'+(+x.round)+'|'+(+x.roster_id);if(key in at)at[key]=+x.owner_id;});
+  Object.entries(at).forEach(([k,o])=>{const [y,r,orig]=k.split('|').map(Number);(own[o]=own[o]||[]).push([y,r,orig]);});
+  return own;
+}
+// a league's format chosen by hand in settings (ESPN has no dynasty setting) is kept for that league
+function modeOv(l){const c=l&&CONN.find(x=>String(x.id)===String(l.id));if(c&&c.mode&&l.s)l.s.mode=c.mode;return l;}
+// completed trades from our server (MyFantasyLeague, Fleaflicker, ESPN): players and draft picks by name
+function mapXTrades(d){
+  const yr=+d.season||new Date().getFullYear(), wk1=Date.UTC(yr,8,8);
+  return (d.trades||[]).map(t=>{const w=Math.floor(((+t.ts||0)-wk1)/6048e5)+1;
+    const pk=x=>(x.pk||[]).map(k=>pickNameOf(k[0],k[1],'')), lost=(t.sides||[]).some(x=>pk(x).some(n=>!n));
+    return {w:w>=1&&w<=18?w:0,ts:+t.ts||0,picks:lost||(!!t.picks&&!(t.sides||[]).some(x=>(x.pk||[]).length)),sides:(t.sides||[]).map((x,i,a)=>({rid:+x.rid,got:(x.got||[]).map(appName).filter(Boolean).concat(pk(x).filter(Boolean)),gave:(x.gave||[]).map(appName).filter(Boolean).concat(pk(a[1-i]||{}).filter(Boolean))}))};});
+}
+const ownOf=d=>{const o={};(d.teams||[]).forEach(t=>{if(Array.isArray(t.pk))o[t.rid]=t.pk;});return o;};
 async function sleeperLeague(lid,uid){
-  const [lg,ro,us]=await Promise.all([sj('/league/'+lid),sj('/league/'+lid+'/rosters'),sj('/league/'+lid+'/users')]);
+  const [lg,ro,us,tp]=await Promise.all([sj('/league/'+lid),sj('/league/'+lid+'/rosters'),sj('/league/'+lid+'/users'),sj('/league/'+lid+'/traded_picks').catch(()=>[])]);
   if(!SLP_STATE){try{SLP_STATE=await sj('/state/nfl');}catch(e){SLP_STATE={};}}
   const week=Math.max(1,+(SLP_STATE.week||SLP_STATE.display_week||1));
   let tx=[];
@@ -5508,7 +5558,8 @@ async function sleeperLeague(lid,uid){
       return [w,Object.values(by).filter(x=>x.length===2).map(([x,y])=>[x.roster_id,y.roster_id,Math.round((+x.points||0)*100)/100,Math.round((+y.points||0)*100)/100])];}).catch(()=>[w,[]])))).filter(x=>x[1].length);}catch(e){}
   const done=tx.filter(t=>t.status==='complete'&&['waiver','free_agent','trade'].includes(t.type));
   const trades=done.filter(t=>t.type==='trade').map(t=>{const rids=[...new Set([...(t.roster_ids||[]),...Object.values(t.adds||{}),...Object.values(t.drops||{})].map(Number))];
-    return {w:+t.leg||0,ts:+(t.status_updated||t.created)||0,picks:(t.draft_picks||[]).length>0,sides:rids.map(rid=>({rid,got:Object.entries(t.adds||{}).filter(([,r])=>+r===rid).map(([s])=>nm(s)).filter(Boolean),gave:Object.entries(t.drops||{}).filter(([,r])=>+r===rid).map(([s])=>nm(s)).filter(Boolean)}))};});
+    const dp=t.draft_picks||[], pn=d=>pickNameOf(+d.season,+d.round,''), pk=(rid,k)=>dp.filter(d=>+d[k]===rid).map(pn).filter(Boolean);
+    return {w:+t.leg||0,ts:+(t.status_updated||t.created)||0,picks:dp.some(d=>!pn(d)),sides:rids.map(rid=>({rid,got:Object.entries(t.adds||{}).filter(([,r])=>+r===rid).map(([s])=>nm(s)).filter(Boolean).concat(pk(rid,'owner_id')),gave:Object.entries(t.drops||{}).filter(([,r])=>+r===rid).map(([s])=>nm(s)).filter(Boolean).concat(pk(rid,'previous_owner_id'))}))};});
   const hist=done.flatMap(t=>{const rids=[...new Set([...Object.values(t.adds||{}),...Object.values(t.drops||{})].map(Number))];
     return rids.map(rid=>({rid,tr:t.type==='trade'?1:0,w:+t.leg||0,add:Object.entries(t.adds||{}).filter(([,r])=>+r===rid).map(([x])=>nm(x)).filter(Boolean),drop:Object.entries(t.drops||{}).filter(([,r])=>+r===rid).map(([x])=>nm(x)).filter(Boolean)}));}).filter(h=>h.add.length||h.drop.length);
   const moves=done.filter(t=>(+t.leg||week)>=week-1).sort((a,b)=>(a.status_updated||a.created)-(b.status_updated||b.created)).flatMap(t=>{
@@ -5519,9 +5570,11 @@ async function sleeperLeague(lid,uid){
       drop:Object.entries(t.drops||{}).filter(([,r])=>+r===rid).map(([s])=>nm(s)).filter(Boolean)}));
   }).filter(m=>m.add.length||m.drop.length);
   const now=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Jerusalem'}).slice(0,16);
-  return {id:String(lid),name:cleanName(lg.name)||'My league',platform:'Sleeper',live:true,user:uid,week,fetched:now.slice(0,10),synced:now,s,slots,me:mine?mine.roster_id:null,
+  const OUT={id:String(lid),name:cleanName(lg.name)||'My league',platform:'Sleeper',live:true,user:uid,week,fetched:now.slice(0,10),synced:now,s,slots,me:mine?mine.roster_id:null,
     median:set.league_average_match===1,faab:set.waiver_type===2?(set.waiver_budget||100):undefined,teams,
     waiver:set.waiver_type===2?`FAAB ($${set.waiver_budget||100} budget)`:'Rolling waivers',moves,hist,trades,season:lg.season,sched,pws,pteams,week};
+  modeOv(OUT); if(OUT.s.mode!=='redraft') applyPicks(OUT,slpPicks(lg,ro,tp));
+  return OUT;
 }
 function useLeague(l){
   LEAGUE=l||null; try{if(l)localStorage.setItem('faircatch-league',String(l.id));}catch(e){}
@@ -5701,7 +5754,8 @@ function trimEspn(d){
       p:((t.roster||{}).entries||[]).map(e=>{const pl=(e.playerPoolEntry||{}).player||{};return [String(pl.fullName||'').slice(0,60),EPOS[pl.defaultPositionId]||'',ETEAM[pl.proTeamId]||'',e.lineupSlotId];}).filter(x=>x[0])};});
   const sched={};(d.schedule||[]).forEach(m=>{if(!m.home||!m.away)return;(sched[m.matchupPeriodId]=sched[m.matchupPeriodId]||[]).push([m.away.teamId,m.home.teamId,+(m.away.totalPoints||0),+(m.home.totalPoints||0)]);});
   return {id:String(d.id),name:String(st.name||'ESPN league').slice(0,80),season:String(d.seasonId||''),week:(d.status||{}).currentMatchupPeriod||d.scoringPeriodId||1,
-    slots:rs.lineupSlotCounts||{},rec,pteams:sch.playoffTeamCount||6,regWeeks:sch.matchupPeriodCount||14,teams,sched:Object.entries(sched).map(([w,ms])=>[+w,ms]),dyn:+((st.draftSettings||{}).keeperCount)>=6};
+    slots:rs.lineupSlotCounts||{},rec,pteams:sch.playoffTeamCount||6,regWeeks:sch.matchupPeriodCount||14,teams,sched:Object.entries(sched).map(([w,ms])=>[+w,ms]),
+    dyn:(k=>k>=6&&k>=Object.values(rs.lineupSlotCounts||{}).reduce((a,v)=>a+(+v||0),0)*.5)(+((st.draftSettings||{}).keeperCount)||0)}; // keeps half the roster or more: dynasty
 }
 const EPRIV='This ESPN league is private. The commissioner can open it in ESPN: League → Settings → Basic settings → "Make league viewable to public". Then try again.';
 async function espnFetch(id,season){
@@ -5713,9 +5767,15 @@ async function espnFetch(id,season){
     if(r.ok&&j&&j.id) return trimEspn(j);
     if((r.status===401||r.status===403)&&j) throw Object.assign(new Error(EPRIV),{fin:1});
   }catch(e){ if(e&&e.fin) throw e; }
-  const r=await fetch(YW+'/espn/league?id='+encodeURIComponent(id)+'&season='+encodeURIComponent(season||''));
+  // our server sends the league, and passes ESPN's (very large) rosters on as they are: the names are picked here
+  const q='?id='+encodeURIComponent(id)+'&season='+encodeURIComponent(season||'');
+  const [r,rr]=await Promise.all([fetch(YW+'/espn/league'+q),fetch(YW+'/espn/roster'+q).catch(()=>null)]);
   const j=await r.json().catch(()=>({}));
   if(!r.ok){const e=j.error||('ESPN answered '+r.status);throw new Error(e==='PRIVATE'?EPRIV:e==='NOTFOUND'?'No ESPN league with that ID. Check the number in your league link (leagueId=…).':e);}
+  if(!(j.teams||[]).some(t=>t.p&&t.p.length)){
+    const raw=rr&&rr.ok?await rr.json().catch(()=>null):null; if(!raw) throw new Error('Could not read the rosters from ESPN right now. Try again in a minute.');
+    const by={}; trimEspn(raw).teams.forEach(t=>{by[t.rid]=t.p;}); (j.teams||[]).forEach(t=>{t.p=by[t.rid]||[];});
+  }
   return j;
 }
 function espnLeague(d,rid){
@@ -5725,8 +5785,8 @@ function espnLeague(d,rid){
   const teams=d.teams.map(t=>({rid:t.rid,name:cleanName(t.name)||('Team '+t.rid),rec:`${t.rec[0]}-${t.rec[1]}${t.rec[2]?'-'+t.rec[2]:''}`,pf:Math.round(t.pf*100)/100,
     p:t.p.map(nmOf).filter(Boolean),st:t.p.filter(x=>x[3]!==20&&x[3]!==21).map(nmOf).filter(Boolean)}));
   const s={mode:d.dyn?'dynasty':'redraft',qb:n(7)?'sf':'1qb',teams:String(nearest(teams.length,[8,10,12,14,16])),scoring:d.rec>=.75?'ppr':d.rec>=.25?'half':'std',tep:'0'};
-  return {id:'espn-'+d.id,espn:d.id,name:cleanName(d.name)||'ESPN league',platform:'ESPN',live:true,week:+d.week||1,fetched:now.slice(0,10),synced:now,s,slots,me:rid,
-    median:false,teams,waiver:'',moves:[],hist:[],season:d.season,sched:(d.sched||[]).filter(([w])=>w<=(d.regWeeks||14)),pws:(d.regWeeks||14)+1,pteams:d.pteams||6};
+  return modeOv({id:'espn-'+d.id,espn:d.id,name:cleanName(d.name)||'ESPN league',platform:'ESPN',live:true,week:+d.week||1,fetched:now.slice(0,10),synced:now,s,slots,me:rid,
+    median:false,teams,waiver:'',moves:[],hist:[],trades:mapXTrades(d),season:d.season,sched:(d.sched||[]).filter(([w])=>w<=(d.regWeeks||14)),pws:(d.regWeeks||14)+1,pteams:d.pteams||6});
 }
 // ESPN does not let other sites read its data, so the user opens their league's data on ESPN and pastes it here
 const espnSeason=()=>{const d=new Date();return String(d.getMonth()<2?d.getFullYear()-1:d.getFullYear());};
@@ -5782,23 +5842,31 @@ function xParse(kind,raw){raw=String(raw||'').trim(); if(!raw) return null;
   const yr=(/\/(20\d\d)\//.exec(raw)||[])[1]||'';
   const m=/^\s*(\d{3,10})\s*$/.exec(raw)||(kind==='mfl'?(/\/home\/(\d{3,10})/i.exec(raw)||/[?&]L=(\d{3,10})/i.exec(raw)):/leagues\/(\d{3,10})/i.exec(raw));
   return m?{id:m[1],season:yr}:null;}
+const mflKeys=()=>{try{return JSON.parse(localStorage.getItem('faircatch-mflkey')||'{}')||{};}catch(e){return {};}};
+function mflKeySet(id,k){const o=mflKeys();if(k)o[id]=k;else delete o[id];try{localStorage.setItem('faircatch-mflkey',JSON.stringify(o));}catch(e){}}
 async function xFetch(kind,id,season){
-  const K=XK[kind], r=await fetch(YW+K.path+'?id='+encodeURIComponent(id)+'&season='+encodeURIComponent(season||'')); const j=await r.json().catch(()=>({}));
-  if(!r.ok){const e=j.error;throw new Error(e==='PRIVATE'?`This ${K.label} league is private, so other apps cannot read it. The commissioner can make it public in the league settings.`:e==='NOTFOUND'?`No ${K.label} league with that ID. Check the number in your league link.`:(e||`Could not reach ${K.label} right now. Try again.`));}
+  const K=XK[kind], key=kind==='mfl'?mflKeys()[id]:'';
+  const r=await fetch(YW+K.path+'?id='+encodeURIComponent(id)+'&season='+encodeURIComponent(season||''),key?{headers:{'X-MFL-Key':key}}:undefined); const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=j.error;
+    if(e==='PRIVATE'&&kind==='mfl') throw Object.assign(new Error(key?'MyFantasyLeague did not accept that key. Copy it again from the Developer\'s API page of this league.':'This league is private.'),{priv:true});
+    throw new Error(e==='PRIVATE'?`This ${K.label} league is private, so other apps cannot read it. The commissioner can make it public in the league settings.`:e==='NOTFOUND'?`No ${K.label} league with that ID. Check the number in your league link.`:(e||`Could not reach ${K.label} right now. Try again.`));}
+  // Fleaflicker dynasty leagues: the draft picks each team owns (a separate, slower call)
+  if(kind==='ff'&&(j.dyn||/dynasty|keeper|devy/i.test(String(j.name||'')))){try{const p=await fetch(YW+'/ff/picks?id='+encodeURIComponent(id)).then(x=>x.ok?x.json():null);if(p&&p.picks)(j.teams||[]).forEach(t=>{t.pk=p.picks[t.rid]||[];});}catch(e){}}
   return j;}
 function xLeague(kind,d,rid){const K=XK[kind], l=espnLeague(d,rid); delete l.espn;
   Object.assign(l,{id:kind+'-'+d.id,platform:K.label,xk:kind,xid:String(d.id),name:cleanName(d.name)||K.label+' league'});
+  if(kind==='mfl'&&mflKeys()[String(d.id)]) l.priv=true; // read with the user's own key: the alerts server cannot read it
   if(d.dyn||/dynasty|keeper|devy/i.test(String(d.name||''))) l.s.mode='dynasty';
-  // completed trades, for Trade grades (week from the date: the NFL season starts in the second week of September)
-  const yr=+d.season||new Date().getFullYear(), wk1=Date.UTC(yr,8,8);
-  l.trades=(d.trades||[]).map(t=>{const w=Math.floor(((+t.ts||0)-wk1)/6048e5)+1;
-    return {w:w>=1&&w<=18?w:0,ts:+t.ts||0,picks:!!t.picks,sides:(t.sides||[]).map(x=>({rid:+x.rid,got:(x.got||[]).map(appName).filter(Boolean),gave:(x.gave||[]).map(appName).filter(Boolean)}))};});
+  modeOv(l); if(l.s.mode!=='redraft') applyPicks(l,ownOf(d));
   return l;}
 function xBox(kind){
   const K=XK[kind], st=CN['x'+kind]||{}, d=st.d;
   return `<div class="cn-y" id="xBox-${kind}"><div class="sh-lbl">${K.label}</div>
     <p class="muted" style="margin:0 0 10px">${kind==='ff'?'Type the email of your Fleaflicker account to see all your leagues, or paste a league link or ID.':'Paste your league link or type the league ID.'} Read-only, no password. Rosters, lineups and trades update every time you open the app.</p>
     <div class="cn-row"><label class="sr" for="x-${kind}">${K.label} league link or ID</label><input id="x-${kind}" type="text" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="${K.ph}" value="${esc(st.q||'')}"><button type="button" class="btn primary" data-xfind="${kind}"${st.busy?' disabled':''}>${st.busy?'Finding…':'Find'}</button></div>
+    ${st.priv&&!d?`<div class="es-note" style="margin-top:12px"><b>This league is private.</b> MyFantasyLeague opens it with your own key for this league:</div><ol class="es-steps">
+      <li><b>Open the Developer's API page of your league</b><a class="btn primary es-open" href="https://api.myfantasyleague.com/${esc(st.priv.season||mflSeason())}/api_info?L=${esc(st.priv.id)}" target="_blank" rel="noopener">Open MyFantasyLeague ↗</a><small class="muted">Sign in to MyFantasyLeague if it asks. Your API key for this league is on that page (also in the Help menu → Developer's API).</small></li>
+      <li><b>Paste the key here</b><div class="cn-row"><label class="sr" for="xkey-mfl">MyFantasyLeague API key</label><input id="xkey-mfl" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Your API key for this league"><button type="button" class="btn primary" data-xkey="mfl"${st.busy?' disabled':''}>${st.busy?'Connecting…':'Connect'}</button></div><small class="muted">The key stays on this device. We only read the league with it, never change anything.</small></li></ol>`:''}
     ${st.err?`<p class="o-err" style="margin:10px 0 0">${esc(st.err)}</p>`:''}
     ${st.list&&!d?`<div class="sh-lbl">Your ${K.label} leagues</div>${st.list.length?`<ul class="cn-list">${st.list.map(l=>`<li class="cn-l"><span><b>${esc(cleanName(l.name))}</b><small>${esc(cleanName(l.team&&l.team.name||''))}</small></span><button type="button" class="btn primary" data-xlg="${kind}:${esc(l.id)}:${l.team?+l.team.id:''}">Connect</button></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">No leagues for that email this season.</p>'}`:''}
     ${d?`<div class="sh-lbl">${esc(d.name)}: which team is yours?</div><ul class="cn-list">${d.teams.map(t=>`<li class="cn-l"><span><b>${esc(cleanName(t.name))}</b><small>${t.rec[0]}-${t.rec[1]} · ${t.p.length} players</small></span><button type="button" class="btn primary" data-xadd="${kind}:${t.rid}">This is me</button></li>`).join('')}</ul>`:''}</div>`;
@@ -5812,11 +5880,21 @@ async function xFind(kind){
     st.busy=false; renderLeague(); return;
   }
   const L=xParse(kind,st.q); if(!L){st.err=`Paste your ${XK[kind].label} league link or type the league ID.`;renderLeague();return;}
-  st.busy=true; renderLeague();
-  try{const d=await xFetch(kind,L.id,L.season); st.d=d; st.busy=false;
+  st.priv=null; await xTry(kind,L);
+}
+async function xTry(kind,L){
+  const st=CN['x'+kind]=CN['x'+kind]||{}; st.busy=true; st.err=''; renderLeague();
+  try{const d=await xFetch(kind,L.id,L.season); st.d=d; st.busy=false; st.priv=null;
     const c=CONN.find(x=>x.xk===kind&&String(x.xid)===String(d.id)); if(c){xAdd(kind,c.rid);return;}}
-  catch(e){st.err=(e&&e.message)||'Something went wrong. Try again.';}
+  catch(e){if(e&&e.priv){st.priv=L;st.err=mflKeys()[L.id]?e.message:'';}else st.err=(e&&e.message)||'Something went wrong. Try again.';}
   st.busy=false; renderLeague();
+}
+const mflSeason=()=>{const d=new Date();return String(d.getMonth()<2?d.getFullYear()-1:d.getFullYear());};
+function xKey(kind){
+  const st=CN['x'+kind]||{}, inp=document.getElementById('xkey-'+kind), k=String(inp&&inp.value||'').trim().replace(/^.*APIKEY=/i,'').replace(/[&\s].*$/,'');
+  if(!st.priv) return;
+  if(!/^[A-Za-z0-9+/=_.-]{8,80}$/.test(k)){st.err='Paste the API key exactly as MyFantasyLeague shows it.';renderLeague();return;}
+  mflKeySet(st.priv.id,k); xTry(kind,st.priv);
 }
 async function xLeagueFor(kind,id,rid){ // a league picked from the account list: the team is already known
   const st=CN['x'+kind]=CN['x'+kind]||{}; st.busy=true; st.err=''; renderLeague();
@@ -5829,7 +5907,7 @@ function xAdd(kind,rid){
   if(!isPro()&&CONN.length>=1&&!CONN.some(c=>c.id===id)){openPro();return;}
   const l=xLeague(kind,d,+rid), old=LEAGUES.find(x=>String(x.id)===l.id&&x.live);
   if(old){Object.assign(old,l);} else {if(!CONN.length&&!SHOWDEMO) BUILTIN.forEach(b=>{const i=LEAGUES.indexOf(b);if(i>=0)LEAGUES.splice(i,1);}); LEAGUES.unshift(l);}
-  if(!CONN.some(c=>c.id===l.id)) CONN.push({platform:XK[kind].label,id:l.id,xk:kind,xid:String(d.id),season:d.season,rid:+rid,uname:XK[kind].short,name:l.name});
+  if(!CONN.some(c=>c.id===l.id)) CONN.push({platform:XK[kind].label,id:l.id,xk:kind,xid:String(d.id),season:d.season,rid:+rid,uname:XK[kind].short,name:l.name,...(kind==='mfl'&&mflKeys()[String(d.id)]?{priv:true}:{})});
   saveConn();lgCacheSet(l);CN.open=false;CN['x'+kind]=null;LSUB=isPhone()?'home':'overview';useLeague(old||l);toast((old?'Updated ':'Connected ')+l.name);
 }
 async function refreshX(){ // fresh rosters every time the app opens
@@ -5851,7 +5929,7 @@ function espnBox(){
   if(!espnOn()) return `<div class="cn-y"><div class="sh-lbl">ESPN</div><p class="muted" style="margin:0">ESPN leagues are coming very soon.</p></div>`;
   const d=CN.eleague, L=CN.eL;
   return `<div class="cn-y" id="espnBox"><div class="sh-lbl">ESPN</div>
-    <p class="muted" style="margin:0 0 10px">Paste your league link. A public league comes over by itself and stays up to date. A private one takes two more quick steps. No ESPN password, ever.</p>
+    <p class="muted" style="margin:0 0 10px">Paste your league link. A public league comes over by itself and stays up to date. A private one takes two more quick steps. No ESPN password, ever. ESPN does not say if a league is dynasty: if yours is, pick Dynasty in ⚙ settings once and we remember it.</p>
     <ol class="es-steps">
       <li><b>Your league</b><div class="cn-row"><label class="sr" for="espnId">ESPN league link or ID</label><input id="espnId" type="text" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="fantasy.espn.com/football/league?leagueId=…" value="${esc(CN.eq||'')}"><button type="button" class="btn${L?'':' primary'}" data-efind="1">${L?'Change':'Next'}</button></div></li>
       ${CN.ebusy?`<li><b>Looking up your league on ESPN…</b></li>`:''}

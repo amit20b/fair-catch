@@ -10,5 +10,11 @@ binding = "DB"
 database_name = "fair-catch-accounts"
 database_id = "8e67be9e-f8b2-4c18-8f0e-24b071cd56a9"
 
+# the main server, called directly inside Cloudflare (one server cannot reach another by its workers.dev address);
+# used to read MyFantasyLeague, Fleaflicker and ESPN leagues for alerts and Discord
+[[services]]
+binding = "MAIN"
+service = "fair-catch-yahoo"
+
 [triggers]
 crons = ["23 * * * *"]

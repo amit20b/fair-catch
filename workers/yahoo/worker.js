@@ -35,7 +35,7 @@
      POST /refresh  {refresh_token} a fresh access token
      GET  /api/<fantasy path>       read-only Yahoo Fantasy API, e.g. /api/users;use_login=1/games;game_keys=nfl/leagues
    Other platforms (public league data, read-only, same short shape as ESPN):
-     GET  /espn/league?id=&season=   GET  /mfl/league?id=&season=   GET  /ff/league?id=
+     GET  /espn/league?id=&season=&sport=nba   GET  /espn/roster (the rosters, passed through)   GET  /mfl/league?id=&season=   GET  /ff/league?id=   GET  /ff/picks?id=  (draft picks each team owns)
 */
 const APP_ORIGINS = ['https://amit20b.github.io', 'https://faircatch.com', 'https://www.faircatch.com'];
 const DEFAULT_RETURN = 'https://amit20b.github.io/fair-catch/';
@@ -46,7 +46,7 @@ const FANTASY = 'https://fantasysports.yahooapis.com/fantasy/v2/';
 const cors = (req) => {
   const o = req.headers.get('Origin') || '';
   return APP_ORIGINS.includes(o)
-    ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Vary': 'Origin' }
+    ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-MFL-Key', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Vary': 'Origin' }
     : {};
 };
 const json = (req, body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...cors(req) } });
@@ -170,6 +170,21 @@ async function createUser(D, env, email, fields) {
 // ---------- ESPN: public leagues only, read-only. No ESPN login and no ESPN cookies are ever asked for or sent. ----------
 const EPOS = { 1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE', 5: 'K', 16: 'DST' };
 const ETEAM = { 1: 'ATL', 2: 'BUF', 3: 'CHI', 4: 'CIN', 5: 'CLE', 6: 'DAL', 7: 'DEN', 8: 'DET', 9: 'GB', 10: 'TEN', 11: 'IND', 12: 'KC', 13: 'LV', 14: 'LA', 15: 'MIA', 16: 'MIN', 17: 'NE', 18: 'NO', 19: 'NYG', 20: 'NYJ', 21: 'PHI', 22: 'ARI', 23: 'PIT', 24: 'LAC', 25: 'SF', 26: 'SEA', 27: 'TB', 28: 'WAS', 29: 'CAR', 30: 'JAX', 33: 'BAL', 34: 'HOU' };
+// basketball: positions, and the scoring (points per stat, or categories)
+const BPOS = { 1: 'PG', 2: 'SG', 3: 'SF', 4: 'PF', 5: 'C' };
+const BSTAT = { 0: 'pts', 6: 'reb', 3: 'ast', 2: 'stl', 1: 'blk', 11: 'to', 17: 'tpm', 37: 'dd', 38: 'td' };
+function trimEspnNba(d) {
+  const st = d.settings || {}, rs = st.rosterSettings || {}, ss = st.scoringSettings || {}, slots = rs.lineupSlotCounts || {};
+  const cat = /CATEGOR|ROTO/i.test(String(ss.scoringType || '')), sc = {};
+  arr(ss.scoringItems).forEach((x) => { const k = BSTAT[x.statId]; if (k) sc[k] = +x.points || 0; });
+  if (!sc.reb) { const o = arr(ss.scoringItems).find((x) => x.statId === 4), dr = arr(ss.scoringItems).find((x) => x.statId === 5); if (o || dr) sc.reb = ((+((o || {}).points) || 0) + (+((dr || {}).points) || 0)) / ((o ? 1 : 0) + (dr ? 1 : 0)); }
+  const teams = arr(d.teams).map((t) => ({ rid: t.id, name: String(t.name || [t.location, t.nickname].filter(Boolean).join(' ') || 'Team ' + t.id).slice(0, 60),
+    p: arr((t.roster || {}).entries).map((e) => { const pl = (e.playerPoolEntry || {}).player || {}; return [String(pl.fullName || '').slice(0, 60), BPOS[pl.defaultPositionId] || '', '', e.lineupSlotId]; }).filter((x) => x[0]) }));
+  const size = Object.values(slots).reduce((a, v) => a + (+v || 0), 0), kc = +((st.draftSettings || {}).keeperCount) || 0;
+  return { id: String(d.id), sport: 'nba', name: String(st.name || 'ESPN league').slice(0, 80), season: String(d.seasonId || ''), week: (d.status || {}).currentMatchupPeriod || 1,
+    starters: Object.entries(slots).filter(([k]) => k !== '12' && k !== '13').reduce((a, [, v]) => a + (+v || 0), 0) || 10, cat, sc: cat ? null : sc, teams,
+    dyn: kc >= 6 && kc >= size * 0.5, keepers: kc, size };
+}
 function trimEspn(d) {
   const st = d.settings || {}, rs = st.rosterSettings || {}, ss = st.scoringSettings || {}, sch = st.scheduleSettings || {};
   const rec = ((ss.scoringItems || []).find((x) => x.statId === 53) || {}).points || 0;
@@ -181,25 +196,71 @@ function trimEspn(d) {
   });
   const sched = {};
   (d.schedule || []).forEach((m) => { if (!m.home || !m.away) return; (sched[m.matchupPeriodId] = sched[m.matchupPeriodId] || []).push([m.away.teamId, m.home.teamId, +(m.away.totalPoints || 0), +(m.home.totalPoints || 0)]); });
+  // ESPN has no dynasty setting: a league that keeps half its roster or more from year to year is treated as dynasty
+  const size = Object.values(rs.lineupSlotCounts || {}).reduce((a, v) => a + (+v || 0), 0), kc = +((st.draftSettings || {}).keeperCount) || 0;
   return { id: String(d.id), name: String(st.name || 'ESPN league').slice(0, 80), season: String(d.seasonId || ''), week: (d.status || {}).currentMatchupPeriod || d.scoringPeriodId || 1,
-    slots: rs.lineupSlotCounts || {}, rec, pteams: sch.playoffTeamCount || 6, regWeeks: sch.matchupPeriodCount || 14, teams, sched: Object.entries(sched).map(([w, ms]) => [+w, ms]), dyn: +((st.draftSettings || {}).keeperCount) >= 6 };
+    slots: rs.lineupSlotCounts || {}, rec, pteams: sch.playoffTeamCount || 6, regWeeks: sch.matchupPeriodCount || 14, teams, sched: Object.entries(sched).map(([w, ms]) => [+w, ms]),
+    dyn: kc >= 6 && kc >= size * 0.5, keepers: kc, size };
+}
+// completed trades from ESPN's transactions (public leagues show them without signing in): one week per call, so the
+// weeks before this one are read once a week and kept together; players by name from the rosters (or ESPN's player list)
+const espnTx = (j) => arr((j || {}).transactions).filter((t) => /^TRADE/.test(t.type || '') && t.status === 'EXECUTED' && arr(t.items).some((i) => i.type === 'TRADE'))
+  .map((t) => ({ id: String(t.relatedTransactionId || t.id || ''), ts: +t.processDate || +t.proposedDate || 0, items: arr(t.items).filter((i) => i.type === 'TRADE').map((i) => [+i.playerId, +i.fromTeamId, +i.toTeamId]) }));
+async function espnTrades(base, d, out, nba) {
+  const cur = +d.scoringPeriodId || 1, first = Math.max(+((d.status || {}).firstScoringPeriod) || 1, nba ? cur - 14 : 1), hdr = { headers: UA };
+  const get = (sp) => fetch(base + '?view=mTransactions2&scoringPeriodId=' + sp, hdr).then((r) => (r.ok ? r.json() : Promise.reject(new Error('answered ' + r.status))));
+  const past = cur > first ? await xcached(`espntx/${nba ? 'nba/' : ''}${out.season}/${out.id}/${cur}`, 7 * 86400,
+    () => Promise.all(Array.from({ length: Math.min(cur - first, 18) }, (_, i) => cur - 1 - i).map((sp) => get(sp).then(espnTx).catch(() => null))), (o) => o.every(Boolean)).catch(() => []) : [];
+  const now = await get(cur).then(espnTx).catch(() => []);
+  const seen = new Set(), tx = [].concat(now, ...past.filter(Boolean)).sort((a, b) => b.ts - a.ts).filter((t) => { const k = t.items.map((i) => i.join(':')).sort().join(','); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 60);
+  if (!tx.length) return [];
+  // player names from ESPN's short player list (the rosters are far too large to read here)
+  const name = {}, ids = [...new Set([].concat(...tx.map((t) => t.items.map((i) => i[0]))))].slice(0, 120);
+  if (ids.length) {
+    const j = await fetch(base.replace(/\/segments\/.*$/, '/players?view=players_wl'), { headers: { ...UA, 'x-fantasy-filter': JSON.stringify({ filterIds: { value: ids } }) } }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    arr(j).forEach((pl) => { if (pl && pl.id) name[pl.id] = String(pl.fullName || ''); });
+  }
+  return tx.map((t) => {
+    const rids = [...new Set([].concat(...t.items.map((i) => [i[1], i[2]])))].filter(Boolean);
+    if (rids.length !== 2) return null;
+    const got = (rid) => t.items.filter((i) => i[2] === rid).map((i) => name[i[0]]).filter(Boolean);
+    return { id: t.id, ts: t.ts, picks: false, sides: rids.map((rid, k) => ({ rid, got: got(rid), gave: got(rids[1 - k]), pk: [] })) };
+  }).filter(Boolean);
 }
 async function espnRoute(req, env, url) {
   if (req.method !== 'GET') return json(req, { error: 'not allowed' }, 405);
   const id = (url.searchParams.get('id') || '').replace(/\D/g, '').slice(0, 12);
-  const season = ((url.searchParams.get('season') || '').replace(/\D/g, '').slice(0, 4)) || String(new Date().getUTCFullYear());
+  // basketball: ESPN names a season by the year it ends (2026-27 is 2027)
+  const nba = url.searchParams.get('sport') === 'nba', d0 = new Date(), y0 = d0.getUTCFullYear(), m0 = d0.getUTCMonth();
+  const season = ((url.searchParams.get('season') || '').replace(/\D/g, '').slice(0, 4)) || String(nba ? (m0 >= 8 ? y0 + 1 : y0) : (m0 < 2 ? y0 - 1 : y0));
   if (!id) return json(req, { error: 'Enter your ESPN league ID.' }, 400);
-  const ck = new Request('https://cache.fair-catch.invalid/espn/' + season + '/' + id);
-  const cache = caches.default;
+  const base = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/${nba ? 'fba' : 'ffl'}/seasons/${season}/segments/0/leagues/${id}`, cache = caches.default;
+  // the rosters: several MB (ESPN sends every player's rankings and stats), so they are passed on to the app as they
+  // come, without reading them here (reading them would take longer than a free server may use); the app picks the names
+  if (url.pathname === '/espn/roster') {
+    const rk = new Request('https://cache.fair-catch.invalid/espnr/' + (nba ? 'nba/' : '') + season + '/' + id);
+    let raw = await cache.match(rk);
+    if (!raw) {
+      const r = await fetch(base + '?view=mRoster', { headers: UA });
+      if (r.status === 401) return json(req, { error: 'PRIVATE' }, 403);
+      if (r.status === 404) return json(req, { error: 'NOTFOUND' }, 404);
+      if (!r.ok) return json(req, { error: 'ESPN answered ' + r.status }, 502);
+      raw = new Response(r.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' } });
+      await cache.put(rk, raw.clone());
+    }
+    return new Response(raw.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...cors(req) } });
+  }
+  const ck = new Request('https://cache.fair-catch.invalid/espn3/' + (nba ? 'nba/' : '') + season + '/' + id);
   let hit = await cache.match(ck);
   if (!hit) {
-    const api = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${season}/segments/0/leagues/${id}?view=mTeam&view=mRoster&view=mSettings&view=mMatchupScore&view=mStatus`;
-    const r = await fetch(api, { headers: { Accept: 'application/json', 'User-Agent': 'FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)' } });
+    // everything but the rosters (small): teams, records, scoring, schedule and status
+    const r = await fetch(base + '?view=mTeam&view=mSettings&view=mStatus' + (nba ? '' : '&view=mMatchupScore'), { headers: { Accept: 'application/json', 'User-Agent': 'FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)' } });
     if (r.status === 401) return json(req, { error: 'PRIVATE' }, 403);
     if (r.status === 403) { console.warn('espn refused', (await r.text()).slice(0, 80)); return json(req, { error: 'ESPN did not answer our server. Bring the league over by hand below.' }, 502); }
     if (r.status === 404) return json(req, { error: 'NOTFOUND' }, 404);
     if (!r.ok) return json(req, { error: 'ESPN answered ' + r.status }, 502);
-    const out = trimEspn(await r.json());
+    const raw = await r.json(), out = nba ? trimEspnNba(raw) : trimEspn(raw);
+    try { out.trades = await espnTrades(base, raw, out, nba); } catch (e) { console.warn('espn trades', e && e.message); out.trades = []; }
     hit = new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' } });
     await cache.put(ck, hit.clone());
   }
@@ -234,19 +295,40 @@ function trimMfl(id, season, L, R, ST, SC, RU, players, T, W, FDP) {
     return { rid: +f.id, name: String(f.name || 'Team ' + +f.id).slice(0, 60), rec: [+s.h2hw || 0, +s.h2hl || 0, +s.h2ht || 0], pf: +s.pf || 0,
       p: (roster[f.id] || []).map((x) => { const p = nm(x.id); if (!p) return null; return [p[0], XPOS[p[1]], xt(p[2]), x.status === 'INJURED_RESERVE' ? 21 : start[f.id] && start[f.id].has(x.id) ? 0 : 20]; }).filter(Boolean) };
   });
+
   const sched = [], reg = +L.lastRegularSeasonWeek || 14; let week = 0;
   arr((SC || {}).weeklySchedule).forEach((w) => {
     const ms = arr(w.matchup).map((m) => { const f = arr(m.franchise); const a = f.find((x) => x.isHome !== '1') || f[0], h = f.find((x) => x.isHome === '1') || f[1]; return a && h ? [+a.id, +h.id, +a.score || 0, +h.score || 0] : null; }).filter(Boolean);
     if (ms.length) { sched.push([+w.week, ms]); if (!week && ms.every((m) => !m[2] && !m[3])) week = +w.week; }
   });
-  // completed trades: players by name; draft picks (FP_ future, DP_ this year) are only flagged
+  // completed trades: players by name; future draft picks (FP_franchise_year_round) as [year, round, original team]
+  const fp = (ids) => ids.map((i) => /^FP_(\d+)_(\d{4})_(\d+)$/.exec(i)).filter(Boolean).map((m) => [+m[2], +m[3], +m[1]]).filter((k) => k[1] <= 5);
   const trades = arr((T || {}).transaction).filter((x) => x.type === 'TRADE' && x.franchise && x.franchise2).map((x) => {
     const g1 = csv(x.franchise1_gave_up), g2 = csv(x.franchise2_gave_up), names = (ids) => ids.map(nm).filter(Boolean).map((p) => p[0]);
-    return { ts: (+x.timestamp || 0) * 1000, picks: g1.concat(g2).some((i) => /^(FP|DP)_/.test(i)), sides: [{ rid: +x.franchise, got: names(g2), gave: names(g1) }, { rid: +x.franchise2, got: names(g1), gave: names(g2) }] };
+    return { ts: (+x.timestamp || 0) * 1000, picks: g1.concat(g2).some((i) => /^(FP|DP)_/.test(i)), sides: [{ rid: +x.franchise, got: names(g2), gave: names(g1), pk: fp(g2) }, { rid: +x.franchise2, got: names(g1), gave: names(g2), pk: fp(g1) }] };
   }).sort((a, b) => b.ts - a.ts).slice(0, 60);
-  const fut = arr(((FDP || {}).futureDraftPicks || {}).franchise).some((f) => arr(f.futureDraftPick).length);
+  // the draft picks each team owns in the next seasons: [year, round, original team]
+  const own = {}; arr(((FDP || {}).futureDraftPicks || {}).franchise).forEach((f) => { own[+f.id] = arr(f.futureDraftPick).map((k) => [+k.year, +k.round, +k.originalPickFor]).filter((k) => k[0] && k[1] && k[1] <= 5); });
+  const fut = Object.values(own).some((x) => x.length);
+  teams.forEach((t) => { if (own[t.rid]) t.pk = own[t.rid]; });
   return { id: String(id), name: String(L.name || 'MFL league').slice(0, 80), season: String(season), week: week || reg + 1, slots, rec, pteams: 6, regWeeks: reg, teams, sched,
     trades, lineups, dyn: fut || +L.taxiSquad > 0 };
+}
+function trimFfNba(id, ST, R, RU, TR) {
+  const lg = (ST && ST.league) || {};
+  let starters = 0; arr(RU.rosterPositions).forEach((p) => { if (p.group === 'START') starters += +p.start || 0; });
+  // points leagues give points per stat; category leagues do not
+  let pts = false; const sc = {}, CAT = { PTS: 'pts', REB: 'reb', AST: 'ast', STL: 'stl', BLK: 'blk', TO: 'to', '3PM': 'tpm' };
+  arr(RU.groups).forEach((g) => arr(g.scoringRules).forEach((r) => { const v = +((r.pointsPer || {}).value ?? ((r.points || {}).value / (r.forEvery || 1))); const k = CAT[String((r.category || {}).abbreviation || '').toUpperCase()]; if (isFinite(v) && v) { pts = true; if (k) sc[k] = v; } }));
+  const teams = arr((R || {}).rosters).map((x) => { const t = x.team || {};
+    return { rid: +t.id, name: String(t.name || 'Team ' + t.id).slice(0, 60), p: arr(x.players).map((y) => { const p = y.proPlayer || {}; return p.nameFull ? [String(p.nameFull).slice(0, 60), String(p.position || ''), String(p.proTeamAbbreviation || ''), 20] : null; }).filter(Boolean) }; });
+  const seen = new Set();
+  const trades = [].concat(...(TR || []).map((t) => arr((t || {}).trades))).filter((t) => /EXECUTED/.test(t.status || '') && arr(t.teams).length === 2 && !seen.has(t.id) && seen.add(t.id)).map((t) => {
+    const s = t.teams.map((x) => ({ rid: +((x.team || {}).id), got: arr(x.playersObtained).map((p) => (p.proPlayer || {}).nameFull).filter(Boolean) }));
+    return { id: String(t.id || ''), ts: +t.approvedOn || +t.proposedOn || 0, sides: [{ rid: s[0].rid, got: s[0].got, gave: s[1].got }, { rid: s[1].rid, got: s[1].got, gave: s[0].got }] };
+  });
+  return { id: String(id), sport: 'nba', name: String(lg.name || 'Fleaflicker league').slice(0, 80), season: String((ST && ST.season) || ''), week: 1, starters: starters || 10,
+    cat: !pts, sc: pts ? sc : null, teams, trades, dyn: (+lg.maxKeepers || 0) >= 6 };
 }
 function trimFf(id, ST, R, RU, SB, TR, ROS, WKS) {
   const lg = (ST && ST.league) || {}, slots = { 0: 0, 2: 0, 4: 0, 6: 0, 7: 0, 23: 0, 17: 0, 16: 0, 20: +RU.numBench || 0, 21: 0 };
@@ -272,8 +354,9 @@ function trimFf(id, ST, R, RU, SB, TR, ROS, WKS) {
   const sched = (WKS || []).map(([w, sb]) => [w, arr((sb || {}).games).map((g) => [+((g.away || {}).id), +((g.home || {}).id), +(((g.awayScore || {}).score || {}).value) || 0, +(((g.homeScore || {}).score || {}).value) || 0]).filter((m) => m[0] && m[1])]).filter((x) => x[1].length);
   const seen = new Set();
   const trades = [].concat(...(TR || []).map((t) => arr((t || {}).trades))).filter((t) => /EXECUTED/.test(t.status || '') && arr(t.teams).length === 2 && !seen.has(t.id) && seen.add(t.id)).map((t) => {
-    const s = t.teams.map((x) => ({ rid: +((x.team || {}).id), got: arr(x.playersObtained).map((p) => (p.proPlayer || {}).nameFull).filter(Boolean), pk: arr(x.picksObtained).length }));
-    return { ts: +t.approvedOn || +t.proposedOn || 0, picks: s.some((x) => x.pk), sides: [{ rid: s[0].rid, got: s[0].got, gave: s[1].got }, { rid: s[1].rid, got: s[1].got, gave: s[0].got }] };
+    const s = t.teams.map((x) => ({ rid: +((x.team || {}).id), got: arr(x.playersObtained).map((p) => (p.proPlayer || {}).nameFull).filter(Boolean),
+      pk: arr(x.picksObtained).map((k) => { const q = k.pick || k; return [+q.season, +((q.slot || {}).round), +(((q.originalOwner || {}).id) || 0)]; }).filter((k) => k[0] && k[1] && k[1] <= 5) }));
+    return { id: String(t.id || ''), ts: +t.approvedOn || +t.proposedOn || 0, picks: s.some((x) => x.pk.length), sides: [{ rid: s[0].rid, got: s[0].got, gave: s[1].got, pk: s[0].pk }, { rid: s[1].rid, got: s[1].got, gave: s[0].got, pk: s[1].pk }] };
   });
   const week = +(((SB || {}).schedulePeriod || {}).ordinal) || 1;
   return { id: String(id), name: String(lg.name || 'Fleaflicker league').slice(0, 80), season: String((ST && ST.season) || ''), week, slots, rec, pteams, regWeeks: reg, teams, sched,
@@ -281,17 +364,19 @@ function trimFf(id, ST, R, RU, SB, TR, ROS, WKS) {
 }
 const UA = { Accept: 'application/json', 'User-Agent': 'FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)' };
 async function xget(url) { const r = await fetch(url, { headers: UA, redirect: 'follow' }); if (!r.ok) throw Object.assign(new Error('answered ' + r.status), { st: r.status }); return r.json(); }
-async function xcached(key, ttl, make) {
+async function xcached(key, ttl, make, keep = () => true) {
   const ck = new Request('https://cache.fair-catch.invalid/' + key), cache = caches.default;
   const hit = await cache.match(ck); if (hit) return hit.json();
   const out = await make();
-  await cache.put(ck, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=' + ttl } }));
+  if (keep(out)) await cache.put(ck, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=' + ttl } }));
   return out;
 }
-async function mflLeague(id, season) {
-  const B = `https://api.myfantasyleague.com/${season}/export?JSON=1&L=${id}&TYPE=`;
+async function mflLeague(id, season, key) {
+  // a private league: read with the member's own API key for it (sent by the app each time, never kept here)
+  const B = `https://api.myfantasyleague.com/${season}/export?JSON=1&L=${id}${key ? '&APIKEY=' + encodeURIComponent(key) : ''}&TYPE=`;
   const L = await xget(B + 'league');
-  if (!L.league) throw Object.assign(new Error('NOTFOUND'), { st: 404 });
+  // a wrong league ID says "Invalid league ID"; a private league read without its key says something else
+  if (!L.league) { const msg = String((L.error || {}).$t || ''); throw Object.assign(new Error(!msg || /invalid league/i.test(msg) ? 'NOTFOUND' : 'PRIVATE'), { st: !msg || /invalid league/i.test(msg) ? 404 : 403 }); }
   const [R, ST, SC, RU, T, FDP] = await Promise.all(['rosters', 'leagueStandings', 'schedule', 'rules', 'transactions&TRANS_TYPE=TRADE', 'futureDraftPicks'].map((t) => xget(B + t).catch(() => ({}))));
   if (!R.rosters) throw Object.assign(new Error('PRIVATE'), { st: 403 });
   const players = await xcached('mfl/players/' + season, 86400, async () => {
@@ -306,18 +391,45 @@ async function mflLeague(id, season) {
 }
 async function ffLeague(id, sport) {
   const F = (t, q = '') => `https://www.fleaflicker.com/api/${t}?sport=${sport}&league_id=${id}${q}`;
+  if (sport === 'NBA') { // basketball: rosters, scoring and trades (no weekly lineups or schedule needed)
+    const [ST, R, RU, TR] = await Promise.all([xget(F('FetchLeagueStandings')), xget(F('FetchLeagueRosters')), xget(F('FetchLeagueRules')).catch(() => ({})),
+      Promise.all([0, 10].map((o) => xget(F('FetchTrades', '&filter=TRADES_COMPLETED&result_offset=' + o)).catch(() => ({}))))]);
+    if (!R.rosters || !R.rosters.length) throw Object.assign(new Error('NOTFOUND'), { st: 404 });
+    return trimFfNba(id, ST, R, RU, TR);
+  }
   const [ST, R, RU, SB] = await Promise.all([xget(F('FetchLeagueStandings')), xget(F('FetchLeagueRosters')), xget(F('FetchLeagueRules')).catch(() => ({})), xget(F('FetchLeagueScoreboard')).catch(() => ({}))]);
   if (!R.rosters || !R.rosters.length) throw Object.assign(new Error('NOTFOUND'), { st: 404 });
   const cur = +(((SB || {}).schedulePeriod || {}).ordinal) || 1, season = (ST && ST.season) || '';
   const periods = arr((SB || {}).eligibleSchedulePeriods).map((p) => +p.ordinal).filter(Boolean);
-  // every week of the season, for the schedule (one call each; the whole answer is cached for 10 minutes below)
-  const wks = await Promise.all(periods.slice(0, 18).map((w) => (w === cur ? Promise.resolve([w, SB]) : xget(F('FetchLeagueScoreboard', '&scoring_period=' + w)).then((x) => [w, x]).catch(() => [w, null]))));
+  // every week of the season, for the schedule. Only the current week changes during the week, so the others
+  // (final scores before it, matchups after it) are read once a week and kept together in one cache entry
+  // (not one per week: the free plan allows 50 outside calls per request)
+  const lite = (x) => ({ games: arr((x || {}).games).map((g) => ({ away: { id: (g.away || {}).id }, home: { id: (g.home || {}).id }, awayScore: g.awayScore, homeScore: g.homeScore })) });
+  const others = await xcached(`ffwk/${sport}/${id}/${season}/${cur}`, 7 * 86400, () =>
+    Promise.all(periods.slice(0, 18).filter((w) => w !== cur).map((w) => xget(F('FetchLeagueScoreboard', '&scoring_period=' + w)).then((x) => [w, lite(x)]).catch(() => [w, null]))), (o) => o.every((x) => x[1]));
+  const wks = others.concat(periods.includes(cur) ? [[cur, SB]] : []).sort((a, b) => a[0] - b[0]);
   const teamIds = R.rosters.map((x) => (x.team || {}).id).filter(Boolean).slice(0, 16);
   const [TR, ROS] = await Promise.all([
     Promise.all([0, 10].map((o) => xget(F('FetchTrades', '&filter=TRADES_COMPLETED&result_offset=' + o)).catch(() => ({})))),
     Promise.all(teamIds.map((t) => xget(F('FetchRoster', '&team_id=' + t)).catch(() => null))),
   ]);
   return trimFf(id, ST, R, RU, SB, TR, ROS, wks);
+}
+async function ffPicks(id, sport) {
+  const F = (t, q = '') => `https://www.fleaflicker.com/api/${t}?sport=${sport}&league_id=${id}${q}`;
+  const ST = await xget(F('FetchLeagueStandings'));
+  const ids = [].concat(...arr(ST.divisions).map((d) => arr(d.teams).map((t) => +t.id))).filter(Boolean).slice(0, 16);
+  if (!ids.length) throw Object.assign(new Error('NOTFOUND'), { st: 404 });
+  const all = await Promise.all(ids.map((t) => xget(F('FetchTeamPicks', '&team_id=' + t)).then((j) => [t, arr(j.picks)]).catch(() => [t, null])));
+  if (all.some((x) => !x[1])) throw new Error('some teams did not answer');
+  // each team lists the picks it owns and its own picks owned by others: put each pick with its owner once
+  const out = {}, seen = new Set();
+  all.forEach(([t, ps]) => ps.forEach((k) => {
+    const y = +k.season, r = +((k.slot || {}).round), owner = +((k.ownedBy || {}).id) || t, orig = +((k.originalOwner || {}).id) || owner;
+    if (!y || !r || r > 5 || seen.has(y + '|' + r + '|' + orig)) return; seen.add(y + '|' + r + '|' + orig);
+    (out[owner] = out[owner] || []).push([y, r, orig]);
+  }));
+  return { picks: out };
 }
 async function xleagueRoute(req, env, url) {
   if (req.method !== 'GET') return json(req, { error: 'not allowed' }, 405);
@@ -330,10 +442,21 @@ async function xleagueRoute(req, env, url) {
     return json(req, { leagues: arr(j.leagues).map((l) => ({ id: String(l.id), name: String(l.name || 'League').slice(0, 80), team: l.ownedTeam ? { id: +l.ownedTeam.id, name: String(l.ownedTeam.name || '').slice(0, 60) } : null })) });
   }
   const id = (url.searchParams.get('id') || '').replace(/\D/g, '').slice(0, 10);
+  if (url.pathname === '/ff/picks') {
+    if (!id) return json(req, { error: 'Enter your league ID.' }, 400);
+    const sport = url.searchParams.get('sport') === 'NBA' ? 'NBA' : 'NFL';
+    try { return json(req, await xcached(`ffpk/${sport}/${id}`, 6 * 3600, () => ffPicks(id, sport))); }
+    catch (e) { return json(req, { error: e.message === 'NOTFOUND' ? 'NOTFOUND' : 'Could not reach Fleaflicker right now.' }, e.message === 'NOTFOUND' ? 404 : 502); }
+  }
   const now = new Date(), season = ((url.searchParams.get('season') || '').replace(/\D/g, '').slice(0, 4)) || String(now.getUTCMonth() < 2 ? now.getUTCFullYear() - 1 : now.getUTCFullYear());
   if (!id) return json(req, { error: 'Enter your league ID.' }, 400);
   try {
-    const out = await xcached(`${kind}2/${season}/${id}`, 600, () => (kind === 'mfl' ? mflLeague(id, season) : ffLeague(id, 'NFL'))).catch((e) => { console.warn('league read failed', kind, id, e && e.message); throw e; });
+    const key = kind === 'mfl' ? String(req.headers.get('X-MFL-Key') || '').trim() : '';
+    if (key && !/^[A-Za-z0-9+/=_.-]{8,80}$/.test(key)) return json(req, { error: 'PRIVATE' }, 403);
+    // a league read with a key is kept apart from the public copy (by a hash of the key), so only that key gets it back
+    const sport = kind === 'ff' && url.searchParams.get('sport') === 'NBA' ? 'NBA' : 'NFL';
+    const ck = key ? `${kind}2k/${season}/${id}/${(await sha(key)).slice(0, 20)}` : `${kind}2/${sport === 'NBA' ? 'nba/' : ''}${season}/${id}`;
+    const out = await xcached(ck, 600, () => (kind === 'mfl' ? mflLeague(id, season, key) : ffLeague(id, sport))).catch((e) => { console.warn('league read failed', kind, id, e && e.message); throw e; });
     if (!out.teams.length || !out.teams.some((t) => t.p.length)) return json(req, { error: 'NOTFOUND' }, 404);
     return json(req, out);
   } catch (e) {
@@ -628,11 +751,11 @@ export default {
     if (await tooMany(req, env)) { console.warn('rate limited'); return json(req, { error: 'too many requests, try again in a minute' }, 429); }
 
 
-    if (url.pathname === '/espn/league') {
+    if (url.pathname === '/espn/league' || url.pathname === '/espn/roster') {
       try { return await espnRoute(req, env, url); }
       catch (e) { console.warn('espn error', e && e.message); return json(req, { error: 'Could not reach ESPN right now.' }, 502); }
     }
-    if (url.pathname === '/mfl/league' || url.pathname === '/ff/league' || url.pathname === '/ff/user') {
+    if (url.pathname === '/mfl/league' || url.pathname === '/ff/league' || url.pathname === '/ff/user' || url.pathname === '/ff/picks') {
       try { return await xleagueRoute(req, env, url); }
       catch (e) { console.warn('league read error', e && e.message); return json(req, { error: 'Could not reach that site right now.' }, 502); }
     }
