@@ -34,6 +34,8 @@
                                     and return to the app with them in the #fragment (never sent to a server)
      POST /refresh  {refresh_token} a fresh access token
      GET  /api/<fantasy path>       read-only Yahoo Fantasy API, e.g. /api/users;use_login=1/games;game_keys=nfl/leagues
+   Other platforms (public league data, read-only, same short shape as ESPN):
+     GET  /espn/league?id=&season=   GET  /mfl/league?id=&season=   GET  /ff/league?id=
 */
 const APP_ORIGINS = ['https://amit20b.github.io', 'https://faircatch.com', 'https://www.faircatch.com'];
 const DEFAULT_RETURN = 'https://amit20b.github.io/fair-catch/';
@@ -201,6 +203,98 @@ async function espnRoute(req, env, url) {
     await cache.put(ck, hit.clone());
   }
   return json(req, await hit.json());
+}
+
+// ---------- MyFantasyLeague and Fleaflicker: public league data, read-only. Their APIs do not let browsers read them, ----------
+// so the server reads them and answers in the same short shape as ESPN above. No logins, no cookies, nothing stored.
+const XTEAM = { JAC: 'JAX', KCC: 'KC', NEP: 'NE', GBP: 'GB', LVR: 'LV', OAK: 'LV', NOS: 'NO', SFO: 'SF', TBB: 'TB', LA: 'LAR', STL: 'LAR', SDC: 'LAC', SD: 'LAC', WSH: 'WAS' };
+const xt = (t) => { t = String(t || '').toUpperCase(); return XTEAM[t] || t; };
+const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+const XPOS = { QB: 'QB', RB: 'RB', WR: 'WR', TE: 'TE', PK: 'K', K: 'K', TMPK: 'K', DEF: 'DST', 'D/ST': 'DST', DST: 'DST' };
+function trimMfl(id, season, L, R, ST, SC, RU, players) {
+  const lim = (s) => { const m = String(s || '').split('-').map(Number); return { min: m[0] || 0, max: m[1] || m[0] || 0 }; };
+  const pos = {}; arr((L.starters || {}).position).forEach((p) => { pos[String(p.name).toUpperCase()] = lim(p.limit); });
+  const cnt = +((L.starters || {}).count) || 0, q = pos.QB || { min: 1, max: 1 }, sf = q.max >= 2 ? 1 : 0;
+  const mins = Object.values(pos).reduce((s, x) => s + x.min, 0);
+  const slots = { 0: q.min || 1, 2: (pos.RB || {}).min || 0, 4: (pos.WR || {}).min || 0, 6: (pos.TE || {}).min || 0, 7: sf, 23: Math.max(0, cnt - mins - sf),
+    17: (pos.PK || pos.K || pos.TMPK || {}).min || 0, 16: (pos.DEF || pos.TMDF || {}).min || 0, 20: Math.max(0, (+L.rosterSize || cnt + 6) - cnt), 21: +L.injuredReserve || 0 };
+  let rec = 0;
+  (function walk(o) { if (!o || typeof o !== 'object') return; if (o.event && o.event.$t === 'CC' && o.points) { const v = parseFloat(String(o.points.$t).replace('*', '')); if (v > rec) rec = v; } Object.values(o).forEach(walk); })(RU);
+  const stand = {}; arr((ST || {}).franchise).forEach((f) => { stand[f.id] = f; });
+  const roster = {}; arr((R || {}).franchise).forEach((f) => { roster[f.id] = arr(f.player); });
+  const teams = arr((L.franchises || {}).franchise).map((f) => {
+    const s = stand[f.id] || {};
+    return { rid: +f.id, name: String(f.name || 'Team ' + +f.id).slice(0, 60), rec: [+s.h2hw || 0, +s.h2hl || 0, +s.h2ht || 0], pf: +s.pf || 0,
+      p: (roster[f.id] || []).map((x) => { const p = players[x.id]; if (!p || !XPOS[p[1]]) return null; return [p[0], XPOS[p[1]], xt(p[2]), x.status === 'INJURED_RESERVE' ? 21 : 20]; }).filter(Boolean) };
+  });
+  const sched = [], reg = +L.lastRegularSeasonWeek || 14; let week = 0;
+  arr((SC || {}).weeklySchedule).forEach((w) => {
+    const ms = arr(w.matchup).map((m) => { const f = arr(m.franchise); const a = f.find((x) => x.isHome !== '1') || f[0], h = f.find((x) => x.isHome === '1') || f[1]; return a && h ? [+a.id, +h.id, +a.score || 0, +h.score || 0] : null; }).filter(Boolean);
+    if (ms.length) { sched.push([+w.week, ms]); if (!week && ms.every((m) => !m[2] && !m[3])) week = +w.week; }
+  });
+  return { id: String(id), name: String(L.name || 'MFL league').slice(0, 80), season: String(season), week: week || reg + 1, slots, rec, pteams: 6, regWeeks: reg, teams, sched };
+}
+function trimFf(id, ST, R, RU, SB) {
+  const lg = (ST && ST.league) || {}, slots = { 0: 0, 2: 0, 4: 0, 6: 0, 7: 0, 23: 0, 17: 0, 16: 0, 20: +RU.numBench || 0, 21: 0 };
+  arr(RU.rosterPositions).forEach((p) => {
+    const e = arr(p.eligibility), n = +p.start || 0, l = String(p.label || '');
+    if (p.group === 'INJURED') { slots[21] += +p.max || 1; return; }
+    if (p.group !== 'START' || !n) return;
+    if (e.length === 1) { const k = { QB: 0, RB: 2, WR: 4, TE: 6, K: 17, 'D/ST': 16 }[e[0]]; if (k != null) slots[k] += n; return; }
+    if (e.includes('QB') && e.some((x) => x !== 'QB')) slots[7] += n; else if (/RB|WR|TE/.test(l)) slots[23] += n;
+  });
+  let rec = 0;
+  arr(RU.groups).forEach((g) => arr(g.scoringRules).forEach((r) => { if (r.category && r.category.id === 41) rec = +((r.pointsPer || {}).value ?? ((r.points || {}).value / (r.forEvery || 1))) || 0; }));
+  const teams = arr((R || {}).rosters).map((x) => {
+    const t = x.team || {}, o = t.recordOverall || {};
+    return { rid: +t.id, name: String(t.name || 'Team ' + t.id).slice(0, 60), rec: [o.wins || 0, o.losses || 0, o.ties || 0], pf: +((t.pointsFor || {}).value) || 0,
+      p: arr(x.players).map((y) => { const p = y.proPlayer || {}, ps = XPOS[String(p.position || '').toUpperCase()]; return ps && p.nameFull ? [String(p.nameFull).slice(0, 60), ps, xt(p.proTeamAbbreviation), 20] : null; }).filter(Boolean) };
+  });
+  const week = +(((SB || {}).schedulePeriod || {}).ordinal) || 1;
+  return { id: String(id), name: String(lg.name || 'Fleaflicker league').slice(0, 80), season: String((ST && ST.season) || ''), week, slots, rec, pteams: 6, regWeeks: 14, teams, sched: [] };
+}
+const UA = { Accept: 'application/json', 'User-Agent': 'FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)' };
+async function xget(url) { const r = await fetch(url, { headers: UA, redirect: 'follow' }); if (!r.ok) throw Object.assign(new Error('answered ' + r.status), { st: r.status }); return r.json(); }
+async function xcached(key, ttl, make) {
+  const ck = new Request('https://cache.fair-catch.invalid/' + key), cache = caches.default;
+  const hit = await cache.match(ck); if (hit) return hit.json();
+  const out = await make();
+  await cache.put(ck, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=' + ttl } }));
+  return out;
+}
+async function xleagueRoute(req, env, url) {
+  if (req.method !== 'GET') return json(req, { error: 'not allowed' }, 405);
+  const kind = url.pathname.startsWith('/mfl/') ? 'mfl' : 'ff';
+  const id = (url.searchParams.get('id') || '').replace(/\D/g, '').slice(0, 10);
+  const now = new Date(), season = ((url.searchParams.get('season') || '').replace(/\D/g, '').slice(0, 4)) || String(now.getUTCMonth() < 2 ? now.getUTCFullYear() - 1 : now.getUTCFullYear());
+  if (!id) return json(req, { error: 'Enter your league ID.' }, 400);
+  try {
+    const out = await xcached(kind + '/' + season + '/' + id, 600, async () => {
+      if (kind === 'mfl') {
+        const B = `https://api.myfantasyleague.com/${season}/export?JSON=1&L=${id}&TYPE=`;
+        const L = await xget(B + 'league');
+        if (!L.league) throw Object.assign(new Error('NOTFOUND'), { st: 404 });
+        const [R, ST, SC, RU] = await Promise.all(['rosters', 'leagueStandings', 'schedule', 'rules'].map((t) => xget(B + t).catch(() => ({}))));
+        if (!R.rosters) throw Object.assign(new Error('PRIVATE'), { st: 403 });
+        const players = await xcached('mfl/players/' + season, 86400, async () => {
+          const P = await xget(`https://api.myfantasyleague.com/${season}/export?TYPE=players&JSON=1`), o = {};
+          arr((P.players || {}).player).forEach((p) => { const ps = String(p.position || '').toUpperCase(); if (XPOS[ps]) o[p.id] = [ps === 'DEF' ? String(p.name || '') : String(p.name || '').replace(/^([^,]+), (.+)$/, '$2 $1'), ps, p.team || '']; });
+          return o;
+        });
+        return trimMfl(id, season, L.league, R.rosters, ST.leagueStandings, SC.schedule, RU.rules, players);
+      }
+      const F = (t) => `https://www.fleaflicker.com/api/${t}?sport=NFL&league_id=${id}`;
+      const [ST, R, RU, SB] = await Promise.all([xget(F('FetchLeagueStandings')), xget(F('FetchLeagueRosters')), xget(F('FetchLeagueRules')).catch(() => ({})), xget(F('FetchLeagueScoreboard')).catch(() => ({}))]);
+      if (!R.rosters || !R.rosters.length) throw Object.assign(new Error('NOTFOUND'), { st: 404 });
+      return trimFf(id, ST, R, RU, SB);
+    });
+    if (!out.teams.length || !out.teams.some((t) => t.p.length)) return json(req, { error: 'NOTFOUND' }, 404);
+    return json(req, out);
+  } catch (e) {
+    if (e.st === 404 || e.st === 400 || e.message === 'NOTFOUND') return json(req, { error: 'NOTFOUND' }, 404);
+    if (e.st === 401 || e.st === 403 || e.message === 'PRIVATE') return json(req, { error: 'PRIVATE' }, 403);
+    throw e;
+  }
 }
 
 async function hit(D, k, windowMs) {
@@ -484,13 +578,17 @@ export default {
       } catch (e) { return Response.redirect(back + '#fc_err=' + encodeURIComponent('Could not confirm right now. Try the link again.'), 302); }
     }
 
-    if ((url.pathname === '/refresh' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/') || url.pathname.startsWith('/stats/') || url.pathname.startsWith('/admin/') || url.pathname.startsWith('/espn/')) && !fromApp(req)) { console.warn('blocked: origin not allowed', req.headers.get('Origin') || 'none'); return json(req, { error: 'not allowed' }, 403); }
+    if ((url.pathname === '/refresh' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/') || url.pathname.startsWith('/stats/') || url.pathname.startsWith('/admin/') || url.pathname.startsWith('/espn/') || url.pathname.startsWith('/mfl/') || url.pathname.startsWith('/ff/')) && !fromApp(req)) { console.warn('blocked: origin not allowed', req.headers.get('Origin') || 'none'); return json(req, { error: 'not allowed' }, 403); }
     if (await tooMany(req, env)) { console.warn('rate limited'); return json(req, { error: 'too many requests, try again in a minute' }, 429); }
 
 
     if (url.pathname === '/espn/league') {
       try { return await espnRoute(req, env, url); }
       catch (e) { console.warn('espn error', e && e.message); return json(req, { error: 'Could not reach ESPN right now.' }, 502); }
+    }
+    if (url.pathname === '/mfl/league' || url.pathname === '/ff/league') {
+      try { return await xleagueRoute(req, env, url); }
+      catch (e) { console.warn('league read error', e && e.message); return json(req, { error: 'Could not reach that site right now.' }, 502); }
     }
     if (url.pathname.startsWith('/stats/') || url.pathname.startsWith('/admin/')) {
       try { return await statsRoute(req, env, url); }

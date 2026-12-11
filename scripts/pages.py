@@ -167,6 +167,18 @@ write("nfl/index.html", page(1, "Fantasy Football Trade Value Chart: Dynasty & R
       "Trade values for every NFL player and rookie pick in dynasty and redraft, superflex and 1QB. Updated every hour.", BASE + "nfl/", idx, upd))
 n_nfl = len(keep)
 
+# ---- a small values file for the notifications server (Discord trade grades and power rankings): Sleeper id -> values ----
+try:
+    sids = json.loads(re.search(r'<script type="application/json" id="sleeperids">(.*?)</script>', h, re.S).group(1))
+    byn = {p["n"]: p for p in D["players"]}
+    api = {"u": upd, "p": {sid: [nm, byn[nm]["p"], byn[nm].get("r1", 0), byn[nm].get("r2", 0), byn[nm].get("d1", 0), byn[nm].get("d2", 0)] for sid, nm in sids.items() if nm in byn},
+           "k": {p["n"]: [p.get("d1", 0), p.get("d2", 0)] for p in D.get("picks", [])}}
+    os.makedirs(os.path.join(SITE, "api"), exist_ok=True)
+    json.dump(api, open(os.path.join(SITE, "api", "nfl.json"), "w"), separators=(",", ":"))
+    print("api: %d players" % len(api["p"]))
+except Exception as e:
+    print("api: not written (%s)" % e)
+
 # ================= basketball =================
 n_nba = 0
 try:

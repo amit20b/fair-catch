@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wiip1CINDs/8eaxmLCGsGAfcYgNw6YweGq+TJwq8zug='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-06dQTRz92CsNTzzS9lRtjbT/vMXrNx3NzH7lv9mLGMM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -318,6 +318,8 @@ footer a{color:var(--muted)}
 .idea-r span{font-size:14.5px;font-weight:600;overflow-wrap:anywhere}
 .idea-w{margin:6px 0 10px;color:var(--muted);font-size:13px}
 .idea .btn{width:100%;min-height:42px;font-size:14px}
+.winfo{margin:0 2px 12px;padding:10px 12px;border-radius:12px;background:var(--card-2);border:1px solid var(--line);color:var(--muted);font-size:13.5px}
+.winfo a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -497,7 +499,16 @@ function rosterOf(rid){var lg=S.league;return lg&&lg.rosters.filter(function(r){
 
 // ---------- watchlist: players you follow; their value change since you added them, and news on your next visit ----------
 var WATCH=ls.get('watch')||{};
-function saveW(){ls.set('watch',WATCH)}
+function saveW(){ls.set('watch',WATCH);wSync()}
+// phone alerts for the watchlist: sent by the same server as the football alerts, to a signed-in account (signed in on the football page)
+var PW='https://fair-catch-push.amitibaum.workers.dev', WSYNC=null;
+function accTok(){try{var a=JSON.parse(localStorage.getItem('faircatch-acc')||'null');return (a&&a.tok)||''}catch(e){return ''}}
+function pushIsOn(){try{return localStorage.getItem('faircatch-push')==='on'&&typeof Notification!=='undefined'&&Notification.permission==='granted'}catch(e){return false}}
+function wSync(){var tok=accTok();if(!tok||!D)return;clearTimeout(WSYNC);WSYNC=setTimeout(function(){
+  var list=Object.keys(WATCH).filter(function(id){return IDX[id]}).map(function(id){return {id:id,n:IDX[id].n}});
+  fetch(PW+'/push/watch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({sport:'nba',k:S.type==='dyn'?1:S.fmt==='cat'?2:0,list:list})}).catch(function(){})},800)}
+function wInfo(){if(!Object.keys(WATCH).length)return '';
+  return '<p class="winfo">'+(accTok()&&pushIsOn()?'Phone alerts are on for this list: you get one when a player here moves 10% or is ruled out.':'Want a phone alert when one of them moves 10% or gets hurt? Sign in and turn on alerts on the <a href="index.html">football page</a>, in My League. They cover basketball too.')+'</p>'}
 function wKey(){return S.fmt+'|'+S.teams+'|'+JSON.stringify(S.sc||DEF_SC)+'|'+Object.keys(S.punt).filter(function(k){return S.punt[k]}).join(',')}
 function wNow(p){return S.type==='dyn'?p.vd:p.vr}
 function wToggle(id){var p=IDX[id];if(!p)return;
@@ -595,11 +606,11 @@ function renderRank(){
   $('#app').innerHTML='<div class="vh"><h2>Value chart</h2><button class="fmt" id="fmt2">Change'+ICON.chev+'</button></div><p class="fine top" style="margin-top:4px">'+esc(fmtLabel())+(S.league?' · from '+esc(S.league.name):'')+'</p>'+
     '<div class="srch big">'+ICON.search+'<input id="rq" type="search" placeholder="Filter by name or team" autocomplete="off" enterkeyhint="search" value="'+esc(RQ)+'"><button class="srch-x" aria-label="Clear search">'+ICON.x+'</button></div>'+
     '<div class="pills" id="posF">'+['All','PG','SG','SF','PF','C','W'].map(function(x){return '<button data-v="'+x+'"'+(x===RPOS?' class="on"':'')+'>'+(x==='W'?'★ Watching'+(Object.keys(WATCH).length?' '+Object.keys(WATCH).length:''):x)+'</button>'}).join('')+'</div>'+
-    '<div class="tbl"><div class="th"><span>#</span><span>Player</span><span>Value</span></div><div id="rl"></div></div>'+
+    '<div id="wInfo"></div><div class="tbl"><div class="th"><span>#</span><span>Player</span><span>Value</span></div><div id="rl"></div></div>'+
     '<p class="fine">'+(S.type==='dyn'?'Dynasty: the next five seasons with an age curve, blended with the dynasty draft market.':'Rest of season: value above a replacement starter, times the games he is expected to play. Injuries count.')+' Values are computed by Fair Catch from this season\'s stats.</p>';
   var max=(VAL.rank[0]?val(VAL.rank[0]):1)||1;
   var draw=function(){var n=norm(RQ), L=VAL.rank.filter(function(p){return (!n||norm(p.n+' '+(p.t||'')).indexOf(n)>=0)&&(RPOS==='All'||(RPOS==='W'?!!WATCH[p.id]:(p.p||[]).indexOf(RPOS)>=0))}).slice(0,200);
-    $('.srch').classList.toggle('has',!!RQ);
+    $('.srch').classList.toggle('has',!!RQ);$('#wInfo').innerHTML=RPOS==='W'?wInfo():'';
     $('#rl').innerHTML=L.length?L.map(function(p){return '<button class="tr-r" data-p="'+p.id+'"><span class="rk">'+p.rk+'</span><span class="pl">'+avatar(p)+'<span class="pc-t"><b>'+(WATCH[p.id]?'<i class="wst" aria-label="On your watchlist">★</i>':'')+esc(p.n)+injTag(p)+'</b><small>'+badge(p)+(p.a?'age '+Math.floor(p.a):'')+'</small></span></span><span class="vl"><b>'+num(val(p))+'</b>'+(RPOS==='W'?wChip(p):'<i style="width:'+Math.max(2,Math.round(val(p)/max*100))+'%"></i>')+'</span></button>'}).join(''):(RPOS==='W'?'<p class="empty">Nobody yet. Open any player and tap ☆ Watch to follow his value.</p>':'<p class="empty">No players found.</p>')};
   var q=$('#rq');q.oninput=function(){RQ=q.value;draw()};$('.srch-x').onclick=function(){RQ='';q.value='';draw()};
   $$('#posF button').forEach(function(b){b.onclick=function(){RPOS=b.dataset.v;$$('#posF button').forEach(function(x){x.classList.toggle('on',x===b)});draw()}});
@@ -765,7 +776,7 @@ function openSettings(){
   $$('#sheet .seg button').forEach(function(b){b.onclick=function(){var sg=b.parentNode,k=sg.dataset.key;
     if(lg&&k!=='strat'){var w=$('#why');w.hidden=false;shake(sg);return}
     var bs=$$('button',sg);bs.forEach(function(x,j){var on=x===b;x.setAttribute('aria-pressed',on);if(on)sg.style.setProperty('--i',j)});
-    S[k]=k==='teams'?+b.dataset.v:b.dataset.v;var sv0=ls.get('state')||{};ls.set('state',lg?{fmt:sv0.fmt||'pts',type:sv0.type||'redraft',teams:sv0.teams||12,strat:S.strat}:{fmt:S.fmt,type:S.type,teams:S.teams,strat:S.strat});buzz(8);
+    S[k]=k==='teams'?+b.dataset.v:b.dataset.v;var sv0=ls.get('state')||{};ls.set('state',lg?{fmt:sv0.fmt||'pts',type:sv0.type||'redraft',teams:sv0.teams||12,strat:S.strat}:{fmt:S.fmt,type:S.type,teams:S.teams,strat:S.strat});buzz(8);if(k==='fmt'||k==='type')setTimeout(wSync,400);
     setTimeout(function(){refresh();if(k==='fmt'||k==='type'||k==='strat'){var y=$('#sheet').scrollTop;openSettings();$('#sheet').scrollTop=y}},k==='fmt'?320:0)}});
   $$('#sheet [data-punt]').forEach(function(b){b.onclick=function(){S.punt[b.dataset.punt]=!S.punt[b.dataset.punt];refresh();openSettings()}});
   $('#setDone').onclick=closeSheet;

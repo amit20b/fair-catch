@@ -6,9 +6,14 @@
      POST /push/subscribe    { sub }  save this phone for the signed-in user
      POST /push/unsubscribe  { endpoint }
      POST /push/test         send a test notification to the signed-in user's phones
+     POST /push/watch        { sport: 'nba', k, list: [{id, n}] }  the basketball page's watchlist (k: 0 points, 1 dynasty, 2 9-cat)
+     GET  /push/discord      the user's Discord channels;  POST /push/discord { league_id, hook }  ;  POST /push/discord/remove { league_id }
    Every hour (cron):
      - a player on your Scouting list moved 10% or more in value this week
      - a trade went through in one of your Sleeper leagues
+     - a player on your basketball watchlist moved 10% or more since the last alert, or was ruled out
+     - Discord: each trade in a Sleeper league whose commissioner added a channel, with Fair Catch grades,
+       and a power ranking every Tuesday. It only ever posts to discord.com webhook addresses.
    It reads the same database as the main server: the sessions table to know who is signed in, and user_data
    (the settings the app syncs) to know each user's Scouting list and leagues. Its own tables start with push_. */
 
@@ -31,6 +36,9 @@ async function tables(D) {
     D.prepare('CREATE TABLE IF NOT EXISTS push_keys (id INTEGER PRIMARY KEY, pub TEXT NOT NULL, priv TEXT NOT NULL)'),
     D.prepare('CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, user_id INTEGER NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, created INTEGER NOT NULL)'),
     D.prepare('CREATE TABLE IF NOT EXISTS push_sent (user_id INTEGER NOT NULL, k TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, k))'),
+    D.prepare('CREATE TABLE IF NOT EXISTS push_watch (user_id INTEGER NOT NULL, sport TEXT NOT NULL, k INTEGER NOT NULL, list TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (user_id, sport))'),
+    D.prepare("CREATE TABLE IF NOT EXISTS push_wstate (user_id INTEGER NOT NULL, sport TEXT NOT NULL, pid TEXT NOT NULL, v REAL NOT NULL, inj TEXT NOT NULL DEFAULT '', PRIMARY KEY (user_id, sport, pid))"),
+    D.prepare('CREATE TABLE IF NOT EXISTS push_discord (user_id INTEGER NOT NULL, league_id TEXT NOT NULL, name TEXT NOT NULL, hook TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (user_id, league_id))'),
   ]);
 }
 // the signing keys are made once, on this server, and the private one never leaves the database
@@ -94,10 +102,107 @@ async function once(D, uid, k) {
   return !!(r.meta && r.meta.changes);
 }
 const sj = (path) => fetch('https://api.sleeper.app/v1' + path).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+/* ---------- Discord: a league's trades with grades, and a weekly power ranking ---------- */
+const HOOK = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d{5,30}\/[\w-]{20,120}$/;
+const clean = (t) => String(t == null ? '' : t).replace(/[\u0000-\u001f<>@`*_~|\\[\]]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+async function discord(hook, msg) {
+  if (!HOOK.test(hook)) return 0;
+  const r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'Fair Catch', avatar_url: SITE + 'icon-192.png', allowed_mentions: { parse: [] }, ...msg }) }).catch(() => null);
+  return r ? r.status : 0;
+}
+const ORD = (n) => n + (['th', 'st', 'nd', 'rd'][n] || 'th');
+function fmtOf(lg) {
+  const rp = lg.roster_positions || [], qbs = rp.filter((x) => x === 'QB').length;
+  return { dyn: (lg.settings || {}).type === 2, sf: rp.includes('SUPER_FLEX') || qbs >= 2, starters: rp.filter((x) => !['BN', 'IR', 'TAXI'].includes(x)).length || 9 };
+}
+// the same idea as the app: no plain sums, the best player in the deal is worth a premium
+function sideScore(a, b) {
+  const top = Math.max(1, ...a, ...b), f = (vs) => vs.reduce((s, v) => s + top * Math.pow(Math.max(0, v) / top, 1.3), 0);
+  const sa = f(a), sb = f(b); return { sa, sb, d: (sa - sb) / Math.max(sa, sb, 1) };
+}
+const grade = (d) => (d >= 0.25 ? 'A+' : d >= 0.1 ? 'A' : d > -0.1 ? 'B' : d > -0.25 ? 'C' : 'D');
+async function leagueInfo(id) {
+  const [lg, rosters, users] = await Promise.all([sj('/league/' + id), sj(`/league/${id}/rosters`), sj(`/league/${id}/users`)]);
+  if (!lg || !Array.isArray(rosters)) return null;
+  const un = {}; (users || []).forEach((u) => { un[u.user_id] = (u.metadata && u.metadata.team_name) || u.display_name; });
+  const team = {}; rosters.forEach((r) => { team[r.roster_id] = clean(un[r.owner_id]) || 'Team ' + r.roster_id; });
+  return { lg, rosters, team, fmt: fmtOf(lg) };
+}
+function tradeMsg(t, L, V) {
+  const col = L.fmt.dyn ? (L.fmt.sf ? 5 : 4) : (L.fmt.sf ? 3 : 2);
+  const sides = (t.roster_ids || []).map((rid) => {
+    const got = Object.keys(t.adds || {}).filter((pid) => t.adds[pid] === rid).map((pid) => { const p = V.p[pid]; return p ? { n: clean(p[0]), v: +p[col] || 0 } : { n: 'a player', v: 0 }; });
+    const pk = (t.draft_picks || []).filter((d) => d.owner_id === rid).map((d) => { const nm = `${d.season} ${ORD(+d.round)}`, v = V.k[nm]; return { n: nm, v: L.fmt.dyn && v ? +v[L.fmt.sf ? 1 : 0] || 0 : 0 }; });
+    return { rid, items: got.concat(pk) };
+  }).filter((s) => s.items.length);
+  if (sides.length !== 2) return null;
+  const sc = sideScore(sides[0].items.map((x) => x.v), sides[1].items.map((x) => x.v)), g = [grade(sc.d), grade(-sc.d)];
+  const pct = Math.round(Math.abs(sc.d) * 100), win = sc.d > 0 ? 0 : 1;
+  const fmtName = (L.fmt.dyn ? 'dynasty' : 'redraft') + (L.fmt.sf ? ' superflex' : ' 1QB');
+  return { embeds: [{ title: 'Trade in ' + clean(L.lg.name), url: SITE, color: 0xC6FF3D,
+    description: sides.map((s, i) => `**${g[i]}** · **${L.team[s.rid]}** gets ${s.items.map((x) => x.n).join(', ')}`).join('\n') + '\n\n' +
+      (pct < 10 ? `A fair trade: only ${pct}% apart.` : `${L.team[sides[win].rid]} wins this trade by ${pct}%.`),
+    footer: { text: `Graded by Fair Catch · ${fmtName} values, ${V.u}` } }] };
+}
+function powerMsg(L, V, week) {
+  const col = L.fmt.dyn ? (L.fmt.sf ? 5 : 4) : (L.fmt.sf ? 3 : 2), n = L.fmt.starters + 3;
+  const rows = L.rosters.map((r) => ({ name: L.team[r.roster_id], v: (r.players || []).map((pid) => (V.p[pid] ? +V.p[pid][col] || 0 : 0)).sort((a, b) => b - a).slice(0, n).reduce((s, x) => s + x, 0) })).sort((a, b) => b.v - a.v);
+  const top = rows[0] ? rows[0].v || 1 : 1;
+  return { embeds: [{ title: `Power ranking · ${clean(L.lg.name)}`, url: SITE, color: 0x3DDC97,
+    description: rows.slice(0, 16).map((r, i) => `**${i + 1}.** ${r.name} · ${Math.round(r.v / top * 100)}`).join('\n'),
+    footer: { text: `Week ${week} · each team's best ${n} players by Fair Catch value (the top team = 100)` } }] };
+}
+async function discordHourly(D, week) {
+  const rows = (await D.prepare('SELECT user_id, league_id, name, hook FROM push_discord').all()).results || [];
+  if (!rows.length) return;
+  const V = await fetch(SITE + 'api/nfl.json', { cf: { cacheTtl: 600 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!V || !V.p) return;
+  const now = new Date(), tuesday = now.getUTCDay() === 2 && now.getUTCHours() === 15, wk = Math.floor(now.getTime() / (7 * 864e5));
+  const info = {}, tx = {}, done = new Set();
+  for (const row of rows.slice(0, 40)) {
+    const id = row.league_id, hk = (await sha(row.hook)).slice(0, 16);
+    if (done.has(id + hk)) continue; done.add(id + hk);
+    if (!(id in info)) info[id] = await leagueInfo(id);
+    const L = info[id]; if (!L) continue;
+    if (!(id in tx)) tx[id] = [].concat(...(await Promise.all([week, week - 1].filter((w) => w >= 0).map((w) => sj(`/league/${id}/transactions/${w}`)))).map((x) => x || []));
+    for (const t of tx[id].filter((x) => x.type === 'trade' && x.status === 'complete' && Date.now() - (+x.status_updated || 0) < 6 * 3600e3)) {
+      if (!(await once(D, 0, `dc|${hk}|${t.transaction_id}`))) continue;
+      const m = tradeMsg(t, L, V); if (!m) continue;
+      const st = await discord(row.hook, m);
+      if (st === 404 || st === 401) { await D.prepare('DELETE FROM push_discord WHERE hook = ?1').bind(row.hook).run(); break; }   // the channel's webhook was deleted
+    }
+    if (tuesday && (await once(D, 0, `dcp|${hk}|${id}|${wk}`))) await discord(row.hook, powerMsg(L, V, week));
+  }
+}
+/* ---------- basketball watchlist: values from the site's nba/values.json (0 points, 1 dynasty, 2 9-cat) ---------- */
+async function nbaWatch(D, uid, NBA, msgs) {
+  const w = await D.prepare('SELECT k, list FROM push_watch WHERE user_id = ?1 AND sport = ?2').bind(uid, 'nba').first();
+  if (!w || !NBA) return;
+  let list = []; try { list = JSON.parse(w.list); } catch (e) {}
+  for (const x of list.slice(0, 60)) {
+    const p = NBA[x.id]; if (!p || !p.v) continue;
+    const cur = +p.v[w.k] || 0, inj = String(p.i || ''), nm = clean(p.n);
+    const st = await D.prepare('SELECT v, inj FROM push_wstate WHERE user_id = ?1 AND sport = ?2 AND pid = ?3').bind(uid, 'nba', x.id).first();
+    if (!st) { await D.prepare('INSERT OR REPLACE INTO push_wstate (user_id, sport, pid, v, inj) VALUES (?1, ?2, ?3, ?4, ?5)').bind(uid, 'nba', x.id, cur, inj).run(); continue; }
+    let v = st.v;
+    if (st.v >= 100 && Math.abs(cur - st.v) / st.v >= 0.1) {
+      const pct = Math.round((cur - st.v) / st.v * 100); v = cur;
+      msgs.push(pct < 0 ? { title: `${nm} is down ${-pct}%`, body: 'A player on your basketball watchlist dropped in value. Could be a good time to buy.', url: SITE + 'nba.html#rank' }
+        : { title: `${nm} is up ${pct}%`, body: 'A player on your basketball watchlist is getting pricier.', url: SITE + 'nba.html#rank' });
+    }
+    if (inj !== st.inj && /^(Out|IR|Sus)/i.test(inj)) msgs.push({ title: `${nm} is now ${inj}`, body: 'A player on your basketball watchlist was ruled out. His value counts the games he will miss.', url: SITE + 'nba.html#rank' });
+    if (v !== st.v || inj !== st.inj) await D.prepare('UPDATE push_wstate SET v = ?4, inj = ?5 WHERE user_id = ?1 AND sport = ?2 AND pid = ?3').bind(uid, 'nba', x.id, v, inj).run();
+  }
+}
+
 async function hourly(env) {
   const D = env.DB; await tables(D); const keys = await vapid(D);
+  const state0 = await sj('/state/nfl'), week0 = Math.max(1, +((state0 && (state0.week || state0.display_week)) || 1));
+  try { await discordHourly(D, week0); } catch (e) { console.warn('discord', e && e.message); }
   const users = ((await D.prepare('SELECT DISTINCT user_id FROM push_subs').all()).results || []).map((r) => r.user_id);
   if (!users.length) return;
+  const nbaRaw = await fetch(SITE + 'nba/values.json', { cf: { cacheTtl: 600 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const NBA = nbaRaw && nbaRaw.players ? Object.fromEntries(nbaRaw.players.map((p) => [String(p.id), p])) : null;
   const hist = await fetch(SITE + 'history.json', { cf: { cacheTtl: 600 } }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const state = await sj('/state/nfl'), week = Math.max(1, +((state && (state.week || state.display_week)) || 1));
   const txCache = {};
@@ -131,6 +236,8 @@ async function hourly(env) {
         if (await once(D, uid, 'trade|' + t.transaction_id)) msgs.push({ title: `A trade just went through in ${l.name || 'your league'}`, body: 'See who won it in Trade grades.', url: SITE + '#grades:' + l.id });
       }
     }
+    // 3. basketball watchlist
+    try { await nbaWatch(D, uid, NBA, msgs); } catch (e) {}
     for (const m of msgs.slice(0, 3)) await sendUser(D, keys, uid, m);
   }
 }
@@ -161,6 +268,41 @@ export default {
         if (!(await once(D, uid, 'test|' + Math.floor(Date.now() / 30000)))) return json(req, { error: 'Wait a few seconds and try again.' }, 429);   // one test every 30 seconds
         const n = await sendUser(D, await vapid(D), uid, { title: 'Alerts are on', body: "You'll get an alert when a player you scout moves, or a trade happens in your league.", url: SITE });
         return json(req, { ok: n > 0, sent: n });
+      }
+      if (p === '/push/watch' && req.method === 'POST') {
+        if (body.sport !== 'nba') return json(req, { error: 'Bad sport.' }, 400);
+        const k = [0, 1, 2].includes(+body.k) ? +body.k : 0;
+        const list = (Array.isArray(body.list) ? body.list : []).slice(0, 60).map((x) => ({ id: String((x && x.id) || '').replace(/[^\w-]/g, '').slice(0, 20), n: clean(x && x.n) })).filter((x) => x.id);
+        if (!list.length) {
+          await D.batch([D.prepare('DELETE FROM push_watch WHERE user_id = ?1 AND sport = ?2').bind(uid, 'nba'), D.prepare('DELETE FROM push_wstate WHERE user_id = ?1 AND sport = ?2').bind(uid, 'nba')]);
+          return json(req, { ok: true, n: 0 });
+        }
+        const old = await D.prepare('SELECT k FROM push_watch WHERE user_id = ?1 AND sport = ?2').bind(uid, 'nba').first();
+        await D.prepare('INSERT OR REPLACE INTO push_watch (user_id, sport, k, list, updated) VALUES (?1, ?2, ?3, ?4, ?5)').bind(uid, 'nba', k, JSON.stringify(list), Date.now()).run();
+        if (old && old.k !== k) await D.prepare('DELETE FROM push_wstate WHERE user_id = ?1 AND sport = ?2').bind(uid, 'nba').run();   // a new format starts from today's values
+        const subs = await D.prepare('SELECT COUNT(*) AS n FROM push_subs WHERE user_id = ?1').bind(uid).first();
+        return json(req, { ok: true, n: list.length, alerts: !!(subs && subs.n) });
+      }
+      if (p === '/push/discord' && req.method === 'GET') {
+        const r = (await D.prepare('SELECT league_id, name, created FROM push_discord WHERE user_id = ?1').bind(uid).all()).results || [];
+        return json(req, { hooks: r });
+      }
+      if (p === '/push/discord' && req.method === 'POST') {
+        const lid = String(body.league_id || '').replace(/\D/g, '').slice(0, 24), hook = String(body.hook || '').trim();
+        if (!lid) return json(req, { error: 'Open a Sleeper league first.' }, 400);
+        if (!HOOK.test(hook)) return json(req, { error: 'That is not a Discord webhook link. In Discord: Edit Channel, Integrations, Webhooks, New Webhook, then Copy Webhook URL.' }, 400);
+        if (!(await once(D, uid, 'dctry|' + Math.floor(Date.now() / 20000)))) return json(req, { error: 'Wait a few seconds and try again.' }, 429);
+        const n = await D.prepare('SELECT COUNT(*) AS n FROM push_discord WHERE user_id = ?1 AND league_id != ?2').bind(uid, lid).first();
+        if (n && n.n >= 5) return json(req, { error: 'You can post up to 5 leagues to Discord. Remove one first.' }, 400);
+        const L = await leagueInfo(lid); if (!L) return json(req, { error: 'Could not find that league on Sleeper.' }, 400);
+        const st = await discord(hook, { embeds: [{ title: 'Fair Catch is connected', url: SITE, color: 0xC6FF3D, description: `Every trade in **${clean(L.lg.name)}** will show up here with a grade from Fair Catch, plus a power ranking every Tuesday.` }] });
+        if (st < 200 || st >= 300) return json(req, { error: 'Discord did not accept the message. Check the webhook link and try again.' }, 400);
+        await D.prepare('INSERT OR REPLACE INTO push_discord (user_id, league_id, name, hook, created) VALUES (?1, ?2, ?3, ?4, ?5)').bind(uid, lid, clean(L.lg.name), hook, Date.now()).run();
+        return json(req, { ok: true, name: clean(L.lg.name) });
+      }
+      if (p === '/push/discord/remove' && req.method === 'POST') {
+        await D.prepare('DELETE FROM push_discord WHERE user_id = ?1 AND league_id = ?2').bind(uid, String(body.league_id || '').replace(/\D/g, '').slice(0, 24)).run();
+        return json(req, { ok: true });
       }
       return json(req, { error: 'Not found' }, 404);
     } catch (e) { return json(req, { error: 'Server error' }, 500); }

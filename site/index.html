@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C0AJj4oQUYsnbAnHGSJpN+/ZU2z2c+CFsdSudGJiQyM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NgJtKYOAa55BwYOOmDQH703lpaaQxdETT3hZU3M1amo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1331,6 +1331,7 @@ html.sheet-lock body{position:fixed;left:0;right:0;width:100%}
 .mkc-tag.sell{background:var(--even-soft);color:var(--ink)}.mkc-tag.sell b{color:var(--even)}
 .mkc-tag.buy{background:var(--win-soft);color:var(--ink)}.mkc-tag.buy b{color:var(--win)}
 .mkc-tag b{display:block}
+.dc-row{width:100%;margin-top:2px}.dc-row input{flex:1;min-width:0}
 </style>
 
 <div class="wrap">
@@ -2055,7 +2056,7 @@ function renderHome(el){
   ${pushOn()?'':pushCard()}
   ${nAl?`<button type="button" class="hm-alert" data-lsub="overview"><i>${nAl}</i> new in your league: offers and updates <span aria-hidden="true">›</span></button>`:''}
   <div class="hm-grid">${T.map(([k,n,s,d],i)=>`<button type="button" class="hm-tile${i===0?' hot':''}" data-lsub="${k}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><b>${n}${['scout','odds','radar'].includes(k)?(isPro()?(k==='scout'&&nSc?`<i class="hm-new">${nSc} NEW</i>`:''):'<i class="hm-new">PRO</i>'):''}</b><small>${s}</small></button>`).join('')}</div>
-  <button type="button" class="hm-more" data-lsub="overview">Full team overview, recap and power rankings <span aria-hidden="true">›</span></button>${pushOn()?pushCard():''}`;
+  <button type="button" class="hm-more" data-lsub="overview">Full team overview, recap and power rankings <span aria-hidden="true">›</span></button>${pushOn()?pushCard():''}${discordCard()}`;
 }
 /* ---------- my league (Sleeper snapshot) ---------- */
 let LCACHE=null, LKEY='', LIDEAS=[], IDEA_POS='ANY', IDEA_TEAM='ANY', IDEA_LIMIT=4;
@@ -2695,7 +2696,7 @@ function renderLeague(){
     <details class="how" style="border:0;margin-top:6px"><summary style="padding:8px 0">Top available players</summary><ul class="wl fa" style="margin-top:4px">${L.fasTop.map(x=>{const h=hurtNow(x.a);return `<li><div class="wl-a">${nameChip(x.a.id)}${h?` <span class="inj" title="${esc(h.t)}">${h.k==='ir'?'IR':h.k==='season'?'Out for season':'Out'}</span>`:''}</div></li>`;}).join('')}</ul></details>
   </div>
 `};
-  el.innerHTML=(SEC[LSUB]||SEC.overview)()+`  <p class="note">League data from ${esc(LEAGUE.platform||'Sleeper')}, ${LEAGUE.synced?'synced '+esc(LEAGUE.synced)+' (Israel time)':esc(LEAGUE.fetched)} (Week ${LEAGUE.week}). ${LEAGUE.live?'Rosters and records load live from Sleeper every time you open the app; stats and values refresh every 6 hours.':(LEAGUE.platform||'Sleeper')==='Sleeper'?'Rosters, records, stats and values refresh automatically every 6 hours (every 3 hours on game days).':'Rosters and standings refresh every 6 hours while your computer is on with the Claude desktop app open.'}</p>`;
+  el.innerHTML=(SEC[LSUB]||SEC.overview)()+(LSUB==='overview'?discordCard():'')+`  <p class="note">League data from ${esc(LEAGUE.platform||'Sleeper')}, ${LEAGUE.synced?'synced '+esc(LEAGUE.synced)+' (Israel time)':esc(LEAGUE.fetched)} (Week ${LEAGUE.week}). ${LEAGUE.live?'Rosters and records load live from Sleeper every time you open the app; stats and values refresh every 6 hours.':(LEAGUE.platform||'Sleeper')==='Sleeper'?'Rosters, records, stats and values refresh automatically every 6 hours (every 3 hours on game days).':'Rosters and standings refresh every 6 hours while your computer is on with the Claude desktop app open.'}</p>`;
   renderFinder(); renderShop();
 }
 
@@ -3987,6 +3988,44 @@ function pushCard(){
   else {body='Get a ping when a player you scout gets cheaper, or a trade happens in your league.';act='<button type="button" class="btn primary" data-push="on">Turn on alerts</button>';}
   return `<div class="pu-card">${ic}<div><b>Phone alerts</b><p>${body}</p>${act?`<div class="pu-acts">${act}</div>`:''}</div></div>`;
 }
+/* ---------- Discord: post a Sleeper league's trades (with grades) and a weekly power ranking to a channel ---------- */
+let DC=null, DC_TOK='', DC_BUSY=false, DC_ERR='';
+async function dcLoad(){
+  if(!(ACC&&ACC.tok)||DC_TOK===ACC.tok) return; DC_TOK=ACC.tok;
+  try{const r=await fetch(PW+'/push/discord',{headers:{Authorization:'Bearer '+ACC.tok}});const j=await r.json().catch(()=>({}));DC=Array.isArray(j.hooks)?j.hooks:[];if(mtab==='league')renderLeague();}catch(e){DC_TOK='';}
+}
+function discordCard(){
+  if(!LEAGUE||!LEAGUE.live||LEAGUE.platform!=='Sleeper') return '';
+  const ic='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M15 11h.01"/></svg>';
+  const why='Post every trade in this league to your Discord channel with Fair Catch grades, plus a power ranking every Tuesday.';
+  let body=why, act='';
+  if(!(ACC&&ACC.tok)) act='<button type="button" class="btn" data-acc="in">Sign in to set up</button>';
+  else{
+    if(DC_TOK!==ACC.tok){DC=null;dcLoad();}
+    const on=(DC||[]).some(h=>String(h.league_id)===String(LEAGUE.id));
+    if(on){body=`Trades in ${esc(LEAGUE.name)} post to your Discord channel with grades, and a power ranking every Tuesday.`;act='<button type="button" class="btn" data-dc="off">Stop posting</button>';}
+    else if(DC!==null){body=why+' In Discord: Edit Channel, Integrations, Webhooks, New Webhook, Copy Webhook URL. Paste it here.';
+      act=`<div class="cn-row dc-row"><label class="sr" for="dcHook">Discord webhook link</label><input id="dcHook" type="url" autocapitalize="none" spellcheck="false" placeholder="https://discord.com/api/webhooks/…"><button type="button" class="btn primary" data-dc="on"${DC_BUSY?' disabled':''}>${DC_BUSY?'Connecting…':'Connect'}</button></div>`;}
+  }
+  return `<div class="pu-card">${ic}<div style="flex:1;min-width:0"><b>Discord</b><p>${body}</p>${DC_ERR?`<p class="o-err" style="margin:6px 0 0">${esc(DC_ERR)}</p>`:''}${act?`<div class="pu-acts">${act}</div>`:''}</div></div>`;
+}
+async function dcSet(on){
+  if(!(ACC&&ACC.tok)||!LEAGUE) return; DC_ERR='';
+  try{
+    if(on){const hook=String((document.getElementById('dcHook')||{}).value||'').trim();
+      if(!hook){DC_ERR='Paste the webhook link from Discord first.';renderLeague();return;}
+      DC_BUSY=true; renderLeague();
+      const r=await fetch(PW+'/push/discord',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ACC.tok},body:JSON.stringify({league_id:String(LEAGUE.id),hook})});
+      const j=await r.json().catch(()=>({})); DC_BUSY=false;
+      if(!r.ok){DC_ERR=j.error||'Could not connect. Try again.';renderLeague();return;}
+      DC=(DC||[]).filter(h=>String(h.league_id)!==String(LEAGUE.id)).concat([{league_id:String(LEAGUE.id),name:j.name||LEAGUE.name}]); toast('Connected. Check your Discord channel');
+    }else{
+      await fetch(PW+'/push/discord/remove',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+ACC.tok},body:JSON.stringify({league_id:String(LEAGUE.id)})});
+      DC=(DC||[]).filter(h=>String(h.league_id)!==String(LEAGUE.id)); toast('Stopped posting to Discord');
+    }
+  }catch(e){DC_BUSY=false;DC_ERR='Could not reach the server. Try again.';}
+  renderLeague();
+}
 async function pushSubscribe(){
   try{
     const perm=await Notification.requestPermission(); if(perm!=='granted'){toast('Alerts were not allowed');renderLeague();renderAcc();return;}
@@ -4747,6 +4786,8 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-epaste]')){espnPaste();return;}
   if(t.closest('[data-eupd]')&&LEAGUE&&LEAGUE.espn){const c=CONN.find(x=>x.platform==='ESPN'&&String(x.espn)===String(LEAGUE.espn));CN.eL={id:String(LEAGUE.espn),season:String((c&&c.season)||LEAGUE.season||espnSeason())};CN.eq='leagueId='+LEAGUE.espn;CN.eerr='';CN.eleague=null;LGMENU=false;CN.open=true;LSUB='overview';renderLeague();setTimeout(()=>{const b=document.getElementById('espnBox');if(b)b.scrollIntoView({block:'start',behavior:'smooth'});},60);return;}
   const ea=t.closest('[data-eadd]'); if(ea){espnAdd(ea.dataset.eadd);return;}
+  const xf=t.closest('[data-xfind]'); if(xf){xFind(xf.dataset.xfind);return;}
+  const xa=t.closest('[data-xadd]'); if(xa){const q=xa.dataset.xadd.split(':');xAdd(q[0],q[1]);return;}
   if(t.closest('[data-yfind]')){yFind();return;}
   if(t.closest('[data-yout]')){YT.set(null);CN.yleagues=null;CN.yerr='';renderLeague();return;}
   const cnr=t.closest('[data-cnrm]'); if(cnr){if(!fcHoldOk(cnr,e))return;cnRemove(cnr.dataset.cnrm);return;}
@@ -4773,6 +4814,7 @@ document.addEventListener('click',e=>{
   const fso=t.closest('[data-ftsort]'); if(fso){FT_SORT=fso.dataset.ftsort;FT_KEY='';FT_LIMIT=4;SH_KEY='';if(fso.closest('#shOut'))renderShop();else renderFinder();return;}
   const fm=t.closest('[data-ftmore]'); if(fm){FT_LIMIT+=4;renderFinder();return;}
   if(t.closest('[data-teex]')){exampleTrade();return;}
+  const dcb=t.closest('[data-dc]'); if(dcb){dcSet(dcb.dataset.dc==='on');return;}
   const pu=t.closest('[data-push]'); if(pu){const k=pu.dataset.push;if(k==='on')pushSubscribe();else if(k==='off')pushOff();else{fetch(PW+'/push/test',{method:'POST',headers:{Authorization:'Bearer '+ACC.tok}}).then(r=>r.json()).then(j=>toast(j.ok?'Test sent':'No phone found: turn alerts on again')).catch(()=>toast('Could not send'));}return;}
   const grf=t.closest('[data-grf]'); if(grf){if(GR_F!==grf.dataset.grf){GR_F=grf.dataset.grf;}renderLeague();return;}
   const grs=t.closest('[data-grshare]'); if(grs){const g=GR_LIST[+grs.dataset.grshare];if(g)shareGrade(g);return;}
@@ -5548,6 +5590,8 @@ function connectBox(){
     ${CN.err==='OFFSITE'?`<p class="o-err" style="margin:10px 0 0">This preview can't reach Sleeper. Connecting a league works on the Fair Catch website.</p><a class="btn primary" style="margin-top:10px;display:inline-flex" href="https://amit20b.github.io/fair-catch/" target="_blank" rel="noopener">Open Fair Catch</a>`:CN.err?`<p class="o-err" style="margin:10px 0 0">${esc(CN.err)}</p>`:''}
     ${found?`<div class="sh-lbl">Your leagues${CN.user?` <small>(${esc(CN.user.name)})</small>`:''}</div><ul class="cn-list">${found}</ul>`:''}
     ${espnBox()}
+    ${xBox('mfl')}
+    ${xBox('ff')}
     ${yahooBox()}
     ${conn?`<div class="sh-lbl">Connected on this device</div><ul class="cn-list">${conn}</ul>`:''}
     ${CONN.length&&BUILTIN.length?`<label class="cn-demo"><input type="checkbox" data-cndemo="1" ${SHOWDEMO?'checked':''}> Also show the demo leagues</label>`:''}
@@ -5725,6 +5769,53 @@ async function refreshEspn(){
     }catch(e){}
   }
 }
+/* ---------- MyFantasyLeague and Fleaflicker: the league link or ID, read through our server (their sites do not let browsers read them) ---------- */
+const XK={mfl:{label:'MyFantasyLeague',short:'MFL',path:'/mfl/league',ph:'myfantasyleague.com/2026/home/12345'},ff:{label:'Fleaflicker',short:'Fleaflicker',path:'/ff/league',ph:'fleaflicker.com/nfl/leagues/123456'}};
+function xParse(kind,raw){raw=String(raw||'').trim(); if(!raw) return null;
+  const yr=(/\/(20\d\d)\//.exec(raw)||[])[1]||'';
+  const m=/^\s*(\d{3,10})\s*$/.exec(raw)||(kind==='mfl'?(/\/home\/(\d{3,10})/i.exec(raw)||/[?&]L=(\d{3,10})/i.exec(raw)):/leagues\/(\d{3,10})/i.exec(raw));
+  return m?{id:m[1],season:yr}:null;}
+async function xFetch(kind,id,season){
+  const K=XK[kind], r=await fetch(YW+K.path+'?id='+encodeURIComponent(id)+'&season='+encodeURIComponent(season||'')); const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=j.error;throw new Error(e==='PRIVATE'?`This ${K.label} league is private, so other apps cannot read it. The commissioner can make it public in the league settings.`:e==='NOTFOUND'?`No ${K.label} league with that ID. Check the number in your league link.`:(e||`Could not reach ${K.label} right now. Try again.`));}
+  return j;}
+function xLeague(kind,d,rid){const K=XK[kind], l=espnLeague(d,rid); delete l.espn;
+  Object.assign(l,{id:kind+'-'+d.id,platform:K.label,xk:kind,xid:String(d.id),name:cleanName(d.name)||K.label+' league'});
+  if(/dynasty|keeper|devy/i.test(String(d.name||''))) l.s.mode='dynasty';
+  return l;}
+function xBox(kind){
+  const K=XK[kind], st=CN['x'+kind]||{}, d=st.d;
+  return `<div class="cn-y" id="xBox-${kind}"><div class="sh-lbl">${K.label}</div>
+    <p class="muted" style="margin:0 0 10px">Paste your league link or type the league ID. Read-only, no password. Rosters update every time you open the app.</p>
+    <div class="cn-row"><label class="sr" for="x-${kind}">${K.label} league link or ID</label><input id="x-${kind}" type="text" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="${K.ph}" value="${esc(st.q||'')}"><button type="button" class="btn primary" data-xfind="${kind}"${st.busy?' disabled':''}>${st.busy?'Finding…':'Find'}</button></div>
+    ${st.err?`<p class="o-err" style="margin:10px 0 0">${esc(st.err)}</p>`:''}
+    ${d?`<div class="sh-lbl">${esc(d.name)}: which team is yours?</div><ul class="cn-list">${d.teams.map(t=>`<li class="cn-l"><span><b>${esc(cleanName(t.name))}</b><small>${t.rec[0]}-${t.rec[1]} · ${t.p.length} players</small></span><button type="button" class="btn primary" data-xadd="${kind}:${t.rid}">This is me</button></li>`).join('')}</ul>`:''}</div>`;
+}
+async function xFind(kind){
+  const inp=document.getElementById('x-'+kind), st=CN['x'+kind]=CN['x'+kind]||{}; st.q=inp?inp.value.trim():''; st.err=''; st.d=null;
+  const L=xParse(kind,st.q); if(!L){st.err=`Paste your ${XK[kind].label} league link or type the league ID.`;renderLeague();return;}
+  st.busy=true; renderLeague();
+  try{const d=await xFetch(kind,L.id,L.season); st.d=d; st.busy=false;
+    const c=CONN.find(x=>x.xk===kind&&String(x.xid)===String(d.id)); if(c){xAdd(kind,c.rid);return;}}
+  catch(e){st.err=(e&&e.message)||'Something went wrong. Try again.';}
+  st.busy=false; renderLeague();
+}
+function xAdd(kind,rid){
+  const st=CN['x'+kind]||{}, d=st.d; if(!d) return; const id=kind+'-'+d.id;
+  if(!isPro()&&CONN.length>=1&&!CONN.some(c=>c.id===id)){openPro();return;}
+  const l=xLeague(kind,d,+rid), old=LEAGUES.find(x=>String(x.id)===l.id&&x.live);
+  if(old){Object.assign(old,l);} else {if(!CONN.length&&!SHOWDEMO) BUILTIN.forEach(b=>{const i=LEAGUES.indexOf(b);if(i>=0)LEAGUES.splice(i,1);}); LEAGUES.unshift(l);}
+  if(!CONN.some(c=>c.id===l.id)) CONN.push({platform:XK[kind].label,id:l.id,xk:kind,xid:String(d.id),season:d.season,rid:+rid,uname:XK[kind].short});
+  saveConn();lgCacheSet(l);CN.open=false;CN['x'+kind]=null;LSUB=isPhone()?'home':'overview';useLeague(old||l);toast((old?'Updated ':'Connected ')+l.name);
+}
+async function refreshX(){ // fresh rosters every time the app opens
+  for(const c of CONN){ if(!c.xk||!XK[c.xk]) continue;
+    try{const d=await xFetch(c.xk,c.xid,c.season);const l=xLeague(c.xk,d,c.rid);const ex=LEAGUES.find(x=>x.live&&String(x.id)===c.id);
+      if(ex)Object.assign(ex,l);else LEAGUES.unshift(l);lgCacheSet(l);
+      if(LEAGUE&&String(LEAGUE.id)===c.id){const me=LEAGUE.teams.find(x=>x.rid===LEAGUE.me);ROSTER=me?idsOf(me.p):[];LCACHE=null;PO=null;if(mtab==='league'&&LSUB!=='builder')renderLeague();}
+    }catch(e){}
+  }
+}
 // an ESPN league is a copy: after 3 days, remind to bring it over again
 function espnStale(){
   if(!LEAGUE||LEAGUE.platform!=='ESPN')return '';
@@ -5794,6 +5885,7 @@ fullRender();
 refreshConnected();
 refreshYahoo();
 refreshEspn();
+refreshX();
 // anonymous visit counter: a random id kept on this device, one ping a minute while the app is on screen (no names, no addresses)
 (function visitPing(){
   if(OWNER_BUILD) return;
