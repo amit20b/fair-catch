@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Z9f2g0WYAMXeO/bmTBFSXPYJign1vz7Afbd7QF12rMU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vRdG7WGP0zUOGWsO55GLqP2I8QnD26ABLPXj3z/iWUE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -195,6 +195,13 @@ button.tr-r:active{background:var(--card-2)}
 .cn input:focus{border-color:var(--accent-line)}
 .cn .btn{flex:1 1 auto}
 .lg-pick{display:flex;flex-direction:column;gap:8px;margin-top:14px;text-align:left}
+.ldwrap{padding:18px 0 28px}
+.ldcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 16px 24px}
+.bl{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.bl svg{width:min(340px,100%);height:auto;display:block;border-radius:14px;margin-bottom:8px}
+.bl b{font-size:17px;font-weight:700}
+.bl small{font-size:13px;color:var(--muted);max-width:32ch}
+.bl .bl-yd{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.02em;min-height:18px;font-variant-numeric:tabular-nums}
 .xc{margin-top:22px;padding-top:6px;border-top:1px solid var(--line);text-align:left}
 .xc .sec{margin-top:14px}
 .lg-pick button{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:10px 14px;border:1px solid var(--line);background:var(--card-2);border-radius:12px}
@@ -649,6 +656,8 @@ function renderRank(){
 var LT='overview';
 function renderLeague(){
   var lg=S.league, app=$('#app');
+  if(!lg&&LOADING){if($('#ldc'))return;app.innerHTML='<div class="ldwrap"><div class="ldcard" id="ldc"></div></div>';
+    LGL=BL.mount($('#ldc'),{msg:'Crunching your league…',sub:'Lining up every roster in '+LOADING.name});return}
   if(!lg){
     var u=ls.get('user')||'';
     app.innerHTML='<div class="connect"><div class="hero-ic">'+ICON.league+'</div><h2>Connect your league</h2><p>Enter your Sleeper username. Fair Catch only reads your league: your roster, every trade, and who is on waivers.</p><div class="cn"><input id="su" placeholder="Sleeper username" value="'+esc(u)+'" autocapitalize="off" autocomplete="username" enterkeyhint="go"><button class="btn sbtn" id="sgo"><span class="lab">Find my leagues</span><span class="spin" aria-hidden="true"></span><span class="ok">'+ICON.check+'Found</span></button></div><div id="sres"></div>'+
@@ -763,16 +772,116 @@ function findLeagues(u){
       if(!L||!L.length){fail('No basketball leagues for '+u+' this season.');return}
       btn.classList.remove('busy');btn.classList.add('ok');buzz();setTimeout(function(){btn.classList.remove('ok');btn.disabled=false},1600);
       res.innerHTML='<div class="lg-pick">'+L.map(function(l){return '<button data-lg="'+l.league_id+'"><b>'+esc(l.name)+'</b><small>'+l.total_rosters+' teams · '+(l.settings&&l.settings.type===2?'Dynasty':l.settings&&l.settings.type===1?'Keeper':'Redraft')+'</small></button>'}).join('')+'</div>';
-      $$('[data-lg]',res).forEach(function(b){b.onclick=function(){loadLeague(b.dataset.lg,us.user_id)}});
+      $$('[data-lg]',res).forEach(function(b){b.onclick=function(){loadLeague(b.dataset.lg,us.user_id,b.querySelector('b').textContent)}});
     });
   }).catch(function(e){fail(e.message||'Could not reach Sleeper. Try again.')});
 }
-function loadLeague(id,uid){
-  var res=$('#sres');if(res)res.innerHTML='<p class="fine">Loading the league…</p>';
+// ---------- waiting animation for a league: the shooter dribbles while the shot clock runs down with the work;
+// when it is done he rises and lets it go, and it drops through the net as the clock hits zero ----------
+var BL=(function(){
+  var N=0, clamp=function(x){return Math.max(0,Math.min(1,x))};
+  function svg(id){
+    var dots=[20,96,110,124,160,174,206,220,246].map(function(x,i){return '<circle cx="'+x+'" cy="'+(i%2?102:104)+'" r="3"/>'}).join('');
+    return '<svg viewBox="0 0 340 140" aria-hidden="true"><defs>'+
+      '<linearGradient id="'+id+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A1230"/><stop offset="1" stop-color="#17224A"/></linearGradient>'+
+      '<linearGradient id="'+id+'w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3955A"/><stop offset="1" stop-color="#9A6232"/></linearGradient>'+
+      '<radialGradient id="'+id+'b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFB15C"/><stop offset="1" stop-color="#E0661C"/></radialGradient>'+
+      '<radialGradient id="'+id+'l" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#C6FF3D" stop-opacity=".16"/><stop offset="1" stop-color="#C6FF3D" stop-opacity="0"/></radialGradient>'+
+      '<filter id="'+id+'g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+
+      '<rect width="340" height="140" fill="url(#'+id+'s)"/><rect class="b-flash" width="340" height="140" fill="#FF4D2E" opacity="0"/>'+
+      '<ellipse class="b-spot" cx="285" cy="0" rx="90" ry="120" fill="url(#'+id+'l)" opacity=".6"/>'+
+      '<g opacity=".35" fill="#5B6A9E">'+dots+'</g><rect y="108" width="340" height="2" fill="#25305A"/>'+
+      '<rect y="118" width="340" height="22" fill="url(#'+id+'w)"/><g stroke="#6E4422" stroke-opacity=".35"><line x1="0" y1="125" x2="340" y2="125"/><line x1="0" y1="132" x2="340" y2="132"/></g>'+
+      '<rect x="226" y="118" width="74" height="22" fill="#C6FF3D" opacity=".16"/><rect x="226" y="118" width="2" height="22" fill="#F4F1E8" opacity=".8"/><rect x="118" y="118" width="2" height="22" fill="#F4F1E8" opacity=".8"/>'+
+      '<rect class="b-bar" y="137" width="0" height="3" fill="#C6FF3D"/>'+
+      '<rect x="314" y="34" width="6" height="84" rx="2" fill="#34406C"/><rect x="302" y="44" width="13" height="4" fill="#34406C"/>'+
+      '<rect x="298" y="30" width="5" height="32" rx="1.5" fill="#EEF2FF" opacity=".92"/><rect x="298" y="44" width="5" height="9" fill="#FF6A2B"/>'+
+      '<rect x="270" y="4" width="62" height="28" rx="6" fill="#05070F" stroke="#25305A" stroke-width="1.2"/><rect class="b-lamp" x="270" y="4" width="62" height="4" rx="2" fill="#FF4D2E" opacity="0"/><rect x="298" y="32" width="5" height="2" fill="#25305A"/>'+
+      '<g font-family="Bebas Neue,Impact,sans-serif" text-anchor="middle" font-size="24" letter-spacing="1.5"><text x="301" y="29" fill="#2A1014">88.8</text><text class="b-dig" x="301" y="29" fill="#FF4D2E" filter="url(#'+id+'g)">24</text></g>'+
+      '<ellipse class="b-sh" cx="64" cy="126" rx="6" ry="2.4" fill="#000" opacity=".3"/>'+
+      '<g class="b-pl"><ellipse cx="40" cy="117" rx="9" ry="2" fill="#000" opacity=".25"/><path class="b-legs" stroke="#C99573" stroke-width="4" stroke-linecap="round" fill="none"/>'+
+      '<path d="M31 117h5M45 117h5" stroke="#111" stroke-width="3" stroke-linecap="round"/><rect x="32" y="91" width="17" height="10" rx="3" fill="#1C2850"/>'+
+      '<rect x="31" y="70" width="19" height="23" rx="6" fill="#C6FF3D"/><text x="40.5" y="86" text-anchor="middle" font-size="10" font-weight="800" fill="#0A1200" font-family="DM Sans,Arial,sans-serif">3</text>'+
+      '<path class="b-armg" stroke="#B5845F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="41" cy="63" r="6.5" fill="#C99573"/><path d="M34.6 61.5a6.5 6.5 0 0 1 12.8 0z" fill="#1B1F2E"/>'+
+      '<path class="b-arms" stroke="#C99573" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>'+
+      '<g class="b-ball"><circle r="7" fill="url(#'+id+'b)"/><path d="M-7 0H7M0-7V7M-4.6-5.3C-1.8-2-1.8 2-4.6 5.3M4.6-5.3C1.8-2 1.8 2 4.6 5.3" stroke="#5A2A0C" fill="none"/></g>'+
+      '<g class="b-net" stroke="#F4F1E8" fill="none" opacity=".9"><path d="M274 55L278 72L292 72L296 55M278 55L281 72M285 55L285 72M292 55L289 72M275.5 61L294.5 61M277 67L293 67"/></g>'+
+      '<ellipse cx="285" cy="55" rx="11.5" ry="2.8" fill="none" stroke="#FF6A2B" stroke-width="2.6"/><circle class="b-ring" cx="285" cy="57" r="6" fill="none" stroke="#C6FF3D" stroke-width="2" opacity="0"/>'+
+      '<g class="b-pop" opacity="0"><text x="0" y="12" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="30" fill="#0A1200" stroke="#0A1200" stroke-width="7" stroke-linejoin="round">BUZZER BEATER!</text>'+
+      '<text x="0" y="12" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="30" fill="#C6FF3D">BUZZER BEATER!</text></g></svg>';
+  }
+  // el: where it goes. o.msg, o.sub; o.pct: real progress (0-100), or nothing to creep on its own
+  function mount(el,o){
+    o=o||{};var id='bl'+(++N);
+    el.innerHTML='<div class="bl" role="status" aria-live="polite">'+svg(id)+'<b></b><small></small><span class="bl-yd"></span></div>';
+    var root=el.firstElementChild,f=root.querySelector('svg'),q=function(s){return f.querySelector(s)},A=function(e,k,v){e.setAttribute(k,v)};
+    var E={ball:q('.b-ball'),sh:q('.b-sh'),pl:q('.b-pl'),legs:q('.b-legs'),arms:q('.b-arms'),armg:q('.b-armg'),dig:q('.b-dig'),lamp:q('.b-lamp'),flash:q('.b-flash'),
+      net:q('.b-net'),ring:q('.b-ring'),pop:q('.b-pop'),bar:q('.b-bar'),spot:q('.b-spot')},yd=root.querySelector('.bl-yd');
+    var st={target:o.pct==null?null:o.pct,shown:0,t0:performance.now(),auto:o.pct==null,done:false,fin:null,caught:null,raf:0,dead:false,cb:null,cbT:0},last=performance.now();
+    root.querySelector('b').textContent=o.msg||'';root.querySelector('small').textContent=o.sub||'';
+    var G=function(x,y,j){return [40+(x-40)*1.22,117+(y-117)*1.22+j]};
+    function frame(now){
+      if(!f.isConnected){st.dead=true;if(st.cb)finish();return}
+      var dt=Math.min(.05,(now-last)/1000);last=now;var t=now-st.t0;
+      // how far the work is; once it is done: a short glide to the end, while the shot goes up
+      if(st.done&&!st.fin)st.fin={from:st.shown,t:now,dur:1150};
+      var fk=0;
+      if(st.fin){fk=clamp((now-st.fin.t)/st.fin.dur);st.shown=st.fin.from+(100-st.fin.from)*fk}
+      else{var tgt=st.auto?92*(1-Math.exp(-t/5200)):st.target;st.shown+=Math.max(0,tgt-st.shown)*(1-Math.exp(-dt*5))}
+      var p=Math.min(1,st.shown/100);
+      if(st.fin&&fk>=1&&!st.caught)st.caught=now;
+      var s=st.caught?(now-st.caught)/1000:0,caught=!!st.caught;
+      // the shot clock: 24 down to 0 with the work, tenths under five seconds
+      var left=24*(1-p),dig=caught?'0.0':left>=5?String(Math.ceil(left)):left.toFixed(1);
+      E.dig.textContent=dig;A(E.dig,'fill',caught?'#C6FF3D':'#FF4D2E');A(E.bar,'width',(340*p).toFixed(1));
+      // the shooter: dribbles until the work is done, then gathers (first fifth of the glide), rises and shoots
+      var up=st.fin?clamp(fk/.2):0,flight=st.fin?clamp((fk-.2)/.8):0;
+      var jump=caught?0:st.fin&&fk>=.2?-8*Math.sin(Math.min(1,flight/.45)*Math.PI):-3*up;
+      var ph=t/1000*3*Math.PI,hop=Math.abs(Math.sin(ph)),bx,by,hand;
+      if(!st.fin){bx=64;by=110-15*Math.pow(hop,.7);hand=[57.5,Math.min(97,(by-7-117-jump)/1.22+117)]}
+      else if(fk<.2){var a0=[64,98],b0=G(55,50,jump);bx=a0[0]+(b0[0]-a0[0])*up;by=a0[1]+(b0[1]-a0[1])*up;hand=[55-1.5*up,97-45*up]}
+      else{var u=flight,qq=1-u,P0=G(56,44,0);bx=qq*qq*P0[0]+2*qq*u*178+u*u*285;by=qq*qq*P0[1]+2*qq*u*-14+u*u*52;if(u>.94){by=52+20*(u-.94)/.06;bx=285}hand=[62,46]}
+      if(caught){var ff=Math.min(1,s/.45);by=72+39*ff*ff;bx=285-26*Math.min(1,s/.9);if(s>.45)by=111-Math.max(0,Math.sin(Math.min(1,(s-.45)/.4)*Math.PI))*14}
+      var elbow=[(46+hand[0])/2+3,(72+hand[1])/2+(hand[1]<70?2:-2)],step=!st.fin?2*Math.sin(ph):0;
+      A(E.pl,'transform','translate(0 '+jump.toFixed(1)+') translate(40 117) scale(1.22) translate(-40 -117)');
+      A(E.arms,'d','M46 72L'+elbow[0].toFixed(1)+' '+elbow[1].toFixed(1)+'L'+hand[0].toFixed(1)+' '+hand[1].toFixed(1));
+      A(E.armg,'d',st.fin?'M35 73L44 62L51 54':'M35 73L31 82L33 90');
+      A(E.legs,'d','M36 100L'+(33-step).toFixed(1)+' 117M44 100L'+(47+step).toFixed(1)+' 117');
+      A(E.ball,'transform','translate('+bx.toFixed(1)+' '+by.toFixed(1)+') rotate('+(st.fin?-fk*900-s*200:t*.3).toFixed(0)+')');
+      var h=clamp((118-by)/118);A(E.sh,'cx',bx.toFixed(1));A(E.sh,'rx',(4+5*(1-h)).toFixed(1));A(E.sh,'opacity',(.12+.3*(1-h)).toFixed(2));
+      // the swish: the net snaps, the buzzer light flashes, the call
+      var buzz=caught?Math.max(0,Math.cos(s*14))*Math.exp(-s*2.2):0,pop=caught?Math.min(1,s/.22):0;
+      A(E.net,'transform','translate(285 55) scale(1 '+(caught?1+.3*Math.exp(-s*5)*Math.abs(Math.cos(s*18)):1).toFixed(3)+') translate(-285 -55)');
+      A(E.ring,'r',(6+s*44).toFixed(1));A(E.ring,'opacity',caught?Math.max(0,1-s*1.6).toFixed(2):0);
+      A(E.lamp,'opacity',(buzz*.95).toFixed(2));A(E.flash,'opacity',(buzz*.08).toFixed(3));A(E.spot,'opacity',caught?(.6+.4*Math.exp(-s*2)).toFixed(2):.6);
+      A(E.pop,'opacity',pop.toFixed(2));A(E.pop,'transform','translate(160 62) scale('+(.55+.45*(1-Math.pow(1-pop,3))+(caught?.04*Math.sin(s*9)*Math.exp(-s*2):0)).toFixed(3)+') rotate(-4)');
+      yd.textContent=caught?'Buzzer beater · 100%':'Shot clock '+dig+' · '+Math.round(st.shown)+'%';
+      if(caught&&s>.8&&st.cb)finish();
+      if(caught&&s>1.9){st.dead=true;return}
+      st.raf=requestAnimationFrame(frame);
+    }
+    function finish(){var c=st.cb;st.cb=null;clearTimeout(st.cbT);if(c)c()}
+    st.raf=requestAnimationFrame(frame);
+    return {
+      set:function(x){x=x||{};if(x.msg!=null)root.querySelector('b').textContent=x.msg;if(x.sub!=null)root.querySelector('small').textContent=x.sub;
+        if(x.pct!=null){st.auto=false;st.target=Math.max(st.target||st.shown,Math.min(96,x.pct))}},
+      done:function(m,cb){if(m)root.querySelector('b').textContent=m;st.done=true;if(cb){st.cb=cb;st.cbT=setTimeout(finish,3200)}if(st.dead||!f.isConnected)finish()},
+      alive:function(){return !st.dead&&f.isConnected&&!st.done}
+    };
+  }
+  return {mount:mount};
+})();
+// a league being read: the league tab shows the shot-clock animation until it is in
+var LOADING=null, LGL=null;
+function lgLoaded(apply){var go=function(){LOADING=null;LGL=null;apply()};if(LGL&&LGL.alive())LGL.done('Ready',go);else go()}
+function lgFailed(msg){LOADING=null;LGL=null;if(S.tab==='league'){renderLeague();var r=$('#sres');if(r&&msg)r.innerHTML='<p class="err">'+esc(msg)+'</p>'}}
+function loadLeague(id,uid,name){
+  var sv=ls.get('league')||{};LOADING={name:name||(String(sv.id)===String(id)&&sv.name)||'your league'};if(S.tab==='league')renderLeague();
   var j=function(u){return fetch(SLEEPER+u).then(function(r){return r.json()})};
   Promise.all([j('league/'+id),j('league/'+id+'/rosters'),j('league/'+id+'/users'),j('state/nba')]).then(function(a){
     var l=a[0],ro=a[1]||[],us=a[2]||[],st=a[3]||{},wk=Math.max(1,st.leg||st.week||1),un={};
     us.forEach(function(u){un[u.user_id]=(u.metadata&&u.metadata.team_name)||u.display_name});
+    if(LGL&&LGL.alive())LGL.set({pct:45,sub:'Lining up every roster in '+(l.name||'your league')});
     var weeks=[];for(var w=1;w<=wk;w++)weeks.push(j('league/'+id+'/transactions/'+w).catch(function(){return []}));
     return Promise.all(weeks).then(function(T){
       var trades=[].concat.apply([],T).filter(function(t){return t&&t.type==='trade'&&t.status==='complete'}).sort(function(a,b){return (b.status_updated||0)-(a.status_updated||0)});
@@ -780,9 +889,9 @@ function loadLeague(id,uid){
       var mine=rosters.filter(function(r){return r.owner===uid||r.co.indexOf(uid)>=0})[0];
       var lg={id:id,uid:uid,name:l.name,ltype:(l.settings||{}).type,deadline:(l.settings||{}).trade_deadline,week:wk,rosters:rosters,my:mine?mine.roster_id:null,trades:trades,sc:l.scoring_settings||DEF_SC,
         starters:(l.roster_positions||[]).filter(function(p){return p!=='BN'&&p!=='IR'}).length||10,teams:l.total_rosters||12};
-      ls.set('league',{id:id,uid:uid});applyLeague(lg);
+      ls.set('league',{id:id,uid:uid,name:l.name});lgLoaded(function(){applyLeague(lg)});
     });
-  }).catch(function(){if(res)res.innerHTML='<p class="err">Could not load the league from Sleeper. Try again.</p>'});
+  }).catch(function(){lgFailed('Could not load the league from Sleeper. Try again.')});
 }
 // ---------- ESPN and Fleaflicker basketball leagues (public data, read through our server; players matched by name) ----------
 var YW='https://fair-catch-yahoo.amitibaum.workers.dev', XLAB={espn:'ESPN',ff:'Fleaflicker'}, NKI=null;
@@ -805,7 +914,7 @@ function xToLg(plat,d,rid){
     return {type:'trade',status:'complete',roster_ids:(t.sides||[]).map(function(x){return +x.rid}),adds:adds,draft_picks:[],status_updated:+t.ts||0}}).filter(function(t){return Object.keys(t.adds).length}).sort(function(a,b){return b.status_updated-a.status_updated});
   return {id:plat+'-'+d.id,plat:plat,xid:String(d.id),season:d.season,name:d.name,ltype:d.dyn?2:0,deadline:0,week:+d.week||1,rosters:rosters,my:+rid,trades:trades,sc:d.sc||DEF_SC,cat:!!d.cat,
     starters:+d.starters||10,teams:rosters.length||12}}
-function xUse(plat,d,rid){var sl={plat:plat,id:String(d.id),season:d.season,rid:+rid},old=ls.get('league')||{};if(old.plat===plat&&old.id===sl.id){sl.fmt=old.fmt;sl.type=old.type}ls.set('league',sl);applyLeague(xToLg(plat,d,rid))}
+function xUse(plat,d,rid){var sl={plat:plat,id:String(d.id),season:d.season,rid:+rid,name:d.name},old=ls.get('league')||{};if(old.plat===plat&&old.id===sl.id){sl.fmt=old.fmt;sl.type=old.type}ls.set('league',sl);applyLeague(xToLg(plat,d,rid))}
 function xTeams(plat,d,res){
   res.innerHTML='<p class="fine" style="text-align:left">'+esc(d.name)+': which team is yours?</p><div class="lg-pick">'+d.teams.map(function(t){return '<button data-xt="'+t.rid+'"><b>'+esc(t.name)+'</b><small>'+t.p.length+' players</small></button>'}).join('')+'</div>';
   $$('[data-xt]',res).forEach(function(b){b.onclick=function(){xUse(plat,d,+b.dataset.xt)}})}
@@ -825,7 +934,8 @@ function xFind(q){
   res.innerHTML='<p class="fine" style="text-align:left">Which site is this league on?</p><div class="lg-pick"><button data-xk="espn"><b>ESPN</b></button><button data-xk="ff"><b>Fleaflicker</b></button></div>';
   $$('[data-xk]',res).forEach(function(b){b.onclick=function(){go(b.dataset.xk,m[1],'')}});
 }
-function xReload(sl){xGet(sl.plat,sl.id,sl.season).then(function(d){applyLeague(xToLg(sl.plat,d,sl.rid))}).catch(function(){})}
+function xReload(sl){LOADING={name:sl.name||'your league'};if(S.tab==='league')renderLeague();
+  xGet(sl.plat,sl.id,sl.season).then(function(d){lgLoaded(function(){applyLeague(xToLg(sl.plat,d,sl.rid))})}).catch(function(e){lgFailed(e&&e.message)})}
 function applyLeague(lg){
   var ov=lg.plat?(ls.get('league')||{}):{};
   S.league=lg;S.sc=lg.sc;S.teams=lg.teams;S.starters=lg.starters;S.fmt=ov.fmt||(lg.cat?'cat':'pts');S.type=ov.type||(lg.ltype===2?'dyn':'redraft');
@@ -905,8 +1015,8 @@ fetch('nba/values.json',{cache:'no-cache'}).then(function(r){return r.json()}).t
   $('#dUpd').textContent='Values updated '+new Date(d.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · ';
   var h=(location.hash||'').slice(1);if(['trade','rank','league'].indexOf(h)>=0)S.tab=h;
   compute();posRanks();readTradeUrl();
-  refresh();watchNews();
   var sl=ls.get('league');if(sl&&sl.plat)xReload(sl);else if(sl&&sl.id)loadLeague(sl.id,sl.uid);
+  refresh();watchNews();
 }).catch(function(){$('#app').innerHTML='<p class="empty">Could not load the basketball values. Check your connection and reload.</p>'});
 /* ---------- switching sport (football ⇄ basketball): the highlight slides over at once, the page slides across
    (browsers with page transitions), and going back to the sport you just came from is instant (kept in memory) ---------- */

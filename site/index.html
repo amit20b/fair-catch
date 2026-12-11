@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GR/B33sgc/WSpU/9PfEDOiSvGbxp58Or6x9Xj6MqgTQ=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gjWX0TAoxCd7fz2o7Mw+aI40BXPoC6NfMtAB6DdCP54=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -574,6 +574,7 @@ footer{text-align:left!important;border-top:1px solid var(--line);padding-top:14
 .fp-qb.threw .fp-pre{visibility:hidden}.fp-qb.threw .fp-post{visibility:visible}
 .fp-qb .fp-post{visibility:hidden}
 .fc-load .fp-yd{font:700 13px/1 var(--f-num);color:var(--accent);letter-spacing:.02em;min-height:14px}
+.fc-load svg.fx{width:min(340px,100%);height:auto;display:block;border-radius:12px;margin-bottom:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 @media (prefers-reduced-motion:reduce){.fp .fp-bw svg{animation:none}}
 @media (prefers-reduced-motion:reduce){.fc-field,.fc-ball{animation:none}.fc-ball{transform:translate(110px,-30px) rotate(-20deg)}}
 .o-read .fc-load{padding-top:0}
@@ -4256,126 +4257,120 @@ function offersBox(){
   if(!L.length) return `<div class="box off-box"><h3>Trade offers</h3><p class="muted" style="margin:0">No offers waiting for you in this league. ${when} You get a phone alert with the full breakdown when one arrives.</p></div>`;
   return `<div class="box off-box"><h3>Trade offers for you <span class="cnt">${L.length}</span></h3><p class="muted" style="margin:0 0 10px">${when} Same analysis as the Trade builder, plus what to ask for.</p><ul class="ideas">${L.map(offerCard).join('')}</ul></div>`;
 }
-/* waiting animation: a kick sails through the uprights while the field scrolls by */
+/* waiting animation: the quarterback throws, the receiver runs under the ball, and the catch in the end zone comes
+   when the work is done (the ball's flight follows the real progress) */
 const FP=(()=>{
-  const ball=`<svg viewBox="0 0 40 24"><ellipse cx="20" cy="12" rx="18" ry="10" fill="var(--ball)"/><path d="M5.5 8.5c1 1.6 1 5.4 0 7M34.5 8.5c-1 1.6-1 5.4 0 7" stroke="var(--ball-line)" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M14 12h12M16 9.6v4.8M18.7 9.6v4.8M21.3 9.6v4.8M24 9.6v4.8" stroke="var(--ball-line)" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-  // a small player: helmet, jersey, legs. jersey/helmet colours passed in.
-  /* players drawn side-on, facing the end zone. Each limb is two segments (thigh+shin, upper arm+forearm)
-     with a glove or cleat at the end. A run is 4 poses shown one after another, like sprite frames. */
-  const seg=(pts,c,w)=>`<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const leg=(knee,foot,c,pc,cleat)=>seg(`12,23 ${knee}`,pc,3.4)+seg(`${knee} ${foot}`,c,2.6)+`<circle cx="${foot.split(',')[0]}" cy="${foot.split(',')[1]}" r="1.7" fill="${cleat}"/>`;
-  const arm=(sh,el,hd,c,glove)=>seg(`${sh} ${el}`,c,2.8)+seg(`${el} ${hd}`,c,2.4)+`<circle cx="${hd.split(',')[0]}" cy="${hd.split(',')[1]}" r="1.6" fill="${glove}"/>`;
-  // [far leg knee,foot] [near leg knee,foot] [far arm elbow,hand] [near arm elbow,hand]
-  const RUN=[
-    [['9,28','5.5,30.5'],['15.5,28','17.5,34'],['17,16','19.5,13'],['8.5,17.5','7,21']],
-    [['11.5,28.5','9,32.5'],['14,28.5','13,34'],['15.5,18','17.5,16.5'],['10.5,18.5','10,21.5']],
-    [['15.5,28','17.5,34'],['9,28','5.5,30.5'],['8.5,17.5','7,21'],['17,16','19.5,13']],
-    [['14,28.5','13,34'],['11.5,28.5','9,32.5'],['10.5,18.5','10,21.5'],['15.5,18','17.5,16.5']]
-  ];
-  function body(o,num,pose){ // pose: [farLeg, nearLeg, farArm, nearArm]
-    const [fl,nl,fa,na]=pose, dark='rgba(0,0,0,.28)';
-    return `<g>${leg(fl[0],fl[1],o.skinFar,o.pantsFar,o.cleat)}${arm('13,13',fa[0],fa[1],o.jerseyFar,o.glove)}
-      <path d="M8.2 12.5c0-1.8 1.4-3 3.2-3h2.6c2 0 3.6 1.4 3.6 3.4l-.6 8.6c-.1 1.3-1.2 2.3-2.5 2.3h-3.8c-1.3 0-2.4-1-2.5-2.3z" fill="${o.jersey}"/>
-      <path d="M9.2 21.6h6.8l.3 3.4h-7.4z" fill="${o.pants}"/>
-      <text x="12.8" y="19.6" text-anchor="middle" font-size="6.2" font-weight="800" fill="${o.num||'#fff'}" font-family="DM Sans,Arial,sans-serif">${num}</text>
-      ${leg(nl[0],nl[1],o.skin,o.pants,o.cleat)}${arm('12,13',na[0],na[1],o.jersey,o.glove)}
-      <circle cx="13" cy="6.2" r="5.2" fill="${o.helm}"/><path d="M15.6 4.6h3.4v3.6h-2.6" fill="none" stroke="${dark}" stroke-width="1.3"/>
-      <path d="M8.4 5.6h4.4" stroke="rgba(255,255,255,.55)" stroke-width="1.1" stroke-linecap="round"/></g>`;
+  const D=Math.PI/180, P=a=>a.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '), clamp=x=>Math.max(0,Math.min(1,x));
+  let N=0;
+  const pl=(k,c,w)=>`<polyline class="${k}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  // a player seen side-on, facing the end zone (k: class prefix for the moving limbs)
+  const runner=(k,o)=>`<g class="${k}"><ellipse class="${k}-sh" cx="0" cy="2" rx="9" ry="2.2" fill="#000" opacity=".25"/>${pl(k+'-lf',o.pantsFar,3.4)}${pl(k+'-af',o.jerseyFar,3)}
+    <rect x="-7" y="-32" width="14" height="18" rx="5" fill="${o.jersey}"/><text x="0" y="-19" text-anchor="middle" font-size="8" font-weight="800" fill="${o.num}" font-family="DM Sans,Arial,sans-serif">${o.no}</text>
+    ${pl(k+'-ln',o.pants,3.6)}${pl(k+'-an',o.arm,3)}<circle cx="1" cy="-38" r="6.5" fill="${o.helm}"/><path d="M5 -40.5h3v4.5h-3" stroke="#8E9BC4" stroke-width="1.2" fill="none"/></g>`;
+  const US={jersey:'var(--accent)',jerseyFar:'var(--accent-dk)',num:'var(--on-accent)',pants:'#F4F1E8',pantsFar:'#CFC8BC',arm:'#C99573',helm:'#1B1F2E'};
+  const THEM={jersey:'#4D5B8C',jerseyFar:'#3A4778',num:'#EEF2FF',pants:'#D9DED9',pantsFar:'#9AA3BE',arm:'#4D5B8C',helm:'#2B3566'};
+  function svg(id){
+    const yl=[...Array(11)].map((_,i)=>`<line x1="${24+i*27.6}" y1="0" x2="${24+i*27.6}" y2="140"${i===5?' stroke-opacity="1"':''}/>`).join('');
+    const nums=[10,20,30,40,50,40,30,20,10].map((n,i)=>`<text x="${51.6+i*27.6}" y="132">${n}</text>`).join('');
+    const stripes=[0,1,2,3,4].map(i=>`<rect x="${24+i*55.2}" y="0" width="27.6" height="140"/>`).join('');
+    const conf=[...Array(14)].map((_,i)=>`<rect class="fx-c" x="-2" y="-3.5" width="4" height="7" rx="1" fill="${['var(--accent)','#EEF2FF','#5AA8FF','#FFC24B'][i%4]}" opacity="0"/>`).join('');
+    return `<svg class="fx" viewBox="0 0 340 140" aria-hidden="true"><defs>
+      <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A65A2A"/><stop offset="1" stop-color="#6E3514"/></linearGradient>
+      <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".35" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
+      <rect width="340" height="140" fill="var(--turf-b)"/><g fill="var(--turf-a)">${stripes}</g>
+      <rect width="24" height="140" fill="#000" opacity=".22"/>
+      <rect class="fx-ez" x="300" width="40" height="140" fill="var(--accent)" opacity=".62"/>
+      <text x="320" y="70" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="17" fill="var(--on-accent)" letter-spacing="3" transform="rotate(-90 320 70)" opacity=".5">FAIR CATCH</text>
+      <g stroke="#F4F1E8" stroke-opacity=".75" stroke-width="1.4">${yl}</g>
+      <g font-family="Bebas Neue,Impact,sans-serif" font-size="13" fill="#F4F1E8" fill-opacity=".8" text-anchor="middle">${nums}</g>
+      <rect width="340" height="140" fill="url(#${id}v)"/>
+      <rect x="50" width="2.4" height="140" fill="#5AA8FF" opacity=".85"/><rect class="fx-fd" x="51.6" width="2.4" height="140" fill="#FFC24B" opacity=".9"/>
+      <ellipse class="fx-bs" cx="0" cy="118" rx="6" ry="2.4" fill="#000" opacity=".3"/>
+      <g transform="translate(42 112) scale(1.25)"><ellipse cx="0" cy="2" rx="10" ry="2.2" fill="#000" opacity=".25"/>${pl('qb-lb','#CFC8BC',3.4)}${pl('qb-lf','#F4F1E8',3.6)}
+        <g class="qb-up">${pl('qb-ag','var(--accent-dk)',3)}<rect x="-7" y="-32" width="14" height="18" rx="5" fill="var(--accent)"/>
+        <text x="0" y="-19" text-anchor="middle" font-size="8" font-weight="800" fill="var(--on-accent)" font-family="DM Sans,Arial,sans-serif">12</text>
+        <circle cx="1" cy="-38" r="6.5" fill="#1B1F2E"/><path d="M5 -40.5h3v4.5h-3" stroke="#8E9BC4" stroke-width="1.2" fill="none"/>${pl('qb-at','#C99573',3)}</g></g>
+      ${runner('df',{...THEM,no:24})}${runner('wr',{...US,no:80})}
+      <ellipse class="fx-t2" rx="7" ry="4.2" fill="#8B4A1F" opacity="0"/><ellipse class="fx-t1" rx="7" ry="4.2" fill="#8B4A1F" opacity="0"/>
+      <g class="fx-ball"><ellipse rx="8" ry="4.6" fill="url(#${id}b)"/><path d="M-3.5 0H3.5M-2 -1.6V1.6M0 -1.6V1.6M2 -1.6V1.6" stroke="#F4F1E8" stroke-width=".9" stroke-linecap="round"/></g>
+      ${conf}
+      <g class="fx-td" opacity="0"><text x="0" y="12" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="34" fill="#0A1200" stroke="#0A1200" stroke-width="7" stroke-linejoin="round">TOUCHDOWN!</text>
+        <text x="0" y="12" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="34" fill="var(--accent)">TOUCHDOWN!</text></g></svg>`;
   }
-  // smooth running: every frame, work out where each knee, foot, elbow and hand is from one stride phase
-  const D=Math.PI/180;
-  // amp: 1 = full sprint, 0 = standing still. up: 0 = arms pumping, 1 = both hands up to catch.
-  function gait(g,ph,amp=1,up=0){
-    const H=[12.3,23], S=[12.6,13.2], bob=-0.9*amp*Math.abs(Math.sin(ph));
-    const put=(el,pts)=>el.setAttribute('points',pts.map(p=>p[0].toFixed(2)+','+(p[1]+bob).toFixed(2)).join(' '));
-    const at=(el,p)=>{el.setAttribute('cx',p[0].toFixed(2));el.setAttribute('cy',(p[1]+bob).toFixed(2));};
-    // the knee bends while the leg swings FORWARD (foot off the ground), and the leg is nearly straight while it pushes back
-    const leg=(k,phi)=>{const th=32*amp*Math.sin(phi)*D, flex=(8+64*amp*Math.max(0,Math.cos(phi))**1.4)*D;
-      const kn=[H[0]+5.6*Math.sin(th),H[1]+5.6*Math.cos(th)], ft=[kn[0]+5.6*Math.sin(th-flex),kn[1]+5.6*Math.cos(th-flex)];
-      put(g[k+'t'],[H,kn]);put(g[k+'s'],[kn,ft]);at(g[k+'c'],ft);};
-    const mix=(x,y)=>x+(y-x)*up;
-    const arm=(k,phi,lean)=>{const a=mix(-38*amp*Math.sin(phi),150+lean)*D, f=a+mix(75+15*amp*Math.sin(phi),15)*D,
-      el=[S[0]+4.2*Math.sin(a),S[1]+4.2*Math.cos(a)], hd=[el[0]+3.8*Math.sin(f),el[1]+3.8*Math.cos(f)];
-      put(g[k+'u'],[S,el]);put(g[k+'f'],[el,hd]);at(g[k+'h'],hd);};
-    leg('N',ph); leg('L',ph+Math.PI); arm('B',ph+Math.PI,4); arm('A',ph,-6);
-    g.live.querySelector('.hm').setAttribute('cy',(6.2+bob).toFixed(2));
-    g.live.querySelectorAll('path,text').forEach(e=>e.setAttribute('transform',`translate(0 ${bob.toFixed(2)})`));
-  }
-  const parts=svg=>{const g={live:svg.querySelector('.live')};['L','N'].forEach(k=>['t','s','c'].forEach(x=>g[k+x]=svg.querySelector('.'+k+x)));
-    ['A','B'].forEach(k=>['u','f','h'].forEach(x=>g[k+x]=svg.querySelector('.'+k+x)));return g;};
-  function runner(o,num){
-    const pl=(c,w,k)=>`<polyline class="${k}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const dot=(c,r,k)=>`<circle class="${k}" r="${r}" fill="${c}"/>`;
-    const limbs=(side,far)=>pl(far?o.pantsFar:o.pants,3.4,side+'t')+pl(far?o.skinFar:o.skin,2.6,side+'s')+dot(o.cleat,1.7,side+'c');
-    const arms=(side,far)=>pl(far?o.jerseyFar:o.jersey,3,side+'u')+pl(far?o.skinFar:o.skin,2.4,side+'f')+dot(o.glove,1.6,side+'h');
-    const frames=`<g class="live">${limbs('L',1)}${arms('A',1)}
-      <path d="M8.2 12.5c0-1.8 1.4-3 3.2-3h2.6c2 0 3.6 1.4 3.6 3.4l-.6 8.6c-.1 1.3-1.2 2.3-2.5 2.3h-3.8c-1.3 0-2.4-1-2.5-2.3z" fill="${o.jersey}"/>
-      <path d="M9.2 21.6h6.8l.3 3.4h-7.4z" fill="${o.pants}"/>
-      <text x="12.8" y="19.6" text-anchor="middle" font-size="6.2" font-weight="800" fill="${o.num||'#fff'}" font-family="DM Sans,Arial,sans-serif">${num}</text>
-      ${limbs('N',0)}${arms('B',0)}
-      <circle class="hm" cx="13" cy="6.2" r="5.2" fill="${o.helm}"/><path d="M15.6 4.6h3.4v3.6h-2.6" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.3"/>
-      <path d="M8.4 5.6h4.4" stroke="rgba(255,255,255,.55)" stroke-width="1.1" stroke-linecap="round"/></g>`;
-    return `<svg viewBox="0 0 24 36">${frames}</svg>`;
-  }
-  function qbFig(o){
-    // set to throw: ball cocked behind the helmet; after the throw the arm follows through
-    const legs=[['9.5,28.5','6.5,34'],['15,28.5','17,34']];
-    const pre=body(o,'12',[legs[0],legs[1],['17,15.5','19.5,14'],['8.5,10','10,5']]);
-    const post=body(o,'12',[legs[0],legs[1],['8.5,17','7.5,20.5'],['17.5,13','21,15.5']]);
-    return `<svg viewBox="0 0 24 36"><g class="fp-pre">${pre}<ellipse cx="10.4" cy="3.4" rx="2.6" ry="1.6" fill="var(--ball)"/></g><g class="fp-post">${post}</g></svg>`;
-  }
-  const US={num:'#0A1200',jersey:'var(--accent)',jerseyFar:'var(--accent-dk)',pants:'#F4EFE6',pantsFar:'#CFC8BC',skin:'var(--skin)',skinFar:'var(--skin-dk)',helm:'#262626',glove:'#F4EFE6',cleat:'#111'};
-  const THEM={jersey:'var(--opp)',jerseyFar:'var(--opp-dk)',pants:'#D9DED9',pantsFar:'#AEB5AF',skin:'var(--skin2)',skinFar:'var(--skin2-dk)',helm:'var(--opp-helm)',glove:'#E9ECE9',cleat:'#111'};
-  const QB_X=8, WR0=34, END=95; // percent of field width
-  function html(){
-    let lines='';
-    for(let y=10;y<=90;y+=10){const x=6+y*0.88;lines+=`<i class="fp-yl${y===50?' mid':''}" style="left:${x}%"></i><span class="fp-n" style="left:${x}%">${y}</span>`;}
-    return `<div class="fp" aria-hidden="true"><i class="fp-ez l"></i><i class="fp-ez r"></i>${lines}<i class="fp-los"></i>
-      <span class="fp-pl fp-qb">${qbFig(US)}</span>
-      <span class="fp-pl fp-df">${runner(THEM,'24')}</span>
-      <span class="fp-pl fp-wr">${runner(US,'80')}</span>
-      <i class="fp-sh"></i><span class="fp-bw">${ball}</span><span class="fp-td">TOUCHDOWN!</span></div>`;
+  // the throw, in time (ms from the start): elbow and hand of the throwing arm, the guide arm, the lean and the feet
+  const KEY=[
+    {t:0,e:[-2,-23],h:[4,-25],ge:[6,-27],gh:[10,-24],lean:0,ff:7,bf:[-6,0]},
+    {t:300,e:[-5,-33],h:[-9,-41],ge:[8,-31],gh:[15,-33],lean:-7,ff:7,bf:[-6,0]},
+    {t:520,e:[-4,-35],h:[-8,-43],ge:[8,-30],gh:[14,-32],lean:-8,ff:11,bf:[-6,0]},
+    {t:640,e:[5,-37],h:[12,-41],ge:[5,-25],gh:[2,-20],lean:6,ff:12,bf:[-7,-1]},
+    {t:900,e:[8,-27],h:[6,-17],ge:[4,-24],gh:[0,-19],lean:10,ff:12,bf:[-9,-4]},
+    {t:1500,e:[6,-24],h:[10,-21],ge:[5,-25],gh:[8,-21],lean:2,ff:11,bf:[-7,0]}];
+  const REL=640, sm=x=>x*x*(3-2*x);
+  const pose=t=>{let i=0;while(i<KEY.length-2&&t>=KEY[i+1].t)i++;const A=KEY[i],B=KEY[i+1],k=sm(clamp((t-A.t)/(B.t-A.t)));
+    const m=(a,b)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],n=(a,b)=>a+(b-a)*k;
+    return {e:m(A.e,B.e),h:m(A.h,B.h),ge:m(A.ge,B.ge),gh:m(A.gh,B.gh),lean:n(A.lean,B.lean),ff:n(A.ff,B.ff),bf:m(A.bf,B.bf)};};
+  const rot=(q,lean)=>{const r=lean*D,x=q[0],y=q[1]+12;return [x*Math.cos(r)-y*Math.sin(r),x*Math.sin(r)+y*Math.cos(r)-12];};
+  // a running figure: two-part legs and arms from one stride phase; up = hands raised for the catch
+  function limbs(ph,amp,up){
+    const leg=f=>{const th=34*amp*Math.sin(f)*D,bend=(10+70*amp*Math.max(0,Math.cos(f)))*D,H=[0,-13],k=[H[0]+7.5*Math.sin(th),H[1]+7.5*Math.cos(th)];
+      return P([H,k,[k[0]+7.5*Math.sin(th-bend),k[1]+7.5*Math.cos(th-bend)]]);};
+    const arm=f=>{const a=(-40*amp*Math.sin(f)*(1-up)+165*up)*D,S=[0,-29],e=[S[0]+6*Math.sin(a),S[1]+6*Math.cos(a)],b=a+(80*(1-up)+10*up)*D;
+      return P([S,e,[e[0]+5.5*Math.sin(b),e[1]+5.5*Math.cos(b)]]);};
+    return {ln:leg(ph),lf:leg(ph+Math.PI),an:arm(ph+Math.PI),af:arm(ph)};
   }
   // mount into el. opts.pct: real progress (0-100) or undefined to creep on its own.
   function mount(el,{msg='',sub='',pct}={}){
-    el.innerHTML=`<div class="fc-load" role="status" aria-live="polite">${html()}<b></b><small></small><span class="fp-yd"></span></div>`;
-    const root=el.firstElementChild, f=root.querySelector('.fp'), q=s=>f.querySelector(s);
-    const wr=q('.fp-wr'), df=q('.fp-df'), gW=parts(wr.querySelector('svg')), gD=parts(df.querySelector('svg'));
-    const bw=q('.fp-bw'), sh=q('.fp-sh'), los=q('.fp-los'), qb=q('.fp-qb'), yd=root.querySelector('.fp-yd');
-    const st={target:pct==null?null:pct, shown:0, t0:performance.now(), done:false, raf:0, auto:pct==null, fin:null, caught:null};
-    let last=performance.now(), phW=0, phD=1.3;
+    const id='fx'+(++N);
+    el.innerHTML=`<div class="fc-load" role="status" aria-live="polite">${svg(id)}<b></b><small></small><span class="fp-yd"></span></div>`;
+    const root=el.firstElementChild, f=root.querySelector('svg'), q=s=>f.querySelector(s), A=(e,k,v)=>e.setAttribute(k,v);
+    const qb={lb:q('.qb-lb'),lf:q('.qb-lf'),up:q('.qb-up'),ag:q('.qb-ag'),at:q('.qb-at')};
+    const fig=k=>({g:q('.'+k),sh:q('.'+k+'-sh'),ln:q('.'+k+'-ln'),lf:q('.'+k+'-lf'),an:q('.'+k+'-an'),af:q('.'+k+'-af')});
+    const WR=fig('wr'),DF=fig('df'),ball=q('.fx-ball'),bs=q('.fx-bs'),t1=q('.fx-t1'),t2=q('.fx-t2'),fd=q('.fx-fd'),ez=q('.fx-ez'),td=q('.fx-td'),conf=[...f.querySelectorAll('.fx-c')],yd=root.querySelector('.fp-yd');
+    const st={target:pct==null?null:pct,shown:0,t0:performance.now(),done:false,raf:0,auto:pct==null,fin:null,caught:null,pRel:null};
+    let last=performance.now();
     root.querySelector('b').textContent=msg; root.querySelector('small').textContent=sub;
-    los.style.left=QB_X+3+'%'; qb.style.left=QB_X+'%';
-    setTimeout(()=>qb.classList.add('threw'),150);
-    gait(gW,phW); gait(gD,phD);
     const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
     function frame(now){
       if(!f.isConnected){ st.dead=true; st.cb&&finish(); return; }
-      const dt=Math.min(.05,(now-last)/1000); last=now;
+      const dt=Math.min(.05,(now-last)/1000); last=now; const t=now-st.t0;
       // 1) how far the play is
       if(st.done&&!st.fin) st.fin={from:st.shown,t:now,dur:Math.min(1300,600+14*(100-st.shown))};  // glide in, never jump
-      if(st.fin){ const t=Math.min(1,(now-st.fin.t)/st.fin.dur); st.shown=st.fin.from+(100-st.fin.from)*ease(t); }
-      else { const tgt=st.auto?92*(1-Math.exp(-(now-st.t0)/5200)):st.target; st.shown+=Math.max(0,tgt-st.shown)*(1-Math.exp(-dt*5)); }
-      const p=Math.min(1,st.shown/100), W=f.clientWidth, H=f.clientHeight, pw=wr.clientWidth, ph=wr.clientHeight;
-      if(p>=1&&!st.caught){ st.caught=now; f.classList.add('done'); }
-      const since=st.caught?(now-st.caught)/1000:0;
-      // 2) players: sprint, reach up for the ball near the end, then slow down and celebrate after the catch
-      const amp=st.caught?Math.exp(-since*3.2):1, up=st.caught?1:Math.max(0,Math.min(1,(p-.86)/.12));
-      phW+=dt*2*Math.PI*2.3*amp; phD+=dt*2*Math.PI*2.15*amp;
-      gait(gW,phW,amp,ease(up)); gait(gD,phD,amp,0);
-      const rx=WR0+(END-WR0)*p, hop=st.caught&&since>.15&&since<.65?Math.sin((since-.15)/.5*Math.PI)*ph*.2:0;
-      wr.style.left=rx+'%'; wr.style.translate=`0 ${-hop}px`; df.style.left=Math.max(QB_X+6,rx-7)+'%';
-      // 3) ball: one long arc from the QB's hand that comes down into the receiver's hands
-      const yHands=H*.83-ph+ph*(5.4/36)-ph*.07, xHands=d=>W*(WR0+(END-WR0)*d)/100+pw*(2.3/24);
-      const bxAt=d=>{const x0=W*QB_X/100+pw*.1, x1=xHands(1); return x0+(x1-x0)*d;};
-      const byAt=d=>H*.45+(yHands-H*.45)*d-Math.sin(Math.PI*d)*H*.3;
-      let bx=bxAt(p), by=byAt(p), ang=Math.atan2(byAt(Math.min(1,p+.002))-by,bxAt(Math.min(1,p+.002))-bx)*180/Math.PI;
-      if(st.caught){ bx=xHands(1); by=yHands-hop; ang=-20; }
-      bw.style.transform=`translate(${bx-bw.clientWidth/2}px,${by-bw.clientHeight/2}px) rotate(${ang}deg)`;
-      const lift=Math.max(0,(H*.83-by)/(H*.83)); sh.style.left=(bx/W*100)+'%'; sh.style.opacity=(.4-.25*lift).toFixed(2);
-      yd.textContent=`${Math.round(st.shown)} yards · ${Math.round(st.shown)}%`;
-      if(st.caught&&since>.75&&st.cb) finish();
-      if(st.caught&&since>1.6){ st.dead=true; return; }   // settled: stop drawing
+      if(st.fin){ const k=Math.min(1,(now-st.fin.t)/st.fin.dur); st.shown=st.fin.from+(100-st.fin.from)*ease(k); }
+      else { const tgt=st.auto?92*(1-Math.exp(-t/5200)):st.target; st.shown+=Math.max(0,tgt-st.shown)*(1-Math.exp(-dt*5)); }
+      const p=Math.min(1,st.shown/100);
+      if(p>=1&&!st.caught&&t>REL){ st.caught=now; }
+      const s=st.caught?(now-st.caught)/1000:0, caught=!!st.caught;
+      // 2) the quarterback's throw
+      const ps=pose(t);
+      A(qb.at,'points',P([[2,-29],ps.e,ps.h]));A(qb.ag,'points',P([[0,-29],ps.ge,ps.gh]));A(qb.up,'transform',`rotate(${ps.lean.toFixed(1)} 0 -12)`);
+      A(qb.lf,'points',P([[1,-12],[ps.ff*.55,-6],[ps.ff,0]]));A(qb.lb,'points',P([[-1,-12],[ps.bf[0]*.5,-6],ps.bf]));
+      // 3) receiver and defender: sprint, reach up for the ball near the end, jump with it after the catch
+      const amp=caught?Math.exp(-s*3):1, ph=t/1000*2*Math.PI*2.4, up=caught?1:clamp((p-.84)/.12), jump=caught&&s<.5?Math.sin(s/.5*Math.PI)*9:0;
+      const wrX=112+206*p, put=(F,x,y,sc,L)=>{A(F.g,'transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${sc})`);A(F.ln,'points',L.ln);A(F.lf,'points',L.lf);A(F.an,'points',L.an);A(F.af,'points',L.af);};
+      put(WR,wrX,112-1.2*amp*Math.abs(Math.sin(ph))-jump,1.25,limbs(ph,amp,up)); A(WR.sh,'cy',(2+jump/1.25).toFixed(1));
+      put(DF,Math.max(70,wrX-26),104-1.2*amp*Math.abs(Math.sin(ph*.95+1.4)),1.1,limbs(ph*.95+1.4,amp*.95,0));
+      // 4) the ball: in the hand until the release, then one arc into the receiver's hands as the work finishes
+      if(st.pRel==null&&t>=REL) st.pRel=Math.min(.9,p);
+      const r=rot(KEY[3].h,KEY[3].lean), rel=[42+r[0]*1.25,112+r[1]*1.25];
+      const arc=k=>{const a=1-k;return [a*a*rel[0]+2*a*k*190+k*k*321,a*a*rel[1]+2*a*k*-50+k*k*64];};
+      const u=x=>st.pRel==null?0:clamp((x-st.pRel)/(1-st.pRel)), fly=st.pRel!=null&&!caught;
+      let [bx,by]=arc(u(p)), [nx,ny]=arc(Math.min(1,u(p)+.01)), ba=Math.atan2(ny-by,nx-bx)/D;
+      if(st.pRel==null){ const h=rot(ps.h,ps.lean); bx=42+h[0]*1.25+2; by=112+h[1]*1.25-1; ba=-30+ps.lean; }
+      if(caught){ bx=321; by=64-jump*1.25; ba=-20; }
+      A(ball,'transform',`translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${ba.toFixed(0)})`);
+      const [x1,y1]=arc(Math.max(0,u(p)-.03)), [x2,y2]=arc(Math.max(0,u(p)-.06));
+      A(t1,'cx',x1.toFixed(1));A(t1,'cy',y1.toFixed(1));A(t1,'opacity',fly?.5:0);A(t2,'cx',x2.toFixed(1));A(t2,'cy',y2.toFixed(1));A(t2,'opacity',fly?.25:0);
+      const lift=clamp((118-by)/118); A(bs,'cx',bx.toFixed(1));A(bs,'rx',(3+5*(1-lift)).toFixed(1));A(bs,'opacity',(.12+.25*(1-lift)).toFixed(2));
+      // 5) the first-down line moves every ten yards; touchdown: the end zone flashes, confetti and the call
+      A(fd,'x',Math.min(298,24+27.6*Math.max(1,Math.ceil(p*10))).toFixed(1));
+      A(ez,'opacity',caught?(.75+.25*Math.cos(s*10)*Math.exp(-s*2)).toFixed(2):.62);
+      const pop=caught?Math.min(1,s/.2):0;
+      A(td,'opacity',pop.toFixed(2));A(td,'transform',`translate(156 44) scale(${(.55+.45*(1-Math.pow(1-pop,3))+(caught?.05*Math.sin(s*9)*Math.exp(-s*2):0)).toFixed(3)}) rotate(-4)`);
+      conf.forEach((c,i)=>{ if(!caught){A(c,'opacity',0);return;} const a=(-160+i*11)*D,v=70+(i*37)%50;
+        A(c,'transform',`translate(${(300+Math.cos(a)*v*s).toFixed(1)} ${(60+Math.sin(a)*v*s+90*s*s).toFixed(1)}) rotate(${(i*47+s*520).toFixed(0)})`);A(c,'opacity',Math.max(0,1-s/1.8).toFixed(2)); });
+      const n=Math.round(st.shown); yd.textContent=caught?'Touchdown · 100%':`${n} ${n===1?'yard':'yards'} · ${n}%`;
+      if(caught&&s>.75&&st.cb) finish();
+      if(caught&&s>1.9){ st.dead=true; return; }   // settled: stop drawing
       st.raf=requestAnimationFrame(frame);
     }
     function finish(){ const c=st.cb; st.cb=null; clearTimeout(st.cbT); c&&c(); }
@@ -4383,7 +4378,7 @@ const FP=(()=>{
     return {
       set({msg:m,sub:s,pct:p}={}){ if(m!=null) root.querySelector('b').textContent=m; if(s!=null) root.querySelector('small').textContent=s;
         if(p!=null){st.auto=false; st.target=Math.max(st.target||0,Math.min(99,p));} },
-      done(m,cb){ if(m) root.querySelector('b').textContent=m; st.done=true; if(cb){ st.cb=cb; st.cbT=setTimeout(finish,2600); } if(st.dead||!f.isConnected) finish(); },
+      done(m,cb){ if(m) root.querySelector('b').textContent=m; st.done=true; if(cb){ st.cb=cb; st.cbT=setTimeout(finish,3200); } if(st.dead||!f.isConnected) finish(); },
       alive(){ return !st.dead&&f.isConnected&&!st.done; },
       stop(){ cancelAnimationFrame(st.raf); }
     };
