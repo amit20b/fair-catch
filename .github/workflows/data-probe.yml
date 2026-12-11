@@ -1,6 +1,7 @@
 name: Data probe
-# Manual only. Downloads public data used to design new features (FantasyCalc values with picks,
-# API headers of other fantasy platforms) and pushes it to the separate branch probe-data. Changes nothing on the site.
+# Manual only. Downloads public data used to design new features (draft picks on MyFantasyLeague and
+# Fleaflicker, the ESPN league activity feed, basketball leagues) and pushes it to the separate branch
+# probe-data. Changes nothing on the site.
 on:
   workflow_dispatch:
 permissions:
@@ -9,15 +10,11 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Download
         run: |
           mkdir out && cd out
-          E=https://lm-api-reads.fantasy.espn.com/apps/fantasy/ffl/seasons/2026/segments/0/leagues
-          for id in 1 2 3 4 5 100 1000 10000; do
-            c=$(curl -s -o b_$id.txt -w "%{http_code}" -H "Accept: application/json" -H "User-Agent: FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)" "$E/$id?view=mSettings")
-            echo "$id $c $(head -c 160 b_$id.txt)" >> espn.txt
-          done
-          cat espn.txt
+          python3 ../scripts/claude/probe.py
       - name: Save to branch probe-data
         run: |
           cd out
