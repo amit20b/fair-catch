@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cmuZuh+FneMzmz36E5weUrKVLicj4KrbbzWFlZqbCwU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SCm9jgT/jazcRqyB5eqpPkONyeAkO3B/c4vJIAp8614=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1157,6 +1157,10 @@ html.sheet-lock body{position:fixed;left:0;right:0;width:100%}
 .sd-pts{display:block;color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.4}
 .sd-no b{color:var(--lose);display:block;margin-bottom:4px;font-size:16px}
 .sd-msg{margin:10px 0 0}
+.sd-more{margin-top:2px}.sd-more summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:700;font-size:14px;padding:6px 0}
+.sd-more summary::-webkit-details-marker{display:none}.sd-more summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.sd-more[open] summary::after{transform:rotate(-135deg) translateY(-1px)}.sd-more[open] .sm-c,.sd-more:not([open]) .sm-o{display:none}
+.sd-more>.sd-ways>li:first-child{border-top:1px dashed var(--line);padding-top:10px}
 .od-list li{grid-template-columns:minmax(0,1fr) auto auto auto!important;display:grid;align-items:center;gap:10px}
 .od-c{display:flex;flex-direction:column;align-items:flex-end;min-width:52px}.od-c small{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.od-c.ch b{color:var(--accent)}
 .hm-odds{display:block;margin-top:2px}.hm-odds b{color:var(--accent)}
@@ -3972,6 +3976,9 @@ function seedBox(){
       :mask===6?`${who} win${s3} at least once (vs ${op} or the median)`:mask===3?`${who} lose${s3} at least once (vs ${op} or the median)`:`${who} go${me?'':'es'} 2-0 or 0-2`;
     const p=D.tv[t].reduce((a,c,v)=>a+((mask>>v)&1?c:0),0)/D.N;
     return `<li class="${me?'me':''}"><span>${esc(txt)}</span><small class="num">${pc(p)} likely</small></li>`;};
+  const more=(n,inner)=>`<details class="sd-more"><summary><span class="sm-c">${n}</span><span class="sm-o">Show less</span></summary>${inner}</details>`;
+  const wayList=W=>{const li=x=>`<li>${x.items.length?`<ul class="sd-req">${x.items.join('')}</ul>`:''}${x.pts}</li>`, rest=W.slice(1,6);
+    return `<ol class="sd-ways">${li(W[0])}</ol>${rest.length?more(rest.length===1?'See 1 more way':`See ${rest.length} more ways`,`<ol class="sd-ways" start="2">${rest.map(li).join('')}</ol>${W.length>6?`<p class="note" style="text-align:left">${W.length-6} more ways, less likely.</p>`:''}`):''}`;};
   let body='';
   if(!D.left.length) body=`<p class="sd-msg">The regular season is over.</p>`;
   if(N.none){
@@ -3986,12 +3993,12 @@ function seedBox(){
     body=`<div class="sd-top"><b>Finish ${ordn(S)}</b><span class="tag win num">${pc(N.p)} chance</span></div>
       ${N.must.length?`<h4 class="sd-h">Has to happen</h4><ul class="sd-req">${ord(N.must.map(x=>x.t)).map(t=>tline(t,N.A[t])).join('')}</ul>`:''}
       ${one?`<p class="sd-msg">${N.must.length?'That is all it takes. The other results do not matter for this spot.':`You finish ${ordn(S)} whatever happens this week.`}</p>${W[0].pts}`
-        :`<h4 class="sd-h">${N.must.length?'And one of these':'One of these'}</h4><ol class="sd-ways">${shown.map(x=>`<li>${x.items.length?`<ul class="sd-req">${x.items.join('')}</ul>`:''}${x.pts}</li>`).join('')}</ol>${W.length>4?`<p class="note" style="text-align:left">${W.length-4} more ways, less likely.</p>`:''}`}
+        :`<h4 class="sd-h">${N.must.length?'And one of these':'One of these'}</h4>${wayList(W)}`}
       <p class="note" style="text-align:left">Your league has a median game: every week also counts a win for scoring in the top half of the league.</p>`;
   } else if(N.mc){
     body=`<div class="sd-top"><b>Finish ${ordn(S)}</b><span class="tag win num">${pc(N.p)} chance</span></div>
       ${N.must.length?`<h4 class="sd-h">Needed in almost every case</h4><ul class="sd-req">${N.must.map(x=>res(D.left[x.i],x.b)).join('')}</ul>`:''}
-      ${N.helps.length?`<h4 class="sd-h">Helps a lot</h4><ul class="sd-req">${N.helps.slice(0,8).map(x=>res(D.left[x.i],x.b)).join('')}</ul>`:''}
+      ${N.helps.length?`<h4 class="sd-h">Helps a lot</h4><ul class="sd-req">${N.helps.slice(0,3).map(x=>res(D.left[x.i],x.b)).join('')}</ul>${N.helps.length>3?more(`See ${Math.min(5,N.helps.length-3)} more`,`<ul class="sd-req" style="margin-top:7px">${N.helps.slice(3,8).map(x=>res(D.left[x.i],x.b)).join('')}</ul>`):''}`:''}
       ${!N.must.length&&!N.helps.length?'<p class="sd-msg">No single game decides it. It comes down to many results together.</p>':''}
       <p class="note" style="text-align:left">With ${D.left.length} games left there are too many combinations to list, so this comes from ${D.N.toLocaleString()} played-out seasons.</p>`;
   } else {
@@ -4005,7 +4012,7 @@ function seedBox(){
     body=`<div class="sd-top"><b>Finish ${ordn(S)}</b><span class="tag win num">${pc(N.p)} chance</span></div>
       ${N.must.length?`<h4 class="sd-h">Has to happen</h4><ul class="sd-req">${N.must.slice().sort((x,y)=>mine(y.i)-mine(x.i)).map(x=>res(D.left[x.i],x.b)).join('')}</ul>`:''}
       ${free&&!W[0].items.length?`<p class="sd-msg">${N.must.length?'That is all it takes. The other games do not matter for this spot.':`You finish ${ordn(S)} whatever happens in the games.`}</p>${W[0].pts}`
-        :`<h4 class="sd-h">${N.must.length?'And one of these':'One of these'}</h4><ol class="sd-ways">${shown.map(x=>`<li>${x.items.length?`<ul class="sd-req">${x.items.join('')}</ul>`:''}${x.pts}</li>`).join('')}</ol>${W.length>4?`<p class="note" style="text-align:left">${W.length-4} more ways, less likely.</p>`:''}`}`;
+        :`<h4 class="sd-h">${N.must.length?'And one of these':'One of these'}</h4>${wayList(W)}`}`;
   }
   return `<div class="box" id="odSeed"><h3>Where you finish</h3>
     <p class="muted" style="margin:0 0 4px">Pick a spot to see what has to happen ${wkTxt?`in ${wkTxt} `:''}for you to finish there.</p>
