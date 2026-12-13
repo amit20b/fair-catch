@@ -2,7 +2,8 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SQec7eyw2BpSZOXegItIfRhH3gnAIaTPpTXUBRzgkEY=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="fc-build" content="dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sUnShJYvEO/yUVdTcCLshx5VLJWfuzrV1VtQh2hz1Zo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -6413,16 +6414,23 @@ if('serviceWorker' in navigator&&location.protocol==='https:'&&!OWNER_BUILD&&FC_
   ['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{LAST_TOUCH=Date.now();},{passive:true}));
   const quiet=()=>{if(document.documentElement.classList.contains('sheet-lock'))return false;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;return Date.now()-LAST_TOUCH>3500;};
   const apply=()=>{try{const lg=inLeagueCtx(),cT=lg?TF:T,lT=lg?T:TL;sessionStorage.setItem('faircatch-resume',JSON.stringify({t:Date.now(),m:mtab,ls:LSUB,lg:LEAGUE?LEAGUE.id:null,p:PARTNER,y:window.scrollY,F:cT&&!cT.example?{A:names(cT.A),B:names(cT.B)}:null,L:lT?{A:names(lT.A),B:names(lT.B)}:null}));}catch(e){} location.reload();};
-  navigator.serviceWorker.addEventListener('message',e=>{
-    if(!e.data||e.data.type!=='fc-updated'||UPD) return; UPD=true;
+  // no button to tap: it waits until you pause, then refreshes and puts you back where you were
+  const onUpd=()=>{if(UPD) return; UPD=true;
     if(document.hidden||quiet()) return apply();
-    // no button to tap: it just waits until you pause, then refreshes and puts you back where you were
-    const iv=setInterval(()=>{if(quiet()){clearInterval(iv);apply();}},1000);
-  });
-  // coming back to the app after a while: check for a newer version right away
+    const iv=setInterval(()=>{if(quiet()){clearInterval(iv);apply();}},700);};
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='fc-updated')onUpd();});
+  // which version is live: a tiny file published with every update, checked every minute while the app is on screen,
+  // and right away when it comes back to the screen (so an open app picks up a new version within about a minute)
+  const BUILD=(document.querySelector('meta[name="fc-build"]')||{}).content||'dev';
+  const verCheck=()=>{if(BUILD==='dev'||UPD||document.hidden) return;
+    fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.build||j.build===BUILD) return;
+      // never reload over and over if the new page is not out everywhere yet
+      try{const k='fc-upd-'+j.build,n=+(sessionStorage.getItem(k)||0);if(n>=2) return;sessionStorage.setItem(k,String(n+1));}catch(e){}
+      onUpd();}).catch(()=>{});};
+  setTimeout(verCheck,5000); setInterval(verCheck,60000); addEventListener('focus',verCheck); addEventListener('online',verCheck);
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){HID_AT=Date.now(); if(UPD) apply(); return;}
-    if(HID_AT&&Date.now()-HID_AT>60000&&navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({type:'fc-check'});
+    verCheck();
     try{navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});}catch(e){}
   });
 }

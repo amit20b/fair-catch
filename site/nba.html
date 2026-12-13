@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Be0fvIK7/AZYeT2xcbL52n6p6gyNSIJx9tcrv7wWqhg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="fc-build" content="dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yMo8Ykubt423Ru1SMMVcA6d3RmSQhKEfalLZ5nEyQ5o='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1041,6 +1042,22 @@ document.addEventListener('click',function(e){var pf=$('#plusFab');if(pf&&pf.cla
 $$('#plusFab [data-pf]').forEach(function(b){b.onclick=function(){var k=b.dataset.pf;
   if(k==='give'||k==='get')openPicker(k);else if(k==='ex'){var r=VAL.rank;S.give=[r[0].id];S.get=[r[5].id,r[14].id];JUST=r[5].id;renderTrade()}
   else if(k==='share'){var s=$('#shr');if(s)s.click();else{toast('Add players on both sides first');shake($('#pfBtn'))}}}});
+// a newer version is out: a tiny file says which version is live, checked every minute while the page is on screen and
+// when it comes back. The page then refreshes at a quiet moment (or while hidden) and comes back with the same trade.
+var BUILD=(document.querySelector('meta[name="fc-build"]')||{}).content||'dev', UPD=false, LAST_TOUCH=Date.now();
+['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){addEventListener(ev,function(){LAST_TOUCH=Date.now()},{passive:true})});
+function quietNow(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;if(document.body.classList.contains('lock'))return false;return Date.now()-LAST_TOUCH>3500}
+function applyUpd(){try{sessionStorage.setItem('fcb-resume',JSON.stringify({t:Date.now(),give:S.give,get:S.get,gpk:S.gpk,tpk:S.tpk,tab:S.tab,y:scrollY}))}catch(e){}location.reload()}
+function onUpd(){if(UPD)return;UPD=true;if(document.hidden||quietNow())return applyUpd();var iv=setInterval(function(){if(quietNow()){clearInterval(iv);applyUpd()}},700)}
+function resumeBack(){try{var r=JSON.parse(sessionStorage.getItem('fcb-resume')||'null');sessionStorage.removeItem('fcb-resume');if(!r||Date.now()-r.t>120000)return;
+  S.give=(r.give||[]).filter(function(id){return IDX[id]});S.get=(r.get||[]).filter(function(id){return IDX[id]});S.gpk=r.gpk||[];S.tpk=r.tpk||[];if(r.tab)S.tab=r.tab;
+  setTimeout(function(){scrollTo(0,r.y||0)},60)}catch(e){}}
+function verCheck(){if(BUILD==='dev'||UPD||document.hidden)return;
+  fetch('version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.build||j.build===BUILD)return;
+    try{var k='fcb-upd-'+j.build,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,String(n+1))}catch(e){}onUpd()}).catch(function(){})}
+setTimeout(verCheck,5000);setInterval(verCheck,60000);addEventListener('focus',verCheck);addEventListener('online',verCheck);
+document.addEventListener('visibilitychange',function(){if(document.hidden){if(UPD)applyUpd();return}verCheck()});
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.type==='fc-updated')onUpd()})}catch(e){}
 // start: the values kept on this device show at once (no "Loading" flash, so switching sport is seamless); the newest from the network replace them when they changed
 var STARTED=false, VK='fcb-vals', VTXT=null;
 function setVals(d){D=d;Object.keys(ST).forEach(function(k){delete ST[k]});d.stats.forEach(function(k,i){ST[k]=i});
@@ -1048,7 +1065,7 @@ function setVals(d){D=d;Object.keys(ST).forEach(function(k){delete ST[k]});d.sta
   $('#dUpd').textContent='Values updated '+new Date(d.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · ';}
 function start(d){setVals(d);if(STARTED){refresh();return}STARTED=true;
   var h=(location.hash||'').slice(1);if(['trade','rank','league'].indexOf(h)>=0)S.tab=h;
-  compute();posRanks();readTradeUrl();
+  compute();posRanks();if(!readTradeUrl())resumeBack();
   var sl=ls.get('league');if(sl&&sl.plat)xReload(sl);else if(sl&&sl.id)loadLeague(sl.id,sl.uid);
   refresh();watchNews();}
 try{VTXT=localStorage.getItem(VK);var vc=VTXT&&JSON.parse(VTXT);if(vc&&vc.players&&vc.stats&&vc.date)start(vc);else VTXT=null;}catch(e){VTXT=null;}

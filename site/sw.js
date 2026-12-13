@@ -21,7 +21,7 @@ self.addEventListener('message', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
-  if (/admin\.html$/.test(url.pathname) || url.pathname.endsWith('/sw.js')) return;
+  if (/admin\.html$/.test(url.pathname) || url.pathname.endsWith('/sw.js') || url.pathname.endsWith('/version.json')) return;
   const page = req.mode === 'navigate';
   const key = page ? url.origin + url.pathname : req;
   // the page itself: newest from the network first (up to 4 seconds), the stored copy only when offline or slow
