@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-plA1BYmTbkMUtmzClWikMunKB+OphCpx3XnCjAAFo0w='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Uzl+YAkbCn2LL43k2XShn6RSPBE1W9PfaPHpTTml/vU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1127,7 +1127,7 @@ fetch('nba/values.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;re
     var st=history.state||{};return st.spFrom===to?'back':'';};
   // tell the service worker that the next page load is this switch, so it opens the stored copy at once and refreshes it in the background
   var hint=function(url,done){var sw=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!sw||typeof MessageChannel==='undefined')return done();
-    try{var ch=new MessageChannel();ch.port1.onmessage=function(){done();};sw.postMessage({type:'fc-fast',url:url},[ch.port2]);}catch(e){done();}};
+    try{var ch=new MessageChannel();ch.port1.onmessage=function(){done();};sw.postMessage({type:'fc-fast',url:url,build:(document.querySelector('meta[name="fc-build"]')||{}).content||''},[ch.port2]);}catch(e){done();}};
   links.forEach(function(a){
     a.addEventListener('click',function(e){
       if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0) return;

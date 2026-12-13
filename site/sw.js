@@ -15,7 +15,7 @@ const stamp = (r) => r && (r.headers.get('etag') || r.headers.get('last-modified
 const FAST = new Map();
 self.addEventListener('message', (e) => {
   if (!e.data || e.data.type !== 'fc-fast') return;
-  try { const u = new URL(e.data.url, self.registration.scope); if (u.origin === location.origin) FAST.set(u.pathname, Date.now()); } catch (err) {}
+  try { const u = new URL(e.data.url, self.registration.scope); if (u.origin === location.origin) FAST.set(u.pathname, { t: Date.now(), build: String(e.data.build || '') }); } catch (err) {}
   if (e.ports && e.ports[0]) e.ports[0].postMessage(1);
 });
 self.addEventListener('fetch', (e) => {
@@ -29,10 +29,12 @@ self.addEventListener('fetch', (e) => {
     const asked = FAST.get(url.pathname); if (asked) FAST.delete(url.pathname);
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
-      // switching between football and basketball: open the stored copy at once (if it is from the last 12 hours) and refresh it in the background
-      if (asked && Date.now() - asked < 6000) {
-        const hit = await cache.match(key, { ignoreSearch: true });
+      // switching between football and basketball: open the stored copy at once (only if it is the same version as the page
+      // the switch came from, so an old copy never shows up) and refresh it in the background
+      if (asked && Date.now() - asked.t < 6000) {
+        let hit = await cache.match(key, { ignoreSearch: true });
         const age = hit ? Date.now() - Date.parse(hit.headers.get('date') || '') : NaN;
+        if (hit && asked.build) { const m = /name="fc-build" content="([^"]*)"/.exec((await hit.clone().text()).slice(0, 6000)); if (!m || m[1] !== asked.build) hit = null; }
         if (hit && age >= -6e4 && age < 12 * 3600e3) {
           e.waitUntil(fetch(url.origin + url.pathname, { cache: 'no-cache', credentials: 'same-origin' }).then(async (res) => {
             if (!res || !res.ok || res.type !== 'basic') return;
