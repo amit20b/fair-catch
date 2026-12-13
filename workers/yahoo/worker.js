@@ -36,6 +36,7 @@
      GET  /api/<fantasy path>       read-only Yahoo Fantasy API, e.g. /api/users;use_login=1/games;game_keys=nfl/leagues
    Other platforms (public league data, read-only, same short shape as ESPN):
      GET  /espn/league?id=&season=&sport=nba   GET  /espn/roster (the rosters, passed through)   GET  /mfl/league?id=&season=   GET  /ff/league?id=   GET  /ff/picks?id=  (draft picks each team owns)
+     GET  /fx/raw?m=getLeagueInfo|getTeamRosters|getStandings|getDraftPicks|getLeagues&id=  (Fantrax's published API, passed through)
 */
 const APP_ORIGINS = ['https://amit20b.github.io', 'https://faircatch.com', 'https://www.faircatch.com'];
 const DEFAULT_RETURN = 'https://amit20b.github.io/fair-catch/';
@@ -227,6 +228,26 @@ async function espnTrades(base, d, out, nba) {
     return { id: t.id, ts: t.ts, picks: false, sides: rids.map((rid, k) => ({ rid, got: got(rid), gave: got(rids[1 - k]), pk: [] })) };
   }).filter(Boolean);
 }
+/* Fantrax: its published API (fxea, read-only, no sign-in) passed through as it comes (some answers are large, so
+   they are not read here). The league's own calls are kept 5 minutes; the list of a user's leagues (found with the
+   Secret ID from their Fantrax profile) is never kept. */
+const FX_METHODS = new Set(['getLeagueInfo', 'getTeamRosters', 'getStandings', 'getDraftPicks', 'getLeagues']);
+async function fxRoute(req, url) {
+  if (req.method !== 'GET') return json(req, { error: 'not allowed' }, 405);
+  const m = url.searchParams.get('m') || '', id = (url.searchParams.get('id') || '').toLowerCase();
+  if (!FX_METHODS.has(m) || !/^[a-z0-9]{8,32}$/.test(id)) return json(req, { error: 'Paste your Fantrax league link or ID.' }, 400);
+  const q = m === 'getLeagues' ? 'userSecretId=' + id : 'leagueId=' + id;
+  const keep = m !== 'getLeagues', ck = new Request('https://cache.fair-catch.invalid/fx1/' + m + '/' + id), cache = caches.default;
+  let raw = keep ? await cache.match(ck) : null;
+  if (!raw) {
+    const r = await fetch('https://www.fantrax.com/fxea/general/' + m + '?' + q, { headers: UA });
+    if (!r.ok) return json(req, { error: 'Fantrax answered ' + r.status }, 502);
+    raw = new Response(r.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=300' } });
+    if (keep) await cache.put(ck, raw.clone());
+  }
+  return new Response(raw.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...cors(req) } });
+}
+
 async function espnRoute(req, env, url) {
   if (req.method !== 'GET') return json(req, { error: 'not allowed' }, 405);
   const id = (url.searchParams.get('id') || '').replace(/\D/g, '').slice(0, 12);
@@ -747,13 +768,17 @@ export default {
       } catch (e) { return Response.redirect(back + '#fc_err=' + encodeURIComponent('Could not confirm right now. Try the link again.'), 302); }
     }
 
-    if ((url.pathname === '/refresh' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/') || url.pathname.startsWith('/stats/') || url.pathname.startsWith('/admin/') || url.pathname.startsWith('/espn/') || url.pathname.startsWith('/mfl/') || url.pathname.startsWith('/ff/')) && !fromApp(req)) { console.warn('blocked: origin not allowed', req.headers.get('Origin') || 'none'); return json(req, { error: 'not allowed' }, 403); }
+    if ((url.pathname === '/refresh' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/') || url.pathname.startsWith('/stats/') || url.pathname.startsWith('/admin/') || url.pathname.startsWith('/espn/') || url.pathname.startsWith('/mfl/') || url.pathname.startsWith('/ff/') || url.pathname.startsWith('/fx/')) && !fromApp(req)) { console.warn('blocked: origin not allowed', req.headers.get('Origin') || 'none'); return json(req, { error: 'not allowed' }, 403); }
     if (await tooMany(req, env)) { console.warn('rate limited'); return json(req, { error: 'too many requests, try again in a minute' }, 429); }
 
 
     if (url.pathname === '/espn/league' || url.pathname === '/espn/roster') {
       try { return await espnRoute(req, env, url); }
       catch (e) { console.warn('espn error', e && e.message); return json(req, { error: 'Could not reach ESPN right now.' }, 502); }
+    }
+    if (url.pathname === '/fx/raw') {
+      try { return await fxRoute(req, url); }
+      catch (e) { console.warn('fantrax error', e && e.message); return json(req, { error: 'Could not reach Fantrax right now.' }, 502); }
     }
     if (url.pathname === '/mfl/league' || url.pathname === '/ff/league' || url.pathname === '/ff/user' || url.pathname === '/ff/picks') {
       try { return await xleagueRoute(req, env, url); }
@@ -781,7 +806,7 @@ export default {
       const path = url.pathname.slice(5) + url.search;
       if (/\.\.|^\/|:\/\//.test(path) || !/^(users;use_login=1|league\/|team\/)/.test(path)) return json(req, { error: 'bad path' }, 400);
       const target = FANTASY + path + (url.search ? '&' : '?') + 'format=json';
-      const r = await fetch(target, { headers: { Authorization: auth } });
+      const r = await fetch(target, { headers: { Authorization: auth, 'User-Agent': UA['User-Agent'] } });
       return new Response(await r.text(), { status: r.status, headers: { 'Content-Type': 'application/json', ...cors(req) } });
     }
 

@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-82rQDgZCYapbJvCOr33BBTmC/gRTwNuEEEe51rk+YMA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YyS1raJvMh8NDzjw0Jr2vcbt8r6C/M8ijcibmcuJnSA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -215,6 +215,7 @@ input,select,textarea{font-size:16px!important}
 .cn-y{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.cn-y .cn-row a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .es-stale.old{border-color:var(--even)}
 .es-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px}.es-steps li>b{display:block;margin-bottom:6px;font-size:14px}.es-steps small{display:block;margin-top:6px;font-size:12.5px}.es-steps .btn{min-height:42px}.es-open{display:inline-flex;align-items:center;text-decoration:none}.es-manual{margin-top:8px}.es-manual summary{cursor:pointer;font-size:13px;color:var(--muted)}.es-manual textarea{width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:inherit;font-size:16px}
+.es-bm{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.es-bm summary{cursor:pointer;font-weight:700;font-size:14px}.es-bm p{margin:8px 0}.es-bm a.btn{display:inline-flex;align-items:center;text-decoration:none;cursor:grab}
 .cn-demo{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--muted)}
 .cn-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-color:var(--accent-line)}
 .off-d{margin:2px 0 6px}.off-d summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--bal);padding:4px 0}
@@ -1448,7 +1449,7 @@ html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3
     <div><b>How values work.</b> Every player and pick gets a 0–10,000 value (10,000 = the #1 player), blended from full trade-value boards updated Oct 16. <b>Redraft 1QB:</b> FantasyCalc trade market for 1QB / 14-team / PPR (45%), the FantasyPros Week 6 trade value chart (30%) and Roto Street Journal's Week 6 chart (25%). <b>Redraft Superflex:</b> FantasyCalc superflex market (60%) and FantasyPros rest-of-season consensus (40%). <b>Dynasty:</b> the full FantasyCalc dynasty market (55%) and FantasyPros dynasty consensus (45%). Players on season-ending IR are removed from Redraft. Settings then reshape the values: scoring shifts RB/WR/TE, TE premium lifts tight ends, league size changes the curve, Contender adds this-season production, Rebuild rewards youth and picks.</div>
     <div style="margin-top:8px"><b>Star bonus.</b> Two good players are worth less than one star with the same total, because one lineup spot holds one player. The side receiving the best player gets extra credit. Within 5% is a fair trade.</div>
     <div style="margin-top:8px">Sources: <a href="https://fantasycalc.com" target="_blank" rel="noopener">FantasyCalc</a>, <a href="https://www.fantasypros.com/2026/10/fantasy-football-trade-value-chart-week-6-2026/" target="_blank" rel="noopener">FantasyPros trade value chart</a>, <a href="https://www.fantasypros.com/nfl/rankings/ros-ppr-overall.php" target="_blank" rel="noopener">FantasyPros rankings</a> (via <a href="https://github.com/dynastyprocess/data" target="_blank" rel="noopener">DynastyProcess</a>), <a href="https://www.rotostreetjournal.com/2026/10/13/2026-fantasy-football-week-6-trade-value-chart/" target="_blank" rel="noopener">Roto Street Journal</a>, <a href="https://www.sharpfootballanalysis.com/analysis/nfl-injury-report-ir-tracker/" target="_blank" rel="noopener">Sharp Football IR tracker</a>.</div>
-    <div style="margin-top:8px"><a href="nfl/">Trade value chart: every player</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a> · Fair Catch is independent and not affiliated with the NFL, Sleeper or Yahoo.</div>
+    <div style="margin-top:8px"><a href="nfl/">Trade value chart: every player</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a> · League data comes from each league's own site (Sleeper, ESPN, MyFantasyLeague, Fleaflicker, Fantrax, Yahoo), read-only. Fair Catch is independent and not affiliated with the NFL or with any of them.</div>
   </footer>
 </div>
 
@@ -3945,7 +3946,7 @@ function renderGrades(el){
     <select id="grTeam" aria-label="${GR_F==='mine'?'Your trades with one team':'Trades of one team'}"><option value="">${GR_F==='mine'?'Any team':'All teams'}</option>${LEAGUE.teams.filter(t=>inv.has(t.rid)).map(t=>`<option value="${t.rid}"${t.rid===GR_T?' selected':''}>${esc(cleanName(t.name)||t.name)} (${inv.get(t.rid)})</option>`).join('')}</select></label></div>`:'';
   const INTRO=`<p class="muted gr-intro">Graded by what each side got. <b>Now</b> = today's values, <b>Then</b> = the week it happened.</p>`;
   if(ALL.length&&!L.length){el.innerHTML=`${INTRO}${filt}<div class="box"><p class="muted" style="margin:0">${GR_F==='mine'&&GR_T==null?'You have not made a trade this season yet. When you do, it gets graded here.':'No trades here yet.'}</p></div>`;return;}
-  if(!L.length){el.innerHTML=`<div class="box"><h3>Trade grades</h3><p class="muted" style="margin:0">${LEAGUE.platform==='Yahoo'&&!Array.isArray(LEAGUE.trades)?'Trade history for Yahoo leagues is not available yet. It arrives once Yahoo approves Fair Catch. Your Sleeper leagues already show every trade here.':LEAGUE.live?'No trades in your league yet this season. When someone makes one, it gets graded here.':'Connect your Sleeper league to grade every trade in it.'}</p></div>`;return;}
+  if(!L.length){el.innerHTML=`<div class="box"><h3>Trade grades</h3><p class="muted" style="margin:0">${LEAGUE.platform==='Fantrax'&&!Array.isArray(LEAGUE.trades)?'Fantrax does not share trade history with other apps, so trades in this league are not graded here. You can still grade any trade in the trade calculator.':LEAGUE.platform==='Yahoo'&&!Array.isArray(LEAGUE.trades)?'Trade history for Yahoo leagues is not available yet. It arrives once Yahoo approves Fair Catch. Your Sleeper leagues already show every trade here.':LEAGUE.live?'No trades in your league yet this season. When someone makes one, it gets graded here.':'Connect your Sleeper league to grade every trade in it.'}</p></div>`;return;}
   const side=(s,m)=>{const g=gradeOf(m);return `<div class="gr-s${s.me?' me':''}"><div class="gr-h"><b class="gr-g ${gradeCls(g)}">${g}</b><span>${esc(s.name)}${s.me?' (you)':''}<small>got</small></span></div>${s.ids.map(id=>{const a=byId[id];return `<div class="gr-p">${posChip(a)}<button type="button" class="pp gr-n" data-pp="${a.id}">${esc(a.n)}</button><i class="num">${fmt(val(a))}</i></div>`;}).join('')}</div>`;};
   el.innerHTML=`${INTRO}${filt}
     <ul class="gr-list">${L.map((t,i)=>{const lead=Math.abs(t.now)<.08?'Even so far':(t.now>0?t.a.name:t.b.name)+' is winning';
@@ -4823,6 +4824,8 @@ document.addEventListener('click',e=>{
   const ya=t.closest('[data-yadd]'); if(ya){yAdd(ya.dataset.yadd);return;}
   if(t.closest('[data-efind]')){espnFind();return;}
   if(t.closest('[data-epaste]')){espnPaste();return;}
+  if(t.closest('[data-bm]')){e.preventDefault();toast('Drag this button to your bookmarks bar, then tap it on your ESPN league page.');return;}
+  if(t.closest('[data-bmcopy]')){const b=espnBmHref();(navigator.clipboard?navigator.clipboard.writeText(b):Promise.reject()).then(()=>toast('Copied. Now save it as a bookmark (see the steps).')).catch(()=>{window.prompt('Copy this, then save it as a bookmark:',b);});return;}
   if(t.closest('[data-eupd]')&&LEAGUE&&LEAGUE.espn){const c=CONN.find(x=>x.platform==='ESPN'&&String(x.espn)===String(LEAGUE.espn));CN.eL={id:String(LEAGUE.espn),season:String((c&&c.season)||LEAGUE.season||espnSeason())};CN.eq='leagueId='+LEAGUE.espn;CN.eerr='';CN.eleague=null;LGMENU=false;CN.open=true;LSUB='overview';renderLeague();setTimeout(()=>{const b=document.getElementById('espnBox');if(b)b.scrollIntoView({block:'start',behavior:'smooth'});},60);return;}
   const ea=t.closest('[data-eadd]'); if(ea){espnAdd(ea.dataset.eadd);return;}
   const xf=t.closest('[data-xfind]'); if(xf){xFind(xf.dataset.xfind);return;}
@@ -5674,6 +5677,7 @@ function connectBox(){
     ${espnBox()}
     ${xBox('mfl')}
     ${xBox('ff')}
+    ${xBox('fx')}
     ${yahooBox()}
     ${conn?`<div class="sh-lbl">Connected on this device</div><ul class="cn-list">${conn}</ul>`:''}
     ${CONN.length&&BUILTIN.length?`<label class="cn-demo"><input type="checkbox" data-cndemo="1" ${SHOWDEMO?'checked':''}> Also show the demo leagues</label>`:''}
@@ -5865,14 +5869,16 @@ async function refreshEspn(){
   }
 }
 /* ---------- MyFantasyLeague and Fleaflicker: the league link or ID, read through our server (their sites do not let browsers read them) ---------- */
-const XK={mfl:{label:'MyFantasyLeague',short:'MFL',path:'/mfl/league',ph:'myfantasyleague.com/2026/home/12345'},ff:{label:'Fleaflicker',short:'Fleaflicker',path:'/ff/league',ph:'League link, ID, or your Fleaflicker email'}};
+const XK={mfl:{label:'MyFantasyLeague',short:'MFL',path:'/mfl/league',ph:'myfantasyleague.com/2026/home/12345'},ff:{label:'Fleaflicker',short:'Fleaflicker',path:'/ff/league',ph:'League link, ID, or your Fleaflicker email'},fx:{label:'Fantrax',short:'Fantrax',path:null,ph:'League link or ID, or your Secret ID'}};
 function xParse(kind,raw){raw=String(raw||'').trim(); if(!raw) return null;
+  if(kind==='fx'){const m=/league\/([a-z0-9]{8,32})/i.exec(raw)||/leagueId=([a-z0-9]{8,32})/i.exec(raw)||/^\s*([a-z0-9]{8,32})\s*$/i.exec(raw);return m?{id:m[1].toLowerCase(),season:''}:null;}
   const yr=(/\/(20\d\d)\//.exec(raw)||[])[1]||'';
   const m=/^\s*(\d{3,10})\s*$/.exec(raw)||(kind==='mfl'?(/\/home\/(\d{3,10})/i.exec(raw)||/[?&]L=(\d{3,10})/i.exec(raw)):/leagues\/(\d{3,10})/i.exec(raw));
   return m?{id:m[1],season:yr}:null;}
 const mflKeys=()=>{try{return JSON.parse(localStorage.getItem('faircatch-mflkey')||'{}')||{};}catch(e){return {};}};
 function mflKeySet(id,k){const o=mflKeys();if(k)o[id]=k;else delete o[id];try{localStorage.setItem('faircatch-mflkey',JSON.stringify(o));}catch(e){}}
 async function xFetch(kind,id,season){
+  if(kind==='fx') return fxFetch(id);
   const K=XK[kind], key=kind==='mfl'?mflKeys()[id]:'';
   const r=await fetch(YW+K.path+'?id='+encodeURIComponent(id)+'&season='+encodeURIComponent(season||''),key?{headers:{'X-MFL-Key':key}}:undefined); const j=await r.json().catch(()=>({}));
   if(!r.ok){const e=j.error;
@@ -5881,22 +5887,52 @@ async function xFetch(kind,id,season){
   // Fleaflicker dynasty leagues: the draft picks each team owns (a separate, slower call)
   if(kind==='ff'&&(j.dyn||/dynasty|keeper|devy/i.test(String(j.name||'')))){try{const p=await fetch(YW+'/ff/picks?id='+encodeURIComponent(id)).then(x=>x.ok?x.json():null);if(p&&p.picks)(j.teams||[]).forEach(t=>{t.pk=p.picks[t.rid]||[];});}catch(e){}}
   return j;}
+/* ---------- Fantrax: its published API (read-only, no sign-in) through our server; the player names come from a small
+   daily copy of Fantrax's player list (fx/nfl.json). Fantrax does not share trades with other apps. ---------- */
+const fxRaw=(m,id)=>fetch(YW+'/fx/raw?m='+m+'&id='+encodeURIComponent(id)).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok||!j)throw new Error((j&&j.error&&!/answered/.test(j.error)&&j.error)||'Could not reach Fantrax right now. Try again.');return j;});
+let FXN=null; const fxNames=()=>FXN||(FXN=fetch('fx/nfl.json').then(r=>r.ok?r.json():Promise.reject(0)).catch(()=>{FXN=null;return {};}));
+const fxPts=(info,cat)=>{try{const c=(((info.scoringSystem||{}).scoringCategories||{}).OFFENSE||{})[cat];const v=c&&/points(-?[\d.]+)/.exec(c.Default||'');return v?+v[1]:null;}catch(e){return null;}};
+function fxTrim(id,info,ro,stn,pk,nm){
+  const R=(ro&&ro.rosters)||{}, TI=info.teamInfo||{}, tid=[...new Set(Object.keys(TI).concat(Object.keys(R)))].sort(), rid={}; tid.forEach((t,i)=>{rid[t]=i+1;});
+  const SL={ACTIVE:0,RESERVE:20,MINORS:20,INJURED_RESERVE:21}, rec={}; let all=0,hit=0;
+  (Array.isArray(stn)?stn:[]).forEach(x=>{const m=/^(\d+)-(\d+)(?:-(\d+))?/.exec(x.points||'');rec[x.teamId]={r:m?[+m[1],+m[2],+(m[3]||0)]:[0,0,0],pf:+x.totalPointsFor||0};});
+  const fut=(pk&&pk.futureDraftPicks)||[];
+  const teams=tid.map(t=>{const r=R[t]||{}, p=[];
+    (r.rosterItems||[]).forEach(x=>{all++;const n=nm[x.id];if(!n)return;hit++;p.push([n[0],n[1],n[2],SL[x.status]!=null?SL[x.status]:20]);});
+    return {rid:rid[t],fxt:t,name:(TI[t]||{}).name||r.teamName||('Team '+rid[t]),rec:(rec[t]||{}).r||[0,0,0],pf:(rec[t]||{}).pf||0,p,
+      pk:fut.filter(q=>q.currentOwnerTeamId===t&&+q.round<=5&&rid[q.originalOwnerTeamId]).map(q=>[+q.year,+q.round,rid[q.originalOwnerTeamId]])};});
+  const ri=info.rosterInfo||{}, pc=ri.positionConstraints||{}, mx=k=>+((pc[k]||{}).maxActive)||0; let flex=0;
+  Object.keys(pc).forEach(k=>{if(/^[RWT]{2,3}$/.test(k))flex+=mx(k);});
+  const pl=info.playoffs||{}, rp=fxPts(info,'REC');
+  return {id,name:info.leagueName||'Fantrax league',season:String(info.seasonYear||''),week:+(ro&&ro.period)||1,
+    slots:{0:mx('QB'),2:mx('RB'),4:mx('WR'),6:mx('TE'),7:mx('SFX')+mx('SF')+mx('OP'),16:mx('DST')+mx('DEF'),17:mx('K'),20:Math.max(0,+ri.maxTotalReservePlayers||0),21:0,23:flex},
+    rec:rp!=null?rp:(info.ppr?1:0),pteams:+pl.numPlayoffTeams||6,regWeeks:+pl.lastRegularSeasonPeriod||14,sched:[],lineups:true,
+    dyn:fut.length>0||/dynasty|keeper|devy/i.test(info.leagueName||''),teams,cover:all?hit/all:0};
+}
+async function fxFetch(id){
+  const info=await fxRaw('getLeagueInfo',id);
+  if(!info||info.error||!info.teamInfo) throw Object.assign(new Error('No Fantrax league with that ID. Check the ID in your league link.'),{nf:true});
+  const [ro,stn,pk,nm]=await Promise.all([fxRaw('getTeamRosters',id),fxRaw('getStandings',id).catch(()=>[]),fxRaw('getDraftPicks',id).catch(()=>({})),fxNames()]);
+  const d=fxTrim(id,info,ro,stn,pk,nm);
+  if(d.cover<.25) throw new Error(Object.keys(nm).length?'This Fantrax league is not a football league. Basketball leagues connect on the basketball page.':'Could not load the Fantrax player list right now. Try again.');
+  return d;}
 function xLeague(kind,d,rid){const K=XK[kind], l=espnLeague(d,rid); delete l.espn;
   Object.assign(l,{id:kind+'-'+d.id,platform:K.label,xk:kind,xid:String(d.id),name:cleanName(d.name)||K.label+' league'});
   if(kind==='mfl'&&mflKeys()[String(d.id)]) l.priv=true; // read with the user's own key: the alerts server cannot read it
+  if(kind==='fx'){l.priv=true;l.trades=null;} // Fantrax: no trades for other apps, and the alerts server does not read it
   if(d.dyn||/dynasty|keeper|devy/i.test(String(d.name||''))) l.s.mode='dynasty';
   modeOv(l); if(l.s.mode!=='redraft') applyPicks(l,ownOf(d));
   return l;}
 function xBox(kind){
   const K=XK[kind], st=CN['x'+kind]||{}, d=st.d;
   return `<div class="cn-y" id="xBox-${kind}"><div class="sh-lbl">${K.label}</div>
-    <p class="muted" style="margin:0 0 10px">${kind==='ff'?'Type the email of your Fleaflicker account to see all your leagues, or paste a league link or ID.':'Paste your league link or type the league ID.'} Read-only, no password. Rosters, lineups and trades update every time you open the app.</p>
+    <p class="muted" style="margin:0 0 10px">${kind==='ff'?'Type the email of your Fleaflicker account to see all your leagues, or paste a league link or ID.':kind==='fx'?'Paste your league link or ID. To see all your leagues at once, paste your Secret ID instead (on Fantrax: your profile, Secret ID).':'Paste your league link or type the league ID.'} Read-only, no password. ${kind==='fx'?'Rosters, records and draft picks update every time you open the app. Fantrax does not share trades with other apps.':'Rosters, lineups and trades update every time you open the app.'}</p>
     <div class="cn-row"><label class="sr" for="x-${kind}">${K.label} league link or ID</label><input id="x-${kind}" type="text" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="${K.ph}" value="${esc(st.q||'')}"><button type="button" class="btn primary" data-xfind="${kind}"${st.busy?' disabled':''}>${st.busy?'Finding…':'Find'}</button></div>
     ${st.priv&&!d?`<div class="es-note" style="margin-top:12px"><b>This league is private.</b> MyFantasyLeague opens it with your own key for this league:</div><ol class="es-steps">
       <li><b>Open the Developer's API page of your league</b><a class="btn primary es-open" href="https://api.myfantasyleague.com/${esc(st.priv.season||mflSeason())}/api_info?L=${esc(st.priv.id)}" target="_blank" rel="noopener">Open MyFantasyLeague ↗</a><small class="muted">Sign in to MyFantasyLeague if it asks. Your API key for this league is on that page (also in the Help menu → Developer's API).</small></li>
       <li><b>Paste the key here</b><div class="cn-row"><label class="sr" for="xkey-mfl">MyFantasyLeague API key</label><input id="xkey-mfl" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Your API key for this league"><button type="button" class="btn primary" data-xkey="mfl"${st.busy?' disabled':''}>${st.busy?'Connecting…':'Connect'}</button></div><small class="muted">The key stays on this device. We only read the league with it, never change anything.</small></li></ol>`:''}
     ${st.err?`<p class="o-err" style="margin:10px 0 0">${esc(st.err)}</p>`:''}
-    ${st.list&&!d?`<div class="sh-lbl">Your ${K.label} leagues</div>${st.list.length?`<ul class="cn-list">${st.list.map(l=>`<li class="cn-l"><span><b>${esc(cleanName(l.name))}</b><small>${esc(cleanName(l.team&&l.team.name||''))}</small></span><button type="button" class="btn primary" data-xlg="${kind}:${esc(l.id)}:${l.team?+l.team.id:''}">Connect</button></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">No leagues for that email this season.</p>'}`:''}
+    ${st.list&&!d?`<div class="sh-lbl">Your ${K.label} leagues</div>${st.list.length?`<ul class="cn-list">${st.list.map(l=>`<li class="cn-l"><span><b>${esc(cleanName(l.name))}</b><small>${esc(cleanName(l.team&&l.team.name||''))}</small></span><button type="button" class="btn primary" data-xlg="${kind}:${esc(l.id)}:${l.team?esc(String(l.team.id)):''}">Connect</button></li>`).join('')}</ul>`:`<p class="muted" style="margin:0">${kind==='fx'?'No football leagues for that Secret ID.':'No leagues for that email this season.'}</p>`}`:''}
     ${d?`<div class="sh-lbl">${esc(d.name)}: which team is yours?</div><ul class="cn-list">${d.teams.map(t=>`<li class="cn-l"><span><b>${esc(cleanName(t.name))}</b><small>${t.rec[0]}-${t.rec[1]} · ${t.p.length} players</small></span><button type="button" class="btn primary" data-xadd="${kind}:${t.rid}">This is me</button></li>`).join('')}</ul>`:''}</div>`;
 }
 async function xFind(kind){
@@ -5908,6 +5944,14 @@ async function xFind(kind){
     st.busy=false; renderLeague(); return;
   }
   const L=xParse(kind,st.q); if(!L){st.err=`Paste your ${XK[kind].label} league link or type the league ID.`;renderLeague();return;}
+  if(kind==='fx'){st.busy=true;renderLeague();
+    try{const d=await fxFetch(L.id);st.d=d;st.busy=false;const c=CONN.find(x=>x.xk==='fx'&&String(x.xid)===String(d.id));if(c){xAdd('fx',c.rid);return;}}
+    catch(e){st.err=(e&&e.message)||'Something went wrong. Try again.';
+      if(e&&e.nf&&/^[a-z0-9]{8,32}$/i.test(st.q)){ // not a league: maybe the Secret ID from the user's profile
+        try{const j=await fxRaw('getLeagues',L.id),ls=Array.isArray(j.leagues)?j.leagues:[];
+          if(ls.length){st.err='';st.list=ls.filter(x=>!x.sport||x.sport==='NFL').map(x=>({id:x.leagueId,name:x.leagueName,team:{id:x.teamId,name:x.teamName}}));}
+          else st.err='No Fantrax league or Secret ID matches that. Paste the link of your league, or the Secret ID from your Fantrax profile.';}catch(e2){}}}
+    st.busy=false;renderLeague();return;}
   st.priv=null; await xTry(kind,L);
 }
 async function xTry(kind,L){
@@ -5926,7 +5970,7 @@ function xKey(kind){
 }
 async function xLeagueFor(kind,id,rid){ // a league picked from the account list: the team is already known
   const st=CN['x'+kind]=CN['x'+kind]||{}; st.busy=true; st.err=''; renderLeague();
-  try{const d=await xFetch(kind,id,''); st.d=d; st.busy=false; const t=d.teams.find(x=>+x.rid===+rid); if(t){xAdd(kind,t.rid);return;}}
+  try{const d=await xFetch(kind,id,''); st.d=d; st.busy=false; const t=d.teams.find(x=>x.fxt?x.fxt===String(rid):+x.rid===+rid); if(t){xAdd(kind,t.rid);return;}}
   catch(e){st.err=(e&&e.message)||'Something went wrong. Try again.';}
   st.busy=false; renderLeague();
 }
@@ -5935,12 +5979,12 @@ function xAdd(kind,rid){
   if(!isPro()&&CONN.length>=1&&!CONN.some(c=>c.id===id)){openPro();return;}
   const l=xLeague(kind,d,+rid), old=LEAGUES.find(x=>String(x.id)===l.id&&x.live);
   if(old){Object.assign(old,l);} else {if(!CONN.length&&!SHOWDEMO) BUILTIN.forEach(b=>{const i=LEAGUES.indexOf(b);if(i>=0)LEAGUES.splice(i,1);}); LEAGUES.unshift(l);}
-  if(!CONN.some(c=>c.id===l.id)) CONN.push({platform:XK[kind].label,id:l.id,xk:kind,xid:String(d.id),season:d.season,rid:+rid,uname:XK[kind].short,name:l.name,...(kind==='mfl'&&mflKeys()[String(d.id)]?{priv:true}:{})});
+  if(!CONN.some(c=>c.id===l.id)) CONN.push({platform:XK[kind].label,id:l.id,xk:kind,xid:String(d.id),season:d.season,rid:+rid,uname:XK[kind].short,name:l.name,...(kind==='mfl'&&mflKeys()[String(d.id)]||kind==='fx'?{priv:true}:{}),...(kind==='fx'?{fxt:(d.teams.find(t=>t.rid===+rid)||{}).fxt}:{})});
   saveConn();lgCacheSet(l);CN.open=false;CN['x'+kind]=null;LSUB=isPhone()?'home':'overview';useLeague(old||l);toast((old?'Updated ':'Connected ')+l.name);
 }
 async function refreshX(){ // fresh rosters every time the app opens
   for(const c of CONN){ if(!c.xk||!XK[c.xk]) continue;
-    try{const d=await xFetch(c.xk,c.xid,c.season);const l=xLeague(c.xk,d,c.rid);const ex=LEAGUES.find(x=>x.live&&String(x.id)===c.id);
+    try{const d=await xFetch(c.xk,c.xid,c.season);const l=xLeague(c.xk,d,c.fxt?((d.teams.find(t=>t.fxt===c.fxt)||{}).rid||c.rid):c.rid);const ex=LEAGUES.find(x=>x.live&&String(x.id)===c.id);
       if(ex)Object.assign(ex,l);else LEAGUES.unshift(l);lgCacheSet(l);
       if(LEAGUE&&String(LEAGUE.id)===c.id){const me=LEAGUE.teams.find(x=>x.rid===LEAGUE.me);ROSTER=me?idsOf(me.p):[];LCACHE=null;PO=null;if(mtab==='league'&&LSUB!=='builder')renderLeague();}
     }catch(e){}
@@ -5953,6 +5997,21 @@ function espnStale(){
   const old=days>=3; if(LEAGUE.pub&&days<2) return '';
   return `<div class="box cn-banner es-stale${old?' old':''}"><div><b>${old?'Your ESPN rosters are '+days+' days old.':'ESPN rosters from '+esc(String(LEAGUE.synced||'').slice(5,16))+'.'}</b><span class="muted"> ESPN does not update here by itself. Bring it over again in 20 seconds.</span></div><button type="button" class="btn${old?' primary':''}" data-eupd="1">Update from ESPN</button></div>`;
 }
+/* the one-tap ESPN button: a bookmark the user saves once. Tapped on their ESPN league page (signed in to ESPN), it reads
+   the league in that same browser and hands it to this page; nothing goes through our server or is stored anywhere else.
+   If ESPN does not let it read the league from there, it opens ESPN's data page and the user taps it once more. */
+const ESPN_BM="(function(){var F='https://amit20b.github.io/fair-catch/',O='https://amit20b.github.io',h=location.hostname;function send(w,d){var n=Date.now(),k=0,ok=false;addEventListener('message',function(e){if(e.origin===O&&e.data&&e.data.fcGot)ok=true});var iv=setInterval(function(){if(ok||++k>75||!w){clearInterval(iv);return}try{w.postMessage({fcEspn:1,n:n,d:d},O)}catch(x){}},400)}if(/^lm-api-reads\\.fantasy\\.espn\\.com$/.test(h)){var t=document.body?document.body.innerText:'';if(t.indexOf('{')<0){alert('Fair Catch: this ESPN page has no league data. Sign in to ESPN and try again.');return}send(window.open(F+'#espn-in','fcespn'),t);return}var u=new URL(location.href),id=u.searchParams.get('leagueId');if(!/(^|\\.)espn\\.com$/.test(h)||!id){alert('Fair Catch: open your league on fantasy.espn.com first (any page of your league), then tap this bookmark again.');return}if(/basketball/.test(location.pathname)){alert('Fair Catch: the one-tap button works for ESPN football leagues. For basketball, paste your league link on the Fair Catch basketball page.');return}var now=new Date(),y=u.searchParams.get('seasonId')||(now.getMonth()<2?now.getFullYear()-1:now.getFullYear());var url='https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/'+y+'/segments/0/leagues/'+id+'?view=mTeam&view=mRoster&view=mSettings&view=mMatchupScore&view=mStatus';var w=window.open(F+'#espn-in','fcespn');fetch(url,{credentials:'include'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(d){send(w,d)}).catch(function(){try{if(w)w.close()}catch(x){}alert('Fair Catch: ESPN opens your league data next. When it shows, tap the Fair Catch bookmark once more.');location.href=url})})();";
+const espnBmHref=()=>'javascript:'+encodeURIComponent(ESPN_BM);
+let ESPN_GOT=0;
+addEventListener('message',e=>{
+  if(!/^https:\/\/([a-z0-9-]+\.)*espn\.com$/.test(e.origin)||!e.data||e.data.fcEspn!==1||typeof e.data.d!=='string') return;
+  try{if(e.source)e.source.postMessage({fcGot:1},e.origin);}catch(x){}
+  if(ESPN_GOT===e.data.n) return; ESPN_GOT=e.data.n;
+  if(location.hash==='#espn-in') try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}
+  LGMENU=false;CN.open=true;LSUB='overview';CN.eerr='';CN.eleague=null;
+  if(mtab!=='league')setMain('league');
+  espnTakeText(e.data.d); if(!CN.eerr) toast('ESPN league received');
+});
 function espnBox(){
   if(!espnOn()) return `<div class="cn-y"><div class="sh-lbl">ESPN</div><p class="muted" style="margin:0">ESPN leagues are coming very soon.</p></div>`;
   const d=CN.eleague, L=CN.eL;
@@ -5966,6 +6025,11 @@ function espnBox(){
         <details class="es-manual"${CN.eshowbox?' open':''}><summary>Paste by hand</summary><textarea id="espnTxt" rows="3" placeholder="Long-press here and choose Paste"></textarea></details></li>`:''}
     </ol>
     ${CN.eerr?`<p class="o-err" style="margin:10px 0 0">${esc(CN.eerr)}</p>`:''}
+    ${d?'':`<details class="es-bm"><summary>Faster: the one-tap ESPN button</summary>
+      <p class="muted">Save it once, then bring any ESPN football league over with one tap, private ones too. It runs only on ESPN's page in your own browser and hands the league straight to Fair Catch. No password, and nothing is stored anywhere else.</p>
+      <ol class="es-steps"><li><b>On a computer</b>Drag this button to your bookmarks bar: <a class="btn primary" href="${esc(espnBmHref())}" data-bm="1" draggable="true">Fair Catch ESPN</a></li>
+        <li><b>On a phone</b><button type="button" class="btn" data-bmcopy="1">Copy the button</button><small class="muted">Bookmark any page, then edit that bookmark: name it Fair Catch ESPN and paste what you copied as its address.</small></li>
+        <li><b>Then</b><small class="muted" style="margin-top:0">Open your league on fantasy.espn.com (signed in) and tap the bookmark. Fair Catch opens with your league.</small></li></ol></details>`}
     ${d?`<div class="sh-lbl">${esc(d.name)}: which team is yours?</div><ul class="cn-list">${d.teams.map(t=>`<li class="cn-l"><span><b>${esc(cleanName(t.name))}</b><small>${t.rec[0]}-${t.rec[1]} · ${t.p.length} players</small></span><button type="button" class="btn primary" data-eadd="${t.rid}">This is me</button></li>`).join('')}</ul>`:''}</div>`;
 }
 // Yahoo answers 403 to every Fantasy call until it approves the app; until then Yahoo is shown as coming soon.
@@ -6078,6 +6142,15 @@ try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',
 try{const n=+(localStorage.getItem('faircatch-visits')||0)+1;localStorage.setItem('faircatch-visits',String(n));}catch(e){}
 try{computeAlerts(); if(ALERTS&&ALERTS.first) markSeen(); alertBadge();}catch(e){}
 setTimeout(installHint,4000);
+/* opened inside Instagram, TikTok, Facebook or Snapchat: their built-in browser cannot add the app to the Home Screen or
+   get alerts, and it forgets sign-ins, so suggest opening it in the real browser (once per visit) */
+setTimeout(()=>{try{
+  const ua=navigator.userAgent||'', app=/Instagram/.test(ua)?'Instagram':/FBAN|FBAV|FB_IAB/.test(ua)?'Facebook':/musical_ly|TikTok|BytedanceWebview|trill/i.test(ua)?'TikTok':/Snapchat/.test(ua)?'Snapchat':/\bLine\//.test(ua)?'LINE':'';
+  if(!app||sessionStorage.getItem('fc-inapp')||document.getElementById('instHint')) return; sessionStorage.setItem('fc-inapp','1');
+  const ios=/iPhone|iPad|iPod/.test(ua);
+  document.body.insertAdjacentHTML('beforeend',`<div class="inst" id="instHint" role="dialog" aria-label="Open in your browser"><div><b>You are in the ${app} browser</b><span>Open Fair Catch in ${ios?'Safari':'Chrome'} to connect your league, get alerts and add it to your Home Screen: tap the ••• menu, then <b>Open in ${ios?'external browser':'browser'}</b>.</span></div><button type="button" class="linkbtn" id="instX" aria-label="Close">✕</button></div>`);
+  document.getElementById('instX').onclick=()=>document.getElementById('instHint').remove();
+}catch(e){}},1200);
 proValidate();
 (async()=>{
   try{

@@ -35,9 +35,12 @@ const cat = (...a) => { const n = a.reduce((s, x) => s + x.length, 0), o = new U
    and skips what does not fit (it is picked up the next hour) */
 let RUN = null;
 const EXT_MAX = 44, MAIN_MAX = 28;
+// every outside call says who is asking (the platforms ask apps to send a fixed name)
+const UA = 'FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)';
 function ext(url, opt) {
   if (RUN) { if (RUN.ext >= EXT_MAX) return Promise.reject(new Error('over this run\'s budget')); RUN.ext++; }
-  return fetch(url, opt);
+  const o = { ...(opt || {}) }; o.headers = new Headers(o.headers || {}); if (!o.headers.has('User-Agent')) o.headers.set('User-Agent', UA);
+  return fetch(url, o);
 }
 async function mainLeague(env, kind, id, season) {
   const path = { espn: '/espn/league', mfl: '/mfl/league', ff: '/ff/league' }[kind], key = kind + '|' + id + '|' + (season || '');

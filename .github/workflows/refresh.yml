@@ -66,6 +66,16 @@ jobs:
           cd ../..
           python scripts/nba/values.py work/nba work/nba-values.json
 
+      - name: Fantrax player names (Fantrax's published API)
+        continue-on-error: true
+        run: |
+          set -e
+          mkdir -p work/fx-src
+          UA="FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)"
+          curl -fsS -A "$UA" "https://www.fantrax.com/fxea/general/getPlayerIds?sport=NFL" -o work/fx-src/nfl.json
+          curl -fsS -A "$UA" "https://www.fantrax.com/fxea/general/getPlayerIds?sport=NBA" -o work/fx-src/nba.json
+          python scripts/fx_names.py work/fx-src work/fx
+
       - name: Save the new page
         run: |
           git config user.name "fair-catch-bot"
@@ -73,8 +83,9 @@ jobs:
           for try in 1 2 3; do
             cp work/out.html site/index.html
             if [ -s work/nba-values.json ]; then mkdir -p site/nba && cp work/nba-values.json site/nba/values.json; fi
+            if ls work/fx/*.json >/dev/null 2>&1; then mkdir -p site/fx && cp work/fx/*.json site/fx/; fi
             python scripts/history.py site/index.html site/history.json || echo "history not updated"
-            git add site/index.html site/history.json site/nba
+            git add site/index.html site/history.json site/nba site/fx
             if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
             git commit -m "Data refresh $(TZ=Asia/Jerusalem date '+%Y-%m-%d %H:%M')"
             if git push; then exit 0; fi
