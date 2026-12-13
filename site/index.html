@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YyS1raJvMh8NDzjw0Jr2vcbt8r6C/M8ijcibmcuJnSA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KIWuDvUxj2W6pshOiIElhd0d6TuO9kQlAeD71EQbpno=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1140,6 +1140,23 @@ html.sheet-lock body{position:fixed;left:0;right:0;width:100%}
 .od-big>div{background:var(--card-2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
 .od-big small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .od-big b{font-size:38px;font-weight:800;line-height:1}.od-big .ch b{color:var(--accent)}
+.sd-pick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.sd-c{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:54px;padding:7px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--card-2);color:inherit;font:inherit;cursor:pointer}
+.sd-c b{font-size:15px;line-height:1.2}.sd-c small{font-size:11px;color:var(--muted)}.sd-c.in b{color:var(--accent)}.sd-c.no{opacity:.45}
+.sd-c.on{background:var(--accent);border-color:var(--accent)}.sd-c.on b,.sd-c.on small{color:var(--on-accent)}
+.sd-key{font-size:12px;color:var(--muted);margin:0 0 10px}.sd-key .in{color:var(--accent);font-weight:700}
+.sd-out{background:var(--card-2);border-radius:14px;padding:12px 14px}
+.sd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.sd-top b{font-size:17px}
+.sd-h{margin:12px 0 6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sd-req{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.sd-req li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+.sd-req li span::before{content:"✓ ";color:var(--win)}.sd-req li.me span{color:var(--accent)}
+.sd-req small{color:var(--muted);font-size:12px;white-space:nowrap;font-weight:500}
+.sd-ways{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:0}.sd-ways>li::marker{color:var(--muted);font-weight:800}
+.sd-ways>li{padding:10px 0}.sd-ways>li:first-child{padding-top:2px}.sd-ways>li+li{border-top:1px dashed var(--line)}
+.sd-pts{display:block;color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.4}
+.sd-no b{color:var(--lose);display:block;margin-bottom:4px;font-size:16px}
+.sd-msg{margin:10px 0 0}
 .od-list li{grid-template-columns:minmax(0,1fr) auto auto auto!important;display:grid;align-items:center;gap:10px}
 .od-c{display:flex;flex-direction:column;align-items:flex-end;min-width:52px}.od-c small{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.od-c.ch b{color:var(--accent)}
 .hm-odds{display:block;margin-top:2px}.hm-odds b{color:var(--accent)}
@@ -3785,6 +3802,129 @@ function oddsLine(give,get,rid){
   const d=tradeOddsDelta(give,get,rid); if(!d) return '';
   return `<div class="odds-bar"><span class="ob-l">Title odds</span><b class="num">${opct(d.me.ch0)} → ${opct(d.me.ch1)}</b>${odelta(d.me.ch0,d.me.ch1)}<span class="ob-s">Playoffs ${opct(d.me.po0)} → ${opct(d.me.po1)}</span></div>`;
 }
+/* ---------- where you finish (Pro, inside Title odds): pick a spot in the standings and see exactly which results in the
+   games left put you there, or that you cannot get there. Ties in the standings go to points scored. ---------- */
+let SEED_PICK=0, SD=null, SD_K='';
+const nPhi=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;};
+const ordn=n=>n+((n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th'));
+function seedData(){
+  if(!LEAGUE||!LEAGUE.sched||!LEAGUE.sched.length) return null;
+  const key=lkey()+'|'+LEAGUE.id+'|'+LEAGUE.week+'|'+JSON.stringify(LEAGUE.sched).length; if(SD&&SD_K===key) return SD;
+  const L=leagueData(), cur=+LEAGUE.week||1, pws=+LEAGUE.pws||15, by={};
+  if(cur>pws) return null;
+  L.teams.forEach(t=>{by[t.rid]={t,w:0,l:0,pf:0,g:0,gl:0};});
+  const left=[];
+  LEAGUE.sched.forEach(([w,ms])=>ms.forEach(([a,b,pa,pb])=>{ if(!by[a]||!by[b]) return;
+    if(w<cur&&(pa||pb)){by[a].pf+=pa;by[b].pf+=pb;by[a].g++;by[b].g++;if(pa>pb){by[a].w++;by[b].l++;}else if(pb>pa){by[b].w++;by[a].l++;}else{by[a].w+=.5;by[b].w+=.5;}}
+    else {left.push({a,b,w});by[a].gl++;by[b].gl++;} }));
+  // the same scoring model as the title odds: points so far, blended with each team's roster now
+  const T=Object.values(by), ppg=T.filter(x=>x.g).map(x=>x.pf/x.g), avg=ppg.length?ppg.reduce((s,v)=>s+v,0)/ppg.length:100;
+  const sAvg=L.teams.reduce((s,t)=>s+t.prof.total,0)/Math.max(1,L.teams.length);
+  T.forEach(x=>{const fr=avg*(x.t.prof.total/Math.max(1,sAvg)), so=x.g?x.pf/x.g:fr, wgt=Math.min(.55,x.g/14);x.mu=so*wgt+fr*(1-wgt);});
+  const sd=avg*.2, n=T.length, spots=Math.min(+LEAGUE.pteams||6,n), me=L.myT.rid, R={}; T.forEach(x=>{R[x.t.rid]=x;});
+  left.forEach(g=>{g.p=nPhi((R[g.a].mu-R[g.b].mu)/(sd*Math.SQRT2));}); // chance the first team wins
+  const ePF=r=>R[r].pf+R[r].mu*R[r].gl;
+  // your place for one set of results: the teams with more wins are ahead; a team tied with you is ahead or behind on
+  // points, and when the points gap could still flip in the games left, that tie is "close"
+  const place=W=>{let ahead=0;const close=[];
+    T.forEach(x=>{const r=x.t.rid;if(r===me)return;const dw=W[r]-W[me];
+      if(dw>0)ahead++;else if(dw===0){const gap=ePF(me)-ePF(r),sp=sd*Math.sqrt(R[me].gl+R[r].gl);
+        if(R[me].gl+R[r].gl===0||Math.abs(gap)>=2.2*sp){if(gap<0)ahead++;}else close.push({r,q:nPhi(-gap/sp),gap:R[me].pf-R[r].pf});}});
+    return {best:1+ahead,worst:1+ahead+close.length,close};};
+  const k=left.length, out={T,R,left,k,n,spots,me,sd,exact:k<=12,cur,pws};
+  if(out.exact){
+    const M=1<<k, P=new Float64Array(M), pl=new Array(M), chance=new Float64Array(n+2);
+    for(let m=0;m<M;m++){const W={};T.forEach(x=>{W[x.t.rid]=x.w;});let p=1;
+      for(let i=0;i<k;i++){const g=left[i];if((m>>i)&1){W[g.b]++;p*=1-g.p;}else{W[g.a]++;p*=g.p;}}
+      const s=place(W);P[m]=p;pl[m]=s;
+      // the chance of each place for this set of results: how many of the close teams pass you on points
+      let dist=[1];s.close.forEach(c=>{const nx=new Array(dist.length+1).fill(0);dist.forEach((v,j)=>{nx[j]+=v*(1-c.q);nx[j+1]+=v*c.q;});dist=nx;});
+      dist.forEach((v,j)=>{chance[s.best+j]+=p*v;});}
+    Object.assign(out,{P,pl,chance});
+  } else {
+    // many games left: play the rest out a few thousand times instead of listing every set of results
+    const N=4000,rng=seeded(20261213),rnd=()=>{let u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+    const cnt=new Array(n+2).fill(0), gw=[...Array(n+2)].map(()=>new Array(k).fill(0));
+    for(let i=0;i<N;i++){const W={},F={};T.forEach(x=>{W[x.t.rid]=x.w;F[x.t.rid]=x.pf;});const res=[];
+      left.forEach((g,j)=>{const A=R[g.a].mu+rnd()*sd,B=R[g.b].mu+rnd()*sd;F[g.a]+=A;F[g.b]+=B;if(A>B){W[g.a]++;res[j]=0;}else{W[g.b]++;res[j]=1;}});
+      const s=1+T.filter(x=>x.t.rid!==me&&(W[x.t.rid]>W[me]||(W[x.t.rid]===W[me]&&F[x.t.rid]>F[me]))).length;
+      cnt[s]++;res.forEach((v,j)=>{if(!v)gw[s][j]++;});}
+    Object.assign(out,{N,cnt,gw,chance:cnt.map(v=>v/N)});
+  }
+  SD=out;SD_K=key;return out;
+}
+// what has to happen for place S
+function seedNeeds(D,S){
+  const {k,left,me}=D;
+  if(!D.exact){const c=D.cnt[S];if(!c)return {none:true};
+    // needed: the result in (almost) every season that ends there; helps: much more likely in those seasons than usual
+    const must=[],helps=[];left.forEach((g,j)=>{const f=D.gw[S][j]/c;if(c>=20&&(f>=.995||f<=.005))must.push({i:j,b:f<.5?1:0});else if(Math.abs(f-g.p)>=.2)helps.push({i:j,b:f<g.p?1:0,d:Math.abs(f-g.p)});});
+    helps.sort((x,y)=>y.d-x.d);
+    return {mc:true,must,helps,p:c/D.N};}
+  const M=1<<k, inQ=new Uint8Array(M), sure=new Uint8Array(M); let any=false,lo=99,hi=0;
+  for(let m=0;m<M;m++){const s=D.pl[m];lo=Math.min(lo,s.best);hi=Math.max(hi,s.worst);if(s.best<=S&&S<=s.worst){inQ[m]=1;any=true;if(s.best===s.worst)sure[m]=1;}}
+  if(!any){const can=new Set();for(let m=0;m<M;m++){const s=D.pl[m];for(let j=s.best;j<=s.worst;j++)can.add(j);}return {none:true,lo,hi,can:[...can].sort((a,b)=>a-b)};}
+  // results every way to place S shares
+  const must=[];for(let i=0;i<k;i++){let b=-1,same=true;for(let m=0;m<M&&same;m++)if(inQ[m]){const v=(m>>i)&1;if(b<0)b=v;else if(v!==b)same=false;}if(same)must.push({i,b});}
+  const mustMask=must.reduce((s,x)=>s|(1<<x.i),0);
+  // the ways: groups of results that all lead to place S (sure ones first, then the ones where points decide)
+  const cov=new Uint8Array(M), ways=[];
+  const sub=(base,free,f)=>{for(let s=free;;s=(s-1)&free){f((base&~free)|s);if(!s)break;}};
+  const inside=(base,free,set)=>{let ok=true;sub(base,free,m=>{if(!set[m])ok=false;});return ok;};
+  const order=[...Array(k).keys()].sort((x,y)=>((left[x].a===me||left[x].b===me)-(left[y].a===me||left[y].b===me))||x-y);
+  const maybe=new Uint8Array(M);for(let m=0;m<M;m++)if(inQ[m]&&!sure[m])maybe[m]=1;
+  [[sure,sure],[maybe,maybe]].forEach(([want,set])=>{
+    const ms=[];for(let m=0;m<M;m++)if(want[m]&&!cov[m])ms.push(m);ms.sort((x,y)=>D.P[y]-D.P[x]);
+    for(const m0 of ms){if(cov[m0])continue;let free=0;
+      order.forEach(i=>{if(mustMask&(1<<i))return;const f2=free|(1<<i);if(inside(m0,f2,set))free=f2;});
+      let p=0,close=new Map(),allSure=true;sub(m0,free,m=>{cov[m]=1;p+=D.P[m];if(!sure[m]){allSure=false;D.pl[m].close.forEach(c=>close.set(c.r,c));}});
+      ways.push({m:m0,free,p,sure:allSure,close:[...close.values()]});}
+  });
+  ways.sort((x,y)=>(y.sure-x.sure)||(y.p-x.p));
+  return {must,ways,mustMask,p:D.chance[S]||0,lo,hi};
+}
+function seedBox(){
+  const D=seedData(); if(!D) return '';
+  const L=leagueData(), nm=r=>r===D.me?'You':((L.teams.find(t=>t.rid===r)||{}).name||'Team '+r);
+  if(!SEED_PICK||SEED_PICK>D.n){let b=1;for(let s=1;s<=D.n;s++)if((D.chance[s]||0)>(D.chance[b]||0))b=s;SEED_PICK=b;}
+  const S=SEED_PICK, N=seedNeeds(D,S), pc=v=>v>=.995?'99%':v>0&&v<.01?'<1%':Math.round(v*100)+'%';
+  let size=1;while(size<D.spots)size*=2;const byes=size-D.spots;
+  const wks=[...new Set(D.left.map(g=>g.w))].sort((a,b)=>a-b), wkTxt=!wks.length?'':wks.length===1?`week ${wks[0]}`:`weeks ${wks[0]}–${wks[wks.length-1]}`;
+  const res=(g,b)=>{const win=b?g.b:g.a,lose=b?g.a:g.b,p=b?1-g.p:g.p;
+    const t=win===D.me?`You beat ${nm(lose)}`:lose===D.me?`You lose to ${nm(win)}`:`${nm(win)} beats ${nm(lose)}`;
+    return `<li class="${win===D.me||lose===D.me?'me':''}"><span>${wks.length>1?`Wk ${g.w}: `:''}${esc(t)}</span><small class="num">${pc(p)} likely</small></li>`;};
+  const chips=[...Array(D.n)].map((_,j)=>{const s=j+1,c=D.chance[s]||0;
+    return `<button type="button" class="sd-c${s===S?' on':''}${s<=D.spots?' in':''}${c<=0?' no':''}" data-seed="${s}" aria-pressed="${s===S}"><b>${ordn(s)}</b><small class="num">${c>0?pc(c):'—'}</small></button>`;}).join('');
+  let body='';
+  if(!D.left.length) body=`<p class="sd-msg">The regular season is over.</p>`;
+  if(N.none){
+    body=`<div class="sd-no"><b>${N.lo==null?`Finishing ${ordn(S)} is next to impossible.`:`You can't finish ${ordn(S)}.`}</b> ${N.lo==null?`It did not happen once in ${D.N.toLocaleString()} played-out seasons.`:S<N.lo?`Even if every game goes your way, the best you can finish is ${ordn(N.lo)}.`:S>N.hi?`Your record is too good for that: even if every game goes against you, you finish ${ordn(N.hi)} or better.`:`No set of results puts you exactly there. You can only finish ${N.can.map(ordn).join(', ').replace(/, ([^,]*)$/,' or $1')}.`}</div>`;
+  } else if(N.mc){
+    body=`<div class="sd-top"><b>Finish ${ordn(S)}</b><span class="tag win num">${pc(N.p)} chance</span></div>
+      ${N.must.length?`<h4 class="sd-h">Needed in almost every case</h4><ul class="sd-req">${N.must.map(x=>res(D.left[x.i],x.b)).join('')}</ul>`:''}
+      ${N.helps.length?`<h4 class="sd-h">Helps a lot</h4><ul class="sd-req">${N.helps.slice(0,8).map(x=>res(D.left[x.i],x.b)).join('')}</ul>`:''}
+      ${!N.must.length&&!N.helps.length?'<p class="sd-msg">No single game decides it. It comes down to many results together.</p>':''}
+      <p class="note" style="text-align:left">With ${D.left.length} games left there are too many combinations to list, so this comes from ${D.N.toLocaleString()} played-out seasons.</p>`;
+  } else {
+    const free=N.ways.length===1&&N.ways[0].free===((1<<D.k)-1&~N.mustMask);
+    const pts=w=>{if(w.sure||!w.close.length)return '';const and=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+      const ts=and(w.close.map(c=>nm(c.r))), gp=w.close.length===1?`${w.close[0].gap>=0?'you lead by ':'you trail by '}${Math.abs(w.close[0].gap).toFixed(1)}`:w.close.map(c=>`${c.gap>=0?'you lead '+nm(c.r)+' by ':'you trail '+nm(c.r)+' by '}${Math.abs(c.gap).toFixed(1)}`).join(', '), b=D.pl[w.m];
+      return `<small class="sd-pts">${S===b.best?`On points, you also have to stay ahead of ${esc(ts)}`:S===b.worst?`On points, ${esc(ts)} also ${w.close.length>1?'have':'has'} to pass you`:`Points decide your order with ${esc(ts)}`} (${esc(gp)} so far).</small>`;};
+    const mine=i=>D.left[i].a===D.me||D.left[i].b===D.me;
+    const way=w=>{const ix=[];for(let i=0;i<D.k;i++){if((N.mustMask>>i)&1||(w.free>>i)&1)continue;ix.push(i);}ix.sort((x,y)=>mine(y)-mine(x));return {items:ix.map(i=>res(D.left[i],(w.m>>i)&1)),pts:pts(w)};};
+    const W=N.ways.map(way), shown=W.slice(0,4);
+    body=`<div class="sd-top"><b>Finish ${ordn(S)}</b><span class="tag win num">${pc(N.p)} chance</span></div>
+      ${N.must.length?`<h4 class="sd-h">Has to happen</h4><ul class="sd-req">${N.must.slice().sort((x,y)=>mine(y.i)-mine(x.i)).map(x=>res(D.left[x.i],x.b)).join('')}</ul>`:''}
+      ${free&&!W[0].items.length?`<p class="sd-msg">${N.must.length?'That is all it takes. The other games do not matter for this spot.':`You finish ${ordn(S)} whatever happens in the games.`}</p>${W[0].pts}`
+        :`<h4 class="sd-h">${N.must.length?'And one of these':'One of these'}</h4><ol class="sd-ways">${shown.map(x=>`<li>${x.items.length?`<ul class="sd-req">${x.items.join('')}</ul>`:''}${x.pts}</li>`).join('')}</ol>${W.length>4?`<p class="note" style="text-align:left">${W.length-4} more ways, less likely.</p>`:''}`}`;
+  }
+  return `<div class="box" id="odSeed"><h3>Where you finish</h3>
+    <p class="muted" style="margin:0 0 4px">Pick a spot to see what has to happen ${wkTxt?`in ${wkTxt} `:''}for you to finish there.</p>
+    <div class="sd-pick" role="group" aria-label="Finish">${chips}</div>
+    <p class="sd-key"><span class="in">Top ${D.spots} make the playoffs</span>${byes>0?` · top ${byes} get a bye`:''}</p>
+    <div class="sd-out">${body}</div>
+    <p class="note" style="text-align:left">Ties in the standings go to points scored. If your league breaks ties another way or uses divisions, the real order can differ.</p></div>`;
+}
 let ODDS_IDEAS=[];
 function renderOdds(el){
   if(!isPro()){el.innerHTML=`<div class="box"><h3>Title odds</h3><p class="muted" style="margin:0 0 10px">We play out the rest of your season and the playoff bracket thousands of times, with every team's real roster. You see your chance to make the playoffs and to win it all, and which trades raise it the most.</p>${proLock('Title odds are Pro','Your real shot at the title, and the trades that raise it.')}</div>`;return;}
@@ -3796,6 +3936,7 @@ function renderOdds(el){
   el.innerHTML=`<div class="box od-top">
       <div class="od-big"><div><small>Make the playoffs</small><b class="num">${opct(me.po)}</b></div><div class="ch"><small>Win the title</small><b class="num">${opct(me.ch)}</b></div></div>
       <p class="lg-sum" style="margin:10px 0 0">${esc(say)} You are the <b>#${rk}</b> favorite in your league.</p></div>
+    ${seedBox()}
     <div class="box"><h3>Trades that raise your odds</h3><div id="odIdeas"><p class="muted" style="margin:0">Testing your best trade ideas…</p></div></div>
     <div class="box"><h3>Every team</h3><ol class="pr od-list">${rows.map(x=>`<li class="${x.t.me?'me':''}"><span class="pr-n">${esc(x.t.name)}</span><span class="pr-rec num">${x.w%1?x.w.toFixed(1):x.w}-${x.l}</span><span class="od-c"><small>Playoffs</small><b class="num">${opct(x.po)}</b></span><span class="od-c ch"><small>Title</small><b class="num">${opct(x.ch)}</b></span></li>`).join('')}</ol>
       <p class="note" style="text-align:left">We play out the ${O.left} games left and the ${O.spots}-team playoff bracket ${O.N.toLocaleString()} times, using points so far and each team's roster now.</p></div>`;
@@ -4824,6 +4965,7 @@ document.addEventListener('click',e=>{
   const ya=t.closest('[data-yadd]'); if(ya){yAdd(ya.dataset.yadd);return;}
   if(t.closest('[data-efind]')){espnFind();return;}
   if(t.closest('[data-epaste]')){espnPaste();return;}
+  if(t.closest('[data-seed]')){SEED_PICK=+t.closest('[data-seed]').dataset.seed;const o=document.getElementById('odSeed');if(o)o.outerHTML=seedBox();return;}
   if(t.closest('[data-bm]')){e.preventDefault();toast('Drag this button to your bookmarks bar, then tap it on your ESPN league page.');return;}
   if(t.closest('[data-bmcopy]')){const b=espnBmHref();(navigator.clipboard?navigator.clipboard.writeText(b):Promise.reject()).then(()=>toast('Copied. Now save it as a bookmark (see the steps).')).catch(()=>{window.prompt('Copy this, then save it as a bookmark:',b);});return;}
   if(t.closest('[data-eupd]')&&LEAGUE&&LEAGUE.espn){const c=CONN.find(x=>x.platform==='ESPN'&&String(x.espn)===String(LEAGUE.espn));CN.eL={id:String(LEAGUE.espn),season:String((c&&c.season)||LEAGUE.season||espnSeason())};CN.eq='leagueId='+LEAGUE.espn;CN.eerr='';CN.eleague=null;LGMENU=false;CN.open=true;LSUB='overview';renderLeague();setTimeout(()=>{const b=document.getElementById('espnBox');if(b)b.scrollIntoView({block:'start',behavior:'smooth'});},60);return;}
