@@ -2,7 +2,7 @@
 <html lang="en" class="boot">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KIWuDvUxj2W6pshOiIElhd0d6TuO9kQlAeD71EQbpno=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cmuZuh+FneMzmz36E5weUrKVLicj4KrbbzWFlZqbCwU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -2877,15 +2877,27 @@ function poSched(a){
 }
 const poLine=x=>x.g.map(y=>y.bye?`Wk${y.w} bye`:`Wk${y.w} ${y.away?'@':'vs'} ${y.opp}`).join(' · ');
 let PO=null, PO_K='';
+/* ---------- standings so far from the schedule, and the games left. In a league with a weekly median game (Sleeper's
+   "league median"), every week also counts a win for the top half of scores and a loss for the bottom half. ---------- */
+function standSched(L,cur){
+  const by={},left=[];L.teams.forEach(t=>{by[t.rid]={t,w:0,l:0,pf:0,g:0,gl:0};});
+  LEAGUE.sched.forEach(([w,ms])=>{const sc=[];
+    ms.forEach(([a,b,pa,pb])=>{ if(!by[a]||!by[b]) return;
+      if(w<cur&&(pa||pb)){by[a].pf+=pa;by[b].pf+=pb;by[a].g++;by[b].g++;if(pa>pb){by[a].w++;by[b].l++;}else if(pb>pa){by[b].w++;by[a].l++;}else{by[a].w+=.5;by[b].w+=.5;}sc.push([a,pa],[b,pb]);}
+      else {left.push({a,b,w});by[a].gl++;by[b].gl++;} });
+    if(LEAGUE.median&&sc.length>=4) medianWins(sc,(r,v)=>{by[r].w+=v;by[r].l+=1-v;});});
+  return {by,left};
+}
+// the median game of one week: the top half of scores win it (a tie right at the middle splits it)
+function medianWins(sc,add){
+  const s=[...sc].sort((x,y)=>y[1]-x[1]),h=Math.floor(s.length/2);
+  s.forEach(([r,p],i)=>{if(s.length%2&&i===h){add(r,.5);return;}const top=i<h;
+    const tie=h>0&&h<s.length&&s[h-1][1]===s[h][1]&&p===s[h][1];add(r,tie?.5:top?1:0);});
+}
 function playoffOdds(){
   if(!LEAGUE||!LEAGUE.sched||!LEAGUE.sched.length) return null;
   const k=LKEY+'|'+LEAGUE.id+'|'+LEAGUE.week+'|'+JSON.stringify(LEAGUE.sched).length; if(PO&&PO_K===k) return PO;
-  const L=leagueData(), cur=+LEAGUE.week||1, by={};
-  L.teams.forEach(t=>{by[t.rid]={t,w:0,l:0,pf:0,g:0};});
-  const left=[];
-  LEAGUE.sched.forEach(([w,ms])=>ms.forEach(([a,b,pa,pb])=>{ if(!by[a]||!by[b]) return;
-    if(w<cur&&(pa||pb)){by[a].pf+=pa;by[b].pf+=pb;by[a].g++;by[b].g++;if(pa>pb){by[a].w++;by[b].l++;}else if(pb>pa){by[b].w++;by[a].l++;}else{by[a].w+=.5;by[b].w+=.5;}}
-    else left.push([a,b]); }));
+  const L=leagueData(), cur=+LEAGUE.week||1, {by,left}=standSched(L,cur);
   // weekly scoring: points so far, nudged by the roster each team has now
   const T=Object.values(by), ppg=T.filter(x=>x.g).map(x=>x.pf/x.g), avg=ppg.length?ppg.reduce((s,v)=>s+v,0)/ppg.length:100;
   const str=T.map(x=>x.t.prof.total), sAvg=str.reduce((s,v)=>s+v,0)/Math.max(1,str.length);
@@ -2894,7 +2906,8 @@ function playoffOdds(){
   const rnd=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
   for(let i=0;i<N;i++){
     const w={},pf={};T.forEach(x=>{w[x.t.rid]=x.w;pf[x.t.rid]=x.pf;});
-    left.forEach(([a,b])=>{const A=by[a].mu+rnd()*sd,B=by[b].mu+rnd()*sd;pf[a]+=A;pf[b]+=B;if(A>B)w[a]++;else w[b]++;});
+    const wk={};left.forEach(({a,b,w:k})=>{const A=by[a].mu+rnd()*sd,B=by[b].mu+rnd()*sd;pf[a]+=A;pf[b]+=B;if(A>B)w[a]++;else w[b]++;if(LEAGUE.median)(wk[k]||(wk[k]=[])).push([a,A],[b,B]);});
+    for(const k in wk) medianWins(wk[k],(r,v)=>{w[r]+=v;});
     T.map(x=>x.t.rid).sort((a,b)=>(w[b]-w[a])||(pf[b]-pf[a])).slice(0,spots).forEach(r=>{made[r]=(made[r]||0)+1;});
   }
   T.forEach(x=>{x.odds=(made[x.t.rid]||0)/N;});
@@ -3741,13 +3754,9 @@ function renderScout(el){
 function seeded(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function seasonSim(over){
   if(!LEAGUE||!LEAGUE.sched||!LEAGUE.sched.length) return null;
-  const L=leagueData(), cur=+LEAGUE.week||1, pws=+LEAGUE.pws||15, by={};
+  const L=leagueData(), cur=+LEAGUE.week||1, pws=+LEAGUE.pws||15;
   if(cur>pws) return {late:true};
-  L.teams.forEach(t=>{by[t.rid]={t,w:0,l:0,pf:0,g:0};});
-  const left=[];
-  LEAGUE.sched.forEach(([w,ms])=>ms.forEach(([a,b,pa,pb])=>{ if(!by[a]||!by[b]) return;
-    if(w<cur&&(pa||pb)){by[a].pf+=pa;by[b].pf+=pb;by[a].g++;by[b].g++;if(pa>pb){by[a].w++;by[b].l++;}else if(pb>pa){by[b].w++;by[a].l++;}else{by[a].w+=.5;by[b].w+=.5;}}
-    else left.push([a,b]); }));
+  const {by,left}=standSched(L,cur);
   const T=Object.values(by), ppg=T.filter(x=>x.g).map(x=>x.pf/x.g), avg=ppg.length?ppg.reduce((s,v)=>s+v,0)/ppg.length:100;
   const str=x=>over&&over[x.t.rid]!=null?over[x.t.rid]:x.t.prof.total;
   const sAvg=L.teams.reduce((s,t)=>s+t.prof.total,0)/Math.max(1,L.teams.length);
@@ -3759,7 +3768,8 @@ function seasonSim(over){
   const R={};T.forEach(x=>{R[x.t.rid]=x;});
   for(let i=0;i<N;i++){
     const w={},pf={};T.forEach(x=>{w[x.t.rid]=x.w;pf[x.t.rid]=x.pf;});
-    for(const [a,b] of left){const A=R[a].mu+rnd()*sd,B=R[b].mu+rnd()*sd;pf[a]+=A;pf[b]+=B;if(A>B)w[a]++;else w[b]++;}
+    const wk={};for(const g of left){const a=g.a,b=g.b,A=R[a].mu+rnd()*sd,B=R[b].mu+rnd()*sd;pf[a]+=A;pf[b]+=B;if(A>B)w[a]++;else w[b]++;if(LEAGUE.median)(wk[g.w]||(wk[g.w]=[])).push([a,A],[b,B]);}
+    for(const k in wk) medianWins(wk[k],(r,v)=>{w[r]+=v;});
     let field=T.map(x=>x.t.rid).sort((a,b)=>(w[b]-w[a])||(pf[b]-pf[a])).slice(0,spots);
     field.forEach(r=>{po[r]=(po[r]||0)+1;});
     // the bracket: top seeds get a bye when the field is not a power of two, then best seed plays worst seed
@@ -3810,13 +3820,9 @@ const ordn=n=>n+((n%100>=11&&n%100<=13)?'th':(['th','st','nd','rd'][n%10]||'th')
 function seedData(){
   if(!LEAGUE||!LEAGUE.sched||!LEAGUE.sched.length) return null;
   const key=lkey()+'|'+LEAGUE.id+'|'+LEAGUE.week+'|'+JSON.stringify(LEAGUE.sched).length; if(SD&&SD_K===key) return SD;
-  const L=leagueData(), cur=+LEAGUE.week||1, pws=+LEAGUE.pws||15, by={};
+  const L=leagueData(), cur=+LEAGUE.week||1, pws=+LEAGUE.pws||15;
   if(cur>pws) return null;
-  L.teams.forEach(t=>{by[t.rid]={t,w:0,l:0,pf:0,g:0,gl:0};});
-  const left=[];
-  LEAGUE.sched.forEach(([w,ms])=>ms.forEach(([a,b,pa,pb])=>{ if(!by[a]||!by[b]) return;
-    if(w<cur&&(pa||pb)){by[a].pf+=pa;by[b].pf+=pb;by[a].g++;by[b].g++;if(pa>pb){by[a].w++;by[b].l++;}else if(pb>pa){by[b].w++;by[a].l++;}else{by[a].w+=.5;by[b].w+=.5;}}
-    else {left.push({a,b,w});by[a].gl++;by[b].gl++;} }));
+  const {by,left}=standSched(L,cur), MED=!!LEAGUE.median;
   // the same scoring model as the title odds: points so far, blended with each team's roster now
   const T=Object.values(by), ppg=T.filter(x=>x.g).map(x=>x.pf/x.g), avg=ppg.length?ppg.reduce((s,v)=>s+v,0)/ppg.length:100;
   const sAvg=L.teams.reduce((s,t)=>s+t.prof.total,0)/Math.max(1,L.teams.length);
@@ -3831,8 +3837,12 @@ function seedData(){
       if(dw>0)ahead++;else if(dw===0){const gap=ePF(me)-ePF(r),sp=sd*Math.sqrt(R[me].gl+R[r].gl);
         if(R[me].gl+R[r].gl===0||Math.abs(gap)>=2.2*sp){if(gap<0)ahead++;}else close.push({r,q:nPhi(-gap/sp),gap:R[me].pf-R[r].pf});}});
     return {best:1+ahead,worst:1+ahead+close.length,close};};
-  const k=left.length, out={T,R,left,k,n,spots,me,sd,exact:k<=12,cur,pws};
-  if(out.exact){
+  const k=left.length, wks=[...new Set(left.map(g=>g.w))];
+  // games: every set of game results (no median game); teams: one week left in a league with a median game, every
+  // possible week for each team (0, 1 or 2 wins); mc: too many combinations, play it out a few thousand times
+  const mode=!MED&&k<=12?'games':MED&&wks.length===1&&k<=8?'teams':'mc';
+  const out={T,R,left,k,n,spots,me,sd,mode,exact:mode==='games',MED,cur,pws}, ix={}; T.forEach((x,i)=>{ix[x.t.rid]=i;}); out.ix=ix;
+  if(mode==='games'){
     const M=1<<k, P=new Float64Array(M), pl=new Array(M), chance=new Float64Array(n+2);
     for(let m=0;m<M;m++){const W={};T.forEach(x=>{W[x.t.rid]=x.w;});let p=1;
       for(let i=0;i<k;i++){const g=left[i];if((m>>i)&1){W[g.b]++;p*=1-g.p;}else{W[g.a]++;p*=g.p;}}
@@ -3842,20 +3852,42 @@ function seedData(){
       dist.forEach((v,j)=>{chance[s.best+j]+=p*v;});}
     Object.assign(out,{P,pl,chance});
   } else {
-    // many games left: play the rest out a few thousand times instead of listing every set of results
+    // play the rest out a few thousand times (the chances; and with many games left, which results matter most)
     const N=4000,rng=seeded(20261213),rnd=()=>{let u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
-    const cnt=new Array(n+2).fill(0), gw=[...Array(n+2)].map(()=>new Array(k).fill(0));
-    for(let i=0;i<N;i++){const W={},F={};T.forEach(x=>{W[x.t.rid]=x.w;F[x.t.rid]=x.pf;});const res=[];
-      left.forEach((g,j)=>{const A=R[g.a].mu+rnd()*sd,B=R[g.b].mu+rnd()*sd;F[g.a]+=A;F[g.b]+=B;if(A>B){W[g.a]++;res[j]=0;}else{W[g.b]++;res[j]=1;}});
+    const cnt=new Array(n+2).fill(0), gw=[...Array(n+2)].map(()=>new Array(k).fill(0)), vc=new Map(), tv=T.map(()=>[0,0,0]);
+    for(let i=0;i<N;i++){const W={},F={},X=new Int8Array(n),wk={};T.forEach(x=>{W[x.t.rid]=x.w;F[x.t.rid]=x.pf;});const res=[];
+      left.forEach((g,j)=>{const A=R[g.a].mu+rnd()*sd,B=R[g.b].mu+rnd()*sd;F[g.a]+=A;F[g.b]+=B;if(A>B){W[g.a]++;X[ix[g.a]]++;res[j]=0;}else{W[g.b]++;X[ix[g.b]]++;res[j]=1;}
+        if(MED)(wk[g.w]||(wk[g.w]=[])).push([g.a,A],[g.b,B]);});
+      for(const q in wk) medianWins(wk[q],(r,v)=>{W[r]+=v;if(v===1)X[ix[r]]++;});
       const s=1+T.filter(x=>x.t.rid!==me&&(W[x.t.rid]>W[me]||(W[x.t.rid]===W[me]&&F[x.t.rid]>F[me]))).length;
-      cnt[s]++;res.forEach((v,j)=>{if(!v)gw[s][j]++;});}
-    Object.assign(out,{N,cnt,gw,chance:cnt.map(v=>v/N)});
+      cnt[s]++;res.forEach((v,j)=>{if(!v)gw[s][j]++;});
+      if(mode==='teams'){const key=X.join('')+'|'+s;vc.set(key,(vc.get(key)||0)+1);X.forEach((v,t)=>{tv[t][Math.min(2,v)]++;});}}
+    Object.assign(out,{N,cnt,gw,vc,tv,chance:cnt.map(v=>v/N)});
+    if(mode==='teams'){
+      // every possible week: each game has a winner, and exactly half the teams that play score in the top half;
+      // a loser cannot be in the top half while the team that beat it is in the bottom half
+      const play=new Set();left.forEach(g=>{play.add(g.a);play.add(g.b);});const half=Math.floor(play.size/2);
+      const seen=new Map(), X=new Int8Array(n);
+      (function rec(i,tops){
+        if(i===k){if(tops===half){const key=X.join('');if(!seen.has(key))seen.set(key,Int8Array.from(X));}return;}
+        const g=left[i],ia=ix[g.a],ib=ix[g.b];
+        for(let h=0;h<2;h++)for(let m=0;m<3;m++){if(tops+m>half||tops+m+2*(k-i-1)<half)continue;
+          const wi=h?ib:ia,li=h?ia:ib;X[wi]=m>=1?2:1;X[li]=m===2?1:0;rec(i+1,tops+m);}
+        X[ia]=0;X[ib]=0;})(0,0);
+      const V=[...seen.values()], pl=V.map(x=>{const W={};T.forEach((t,j)=>{W[t.t.rid]=t.w+x[j];});return place(W);});
+      Object.assign(out,{V,vpl:pl});
+    }
   }
   SD=out;SD_K=key;return out;
 }
 // what has to happen for place S
 function seedNeeds(D,S){
+  D.nc=D.nc||{}; if(D.nc[S]) return D.nc[S];
+  return D.nc[S]=seedNeeds0(D,S);
+}
+function seedNeeds0(D,S){
   const {k,left,me}=D;
+  if(D.mode==='teams') return seedNeedsT(D,S);
   if(!D.exact){const c=D.cnt[S];if(!c)return {none:true};
     // needed: the result in (almost) every season that ends there; helps: much more likely in those seasons than usual
     const must=[],helps=[];left.forEach((g,j)=>{const f=D.gw[S][j]/c;if(c>=20&&(f>=.995||f<=.005))must.push({i:j,b:f<.5?1:0});else if(Math.abs(f-g.p)>=.2)helps.push({i:j,b:f<g.p?1:0,d:Math.abs(f-g.p)});});
@@ -3883,6 +3915,43 @@ function seedNeeds(D,S){
   ways.sort((x,y)=>(y.sure-x.sure)||(y.p-x.p));
   return {must,ways,mustMask,p:D.chance[S]||0,lo,hi};
 }
+// one week left with a median game: what each team's week (0, 1 or 2 wins) has to be for place S.
+// Groups of results are checked with bit sets over every possible week, so a tap stays quick in a big league.
+function seedNeedsT(D,S){
+  const V=D.V, pl=D.vpl, n=D.n, nV=V.length, WD=(nV+31)>>>5;
+  if(!D.bits){ // per team and value: which possible weeks have it; plus each week's text key
+    D.bits=[...Array(n)].map(()=>[0,1,2].map(()=>new Uint32Array(WD)));
+    for(let v=0;v<nV;v++)for(let t=0;t<n;t++)D.bits[t][V[v][t]][v>>>5]|=1<<(v&31);
+    D.vk=V.map(x=>x.join(''));}
+  const inQ=new Uint32Array(WD), sure=new Uint32Array(WD); let any=false,lo=99,hi=0;
+  for(let v=0;v<nV;v++){const s=pl[v];lo=Math.min(lo,s.best);hi=Math.max(hi,s.worst);if(s.best<=S&&S<=s.worst){inQ[v>>>5]|=1<<(v&31);any=true;if(s.best===s.worst)sure[v>>>5]|=1<<(v&31);}}
+  if(!any){const can=new Set();pl.forEach(s=>{for(let j=s.best;j<=s.worst;j++)can.add(j);});return {none:true,lo,hi,can:[...can].sort((a,b)=>a-b)};}
+  const has=(bs,v)=>(bs[v>>>5]>>>(v&31))&1;
+  const F=new Uint8Array(n), A=new Uint8Array(n);
+  for(let v=0;v<nV;v++){const q=has(inQ,v);for(let t=0;t<n;t++){F[t]|=1<<V[v][t];if(q)A[t]|=1<<V[v][t];}}
+  const must=[];for(let t=0;t<n;t++)if(A[t]!==F[t])must.push({t,mask:A[t]});
+  const maybe=new Uint32Array(WD);for(let i=0;i<WD;i++)maybe[i]=inQ[i]&~sure[i];
+  const boxBits=box=>{const acc=new Uint32Array(WD).fill(0xFFFFFFFF);
+    for(let t=0;t<n;t++){if(box[t]===F[t])continue;for(let i=0;i<WD;i++){let o=0;for(let x=0;x<3;x++)if((box[t]>>x)&1)o|=D.bits[t][x][i];acc[i]&=o;}}
+    if(nV&31)acc[WD-1]&=(1<<(nV&31))-1;return acc;};
+  const inside=(box,set)=>{const acc=boxBits(box);for(let i=0;i<WD;i++)if(acc[i]&~set[i])return false;return true;};
+  const wgt=new Float64Array(nV);for(let v=0;v<nV;v++){let c=0;for(let s=1;s<=n;s++)c+=D.vc.get(D.vk[v]+'|'+s)||0;wgt[v]=c;}
+  const meI=D.ix[D.me], order=[...Array(n).keys()].sort((x,y)=>(x===meI)-(y===meI)||x-y);
+  const cov=new Uint32Array(WD), ways=[];
+  [[sure,sure],[maybe,maybe]].forEach(([want,set])=>{
+    const vs=[];for(let v=0;v<nV;v++)if(has(want,v))vs.push(v);vs.sort((x,y)=>wgt[y]-wgt[x]);
+    for(const v0 of vs){if(has(cov,v0))continue;if(ways.length>=24)break;
+      const box=new Uint8Array(n);for(let t=0;t<n;t++)box[t]=1<<V[v0][t];
+      order.forEach(t=>{const x=V[v0][t],tries=[F[t],F[t]&((1<<x)|(1<<(x+1))),F[t]&((1<<x)|(x>0?1<<(x-1):0))];
+        for(const m of tries){if(m===box[t]||(m&box[t])!==box[t])continue;const o=box[t];box[t]=m;if(inside(box,set))break;box[t]=o;}});
+      const acc=boxBits(box);let p=0,allSure=true;const close=new Map();
+      for(let i=0;i<WD;i++){let w=acc[i]&want[i];cov[i]|=w;while(w){const bit=w&-w,v=(i<<5)+(31-Math.clz32(bit));w^=bit;
+        p+=(D.vc.get(D.vk[v]+'|'+S)||0)/D.N;if(!has(sure,v)){allSure=false;pl[v].close.forEach(c=>close.set(c.r,c));}}}
+      ways.push({box,p,sure:allSure,close:[...close.values()],v:v0});}
+  });
+  ways.sort((x,y)=>(y.sure-x.sure)||(y.p-x.p));
+  return {teams:true,must,ways,F,A,p:D.chance[S]||0,lo,hi};
+}
 function seedBox(){
   const D=seedData(); if(!D) return '';
   const L=leagueData(), nm=r=>r===D.me?'You':((L.teams.find(t=>t.rid===r)||{}).name||'Team '+r);
@@ -3893,12 +3962,32 @@ function seedBox(){
   const res=(g,b)=>{const win=b?g.b:g.a,lose=b?g.a:g.b,p=b?1-g.p:g.p;
     const t=win===D.me?`You beat ${nm(lose)}`:lose===D.me?`You lose to ${nm(win)}`:`${nm(win)} beats ${nm(lose)}`;
     return `<li class="${win===D.me||lose===D.me?'me':''}"><span>${wks.length>1?`Wk ${g.w}: `:''}${esc(t)}</span><small class="num">${pc(p)} likely</small></li>`;};
-  const chips=[...Array(D.n)].map((_,j)=>{const s=j+1,c=D.chance[s]||0;
-    return `<button type="button" class="sd-c${s===S?' on':''}${s<=D.spots?' in':''}${c<=0?' no':''}" data-seed="${s}" aria-pressed="${s===S}"><b>${ordn(s)}</b><small class="num">${c>0?pc(c):'—'}</small></button>`;}).join('');
+  const poss=new Set();if(D.mode==='teams')D.vpl.forEach(x=>{for(let j=x.best;j<=x.worst;j++)poss.add(j);});
+  const chips=[...Array(D.n)].map((_,j)=>{const s=j+1,c=D.chance[s]||0,ok=c>0||poss.has(s);
+    return `<button type="button" class="sd-c${s===S?' on':''}${s<=D.spots?' in':''}${ok?'':' no'}" data-seed="${s}" aria-pressed="${s===S}"><b>${ordn(s)}</b><small class="num">${c>0?pc(c):ok?'<1%':'—'}</small></button>`;}).join('');
+  // a team's week in a league with a median game: its game, plus a win for scoring in the top half
+  const tline=(t,mask)=>{const r=D.T[t].t.rid,me=r===D.me,who=me?'You':nm(r),g=D.left.find(x=>x.a===r||x.b===r),op=g?nm(g.a===r?g.b:g.a):'';
+    const vals=[0,1,2].filter(v=>(mask>>v)&1), v1=vals.length===1?vals[0]:null, s3=me?'':'s';
+    const txt=v1===2?`${who} go${me?'':'es'} 2-0: beat${s3} ${op} and score${s3} in the top half`:v1===0?`${who} go${me?'':'es'} 0-2: lose${s3} to ${op} and score${s3} in the bottom half`:v1===1?`${who} go${me?'':'es'} 1-1`
+      :mask===6?`${who} win${s3} at least once (vs ${op} or the median)`:mask===3?`${who} lose${s3} at least once (vs ${op} or the median)`:`${who} go${me?'':'es'} 2-0 or 0-2`;
+    const p=D.tv[t].reduce((a,c,v)=>a+((mask>>v)&1?c:0),0)/D.N;
+    return `<li class="${me?'me':''}"><span>${esc(txt)}</span><small class="num">${pc(p)} likely</small></li>`;};
   let body='';
   if(!D.left.length) body=`<p class="sd-msg">The regular season is over.</p>`;
   if(N.none){
     body=`<div class="sd-no"><b>${N.lo==null?`Finishing ${ordn(S)} is next to impossible.`:`You can't finish ${ordn(S)}.`}</b> ${N.lo==null?`It did not happen once in ${D.N.toLocaleString()} played-out seasons.`:S<N.lo?`Even if every game goes your way, the best you can finish is ${ordn(N.lo)}.`:S>N.hi?`Your record is too good for that: even if every game goes against you, you finish ${ordn(N.hi)} or better.`:`No set of results puts you exactly there. You can only finish ${N.can.map(ordn).join(', ').replace(/, ([^,]*)$/,' or $1')}.`}</div>`;
+  } else if(N.teams){
+    const pts=w=>{if(w.sure||!w.close.length)return '';const and=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+      const ts=and(w.close.map(c=>nm(c.r))), gp=w.close.length===1?`${w.close[0].gap>=0?'you lead by ':'you trail by '}${Math.abs(w.close[0].gap).toFixed(1)}`:w.close.map(c=>`${c.gap>=0?'you lead '+nm(c.r)+' by ':'you trail '+nm(c.r)+' by '}${Math.abs(c.gap).toFixed(1)}`).join(', '), b=D.vpl[w.v];
+      return `<small class="sd-pts">${S===b.best?`On points, you also have to stay ahead of ${esc(ts)}`:S===b.worst?`On points, ${esc(ts)} also ${w.close.length>1?'have':'has'} to pass you`:`Points decide your order with ${esc(ts)}`} (${esc(gp)} so far).</small>`;};
+    const meI=D.ix[D.me], ord=a=>a.sort((x,y)=>(y===meI)-(x===meI)||x-y), mustT=new Set(N.must.map(x=>x.t));
+    const W=N.ways.map(w=>{const ts=[];for(let t=0;t<D.n;t++)if(w.box[t]!==N.F[t]&&w.box[t]!==N.A[t])ts.push(t);return {items:ord(ts).map(t=>tline(t,w.box[t])),pts:pts(w)};}), shown=W.slice(0,4);
+    const one=W.length===1&&!W[0].items.length;
+    body=`<div class="sd-top"><b>Finish ${ordn(S)}</b><span class="tag win num">${pc(N.p)} chance</span></div>
+      ${N.must.length?`<h4 class="sd-h">Has to happen</h4><ul class="sd-req">${ord(N.must.map(x=>x.t)).map(t=>tline(t,N.A[t])).join('')}</ul>`:''}
+      ${one?`<p class="sd-msg">${N.must.length?'That is all it takes. The other results do not matter for this spot.':`You finish ${ordn(S)} whatever happens this week.`}</p>${W[0].pts}`
+        :`<h4 class="sd-h">${N.must.length?'And one of these':'One of these'}</h4><ol class="sd-ways">${shown.map(x=>`<li>${x.items.length?`<ul class="sd-req">${x.items.join('')}</ul>`:''}${x.pts}</li>`).join('')}</ol>${W.length>4?`<p class="note" style="text-align:left">${W.length-4} more ways, less likely.</p>`:''}`}
+      <p class="note" style="text-align:left">Your league has a median game: every week also counts a win for scoring in the top half of the league.</p>`;
   } else if(N.mc){
     body=`<div class="sd-top"><b>Finish ${ordn(S)}</b><span class="tag win num">${pc(N.p)} chance</span></div>
       ${N.must.length?`<h4 class="sd-h">Needed in almost every case</h4><ul class="sd-req">${N.must.map(x=>res(D.left[x.i],x.b)).join('')}</ul>`:''}
