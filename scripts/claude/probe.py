@@ -1,5 +1,5 @@
 """Data probe (run by .github/workflows/data-probe.yml, manual only). Reads only public data; logs in nowhere.
-Current probe: checks the live Fantrax connection (our server's /fx/raw and the site's player-name files)."""
+Current probe: checks that the latest site changes are live (pages and service worker)."""
 import urllib.request, urllib.error
 
 UA = {'Accept': 'application/json', 'User-Agent': 'FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)', 'Origin': 'https://amit20b.github.io'}
@@ -16,16 +16,11 @@ def get(url):
         return 0, str(e)[:300]
 
 
-W = 'https://fair-catch-yahoo.amitibaum.workers.dev/fx/raw?m='
 S = 'https://amit20b.github.io/fair-catch/'
-for name, url in [('live_info', W + 'getLeagueInfo&id=v744203wmmvjqzv6'), ('live_rosters', W + 'getTeamRosters&id=v744203wmmvjqzv6'),
-                  ('live_standings', W + 'getStandings&id=v744203wmmvjqzv6'), ('live_picks', W + 'getDraftPicks&id=v744203wmmvjqzv6'),
-                  ('live_badid', W + 'getLeagueInfo&id=zzzzzzzzzzzzzzzz'), ('site_nfl', S + 'fx/nfl.json'), ('site_nba', S + 'fx/nba.json'),
-                  ('site_index', S), ('site_nba_page', S + 'nba.html')]:
-    c, b = get(url)
-    extra = ''
-    if name.startswith('site_index'): extra = ' has_fx=%s has_bm=%s' % ('fxRaw' in b, 'ESPN_BM' in b)
-    if name == 'site_nba_page': extra = ' has_fx=%s' % ('fxGet' in b)
-    log.write(f'{name} {c} size={len(b)}{extra} {b[:120]!r}\n')
+checks = {'index.html': ['pf-away', 'fc_acc', 'acc-ic', 'pg-s'], 'nba.html': ['playoffOdds', 'ttHtml', 'accBtn', 'pf-away', 'M19.4 15'],
+          'sw.js': ['asked.build'], 'version.json': ['build']}
+for f, keys in checks.items():
+    c, b = get(S + f + '?probe=1')
+    log.write(f'{f} {c} size={len(b)} ' + ' '.join(f'{k}={k in b}' for k in keys) + '\n')
 log.close()
 print(open('log.txt').read())
