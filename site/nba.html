@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/l+g6oU/p11RcxjhDaJRAkZdIUpbGc9hEprPTSYSWxI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0vpVk9qjWet/Se/TzbMZU0S6JepIFfTLbCTGoTF/iY0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -343,6 +343,31 @@ button.tr-r:active{background:var(--card-2)}
 @media (min-width:861px) and (hover:hover){.pfab{bottom:28px}}
 @media (prefers-reduced-motion:reduce){.pf-btn,.pf-menu button{transition:none}}
 
+
+/* under the trade: Roster impact, Similar trades, Explain */
+.tt{margin-top:18px}
+.tt .tt-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 12px;padding:0;overflow:visible}
+.tt .tt-tabs button{font-size:16px;text-align:center;padding:0 4px;white-space:nowrap}
+.tt-none{color:var(--muted);font-size:14px;margin:4px 2px 0}
+.tt-say{font-size:15px;line-height:1.45;margin:2px 2px 12px}
+.tt-go{width:100%}
+.imp{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+.imp th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;text-align:left;padding:0 6px 8px}
+.imp td{padding:11px 6px;border-top:1px solid var(--line);white-space:nowrap}
+.imp .rl{font-weight:700;white-space:normal}
+.imp .of{color:var(--dim);font-size:12px;margin-left:1px}
+.imp .ar{color:var(--dim);width:20px}
+.imp .chg{font-size:12px;font-weight:800;margin-left:7px}.imp .chg.up{color:var(--win)}.imp .chg.dn{color:var(--lose)}
+.tt-note{color:var(--muted);font-size:12.5px;line-height:1.45;margin:12px 2px 0}
+.tt-h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--muted);margin:16px 2px 6px;line-height:1.4}
+.tt-h:first-child{margin-top:4px}
+.tt-ex{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}
+.tt-ex li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+.tt-ex li i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--dim)}
+.tt-ex li.up i{background:var(--win)}.tt-ex li.dn i{background:var(--lose)}.tt-ex li.wa i{background:var(--even)}
+.tt-rec{display:flex;align-items:center;gap:10px;margin:2px 2px 14px;font-size:14px;color:var(--muted)}
+.tt-rec b{flex:none;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:6px 11px;border-radius:999px}
+.tt-rec .v-win{background:var(--win-soft);color:var(--win)}.tt-rec .v-even{background:var(--even-soft);color:var(--even)}.tt-rec .v-lose{background:var(--lose-soft);color:var(--lose)}
 /* account: the same Fair Catch account as football. The sheet lives on the football page; closing it comes back here */
 .accb{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;order:3;font:800 17px/1 var(--f, inherit)}
 .accb:hover{border-color:var(--muted)}
@@ -605,6 +630,78 @@ function sideBlock(key,pk,label,cls){
   return '<section class="side"><div class="side-h"><h3 class="'+cls+'">'+label+'</h3>'+(has?'<b class="tot" data-tot="'+key+'" data-v="'+Math.round(tot)+'">'+num(tot)+'</b>':'')+'</div>'+
     (has?ids.map(function(id){var p=IDX[id];return p?pcard(p,key+'|'+id):''}).join('')+pks.map(function(k,i){return kcard(k,pk+'|'+i)}).join('')+'<button class="slot more-p" data-pick="'+key+'">'+ICON.plus+'Add another</button>':'<button class="slot" data-pick="'+key+'"><i>'+ICON.plus+'</i>Add a player</button>')+'</section>';
 }
+// ---------- under the trade: Roster impact, Similar trades, Explain (same three tabs as football) ----------
+var TT='impact';
+function ttRanks(rosters,meRid){
+  var cat=S.fmt==='cat', groups={G:['PG','SG'],F:['SF','PF'],C:['C']}, need={G:3,F:3,C:2};
+  var rows=rosters.map(function(r){
+    var ps=r.players.map(function(id){return IDX[id]}).filter(Boolean).sort(function(a,b){return val(b)-val(a)}), top=ps.slice(0,S.starters), o={rid:r.rid};
+    if(cat){o.overall=0;CATS.forEach(function(c){o[c]=top.reduce(function(t,p){return t+(p.z[c]||0)},0);if(!S.punt[c])o.overall+=o[c]})}
+    else{o.overall=top.reduce(function(s,p){return s+val(p)},0);
+      Object.keys(groups).forEach(function(g){o[g]=ps.filter(function(p){return (p.p||[]).some(function(x){return groups[g].indexOf(x)>=0})}).slice(0,need[g]).reduce(function(s,p){return s+val(p)},0)})}
+    return o});
+  var R={N:rows.length};
+  ttKeys().forEach(function(k){var o=rows.slice().sort(function(a,b){return b[k]-a[k]});R[k]=o.map(function(x){return x.rid}).indexOf(meRid)+1});
+  return R;
+}
+function ttKeys(){return ['overall'].concat(S.fmt==='cat'?CATS.filter(function(c){return !S.punt[c]}):['G','F','C'])}
+var TTL={overall:'League rank',G:'Guards',F:'Forwards',C:'Centers'};
+function ttLabel(k){return TTL[k]||CATN[k]||k}
+function ttImpact(){
+  var lg=S.league, me=lg&&myRoster();
+  if(!lg||!me)return '<p class="tt-say">See how this trade moves your team in your league: overall, and by '+(S.fmt==='cat'?'category':'position')+'.</p><button class="act tt-go" data-tab="league">Connect my league</button>';
+  var give={},get={};S.give.forEach(function(id){give[id]=1});S.get.forEach(function(id){get[id]=1});
+  var now=lg.rosters.map(function(r){return {rid:r.roster_id,players:r.players.slice()}});
+  var aft=now.map(function(r){var pl=r.players;
+    if(r.rid===me.roster_id)pl=pl.filter(function(id){return !give[id]}).concat(S.get);
+    else{pl=pl.filter(function(id){return !get[id]});if(r.rid===S.opp)pl=pl.concat(S.give)}
+    return {rid:r.rid,players:pl}});
+  var a=ttRanks(now,me.roster_id), b=ttRanks(aft,me.roster_id), keys=ttKeys();
+  var moved=keys.filter(function(k){return a[k]!==b[k]});
+  var part=function(k){return k==='overall'?'you from '+ord(a[k])+' to '+ord(b[k])+' overall':'your '+(TTL[k]?TTL[k].toLowerCase():CATN[k])+' from '+ord(a[k])+' to '+ord(b[k])};
+  var ps=moved.slice(0,3).map(part), say=!moved.length?'This trade does not change where you rank in '+esc(lg.name)+'.':'This trade moves '+(ps.length<2?ps[0]:ps.slice(0,-1).join(', ')+' and '+ps[ps.length-1])+'.';
+  var notMine=S.give.filter(function(id){return me.players.indexOf(id)<0}).length;
+  var rows=(moved.length?moved:keys).map(function(k){var d=a[k]-b[k];
+    return '<tr><td class="rl">'+esc(ttLabel(k))+'</td><td>'+a[k]+'<span class="of">/'+a.N+'</span></td><td class="ar">→</td><td><b>'+b[k]+'</b><span class="of">/'+b.N+'</span>'+(d>0?'<span class="chg up">▲'+d+'</span>':d<0?'<span class="chg dn">▼'+(-d)+'</span>':'')+'</td></tr>'}).join('');
+  return '<p class="tt-say">'+say+'</p>'+(moved.length?'<table class="imp"><thead><tr><th></th><th>Now</th><th></th><th>After</th></tr></thead><tbody>'+rows+'</tbody></table>':'')+
+    '<p class="tt-note">'+(notMine?notMine+' player'+(notMine>1?'s':'')+' you give '+(notMine>1?'are':'is')+' not on your roster. ':'')+'Your best '+S.starters+' players'+(S.fmt==='cat'?', category totals':'')+', against the other '+(lg.rosters.length-1)+' teams.</p>';
+}
+function ttSimilar(t,A,B){
+  var ex={};S.give.concat(S.get).forEach(function(id){ex[id]=1});
+  var lg=S.league, own={};if(lg)lg.rosters.forEach(function(r){r.players.forEach(function(id){own[id]=r.team})});
+  var near=function(vals){return VAL.rank.slice(0,400).filter(function(p){return !ex[p.id]}).map(function(p){return {p:p,d:Math.abs(tradeScore([val(p)],vals).d)}}).filter(function(x){return x.d<0.15}).sort(function(a,b){return a.d-b.d}).slice(0,4).map(function(x){return x.p}).sort(function(a,b){return val(b)-val(a)})};
+  var names=function(ids,pks){return ids.map(function(id){return (IDX[id]||{}).n}).concat(pks.map(pickName)).filter(Boolean).join(' + ')};
+  var list=function(L){if(!L.length)return '<p class="tt-none">No single player is worth about the same.</p>';return '<div class="tbl">'+L.map(function(p){return '<button class="tr-r" data-p="'+p.id+'"><span class="rk">'+p.rk+'</span><span class="pl">'+avatar(p)+'<span class="pc-t"><b>'+esc(p.n)+injTag(p)+'</b><small>'+badge(p)+(lg?(own[p.id]?esc(own[p.id]):'Free agent'):(p.a?'age '+Math.floor(p.a):''))+'</small></span></span><span class="vl"><b>'+num(val(p))+'</b></span></button>'}).join('')+'</div>'};
+  return '<h4 class="tt-h">Worth about what you give: '+esc(names(S.give,S.gpk))+'</h4>'+list(near(A))+
+    '<h4 class="tt-h">Worth about what you get: '+esc(names(S.get,S.tpk))+'</h4>'+list(near(B))+
+    '<p class="tt-note">Single players who would make a fair trade for each side. Use them as other asks or offers.</p>';
+}
+function ttExplain(t,A,B){
+  var gi=S.give.map(function(id){return IDX[id]}).filter(Boolean), ge=S.get.map(function(id){return IDX[id]}).filter(Boolean);
+  var pct=Math.round(Math.abs(t.d)*100), cls=Math.abs(t.d)<0.1?'even':t.d>0?'win':'lose', L=[];
+  L.push([cls==='win'?'up':cls==='lose'?'dn':'',cls==='even'?'The two sides are '+pct+'% apart. Within 10% counts as fair.':(cls==='win'?'You':'They')+' come out ahead by '+num(Math.abs(t.a-t.b))+' ('+pct+'% of the bigger side).']);
+  var all=gi.concat(ge).sort(function(a,b){return val(b)-val(a)}), best=all[0];
+  if(best&&all.length>2)L.push([ge.indexOf(best)>=0?'up':'dn',best.n+' is the best player in the deal (#'+best.rk+'). One star beats two good players, because he fills one lineup spot, so '+(ge.indexOf(best)>=0?'your':'their')+' side gets a premium.']);
+  var cn=consNote(A,B).trim();if(cn)L.push(['wa',cn]);
+  if(S.fmt==='cat'){var d=CATS.filter(function(c){return !S.punt[c]}).map(function(c){return {c:c,v:zSum(ge,c)-zSum(gi,c)}});
+    var up=d.filter(function(x){return x.v>0.4}).sort(function(a,b){return b.v-a.v}).slice(0,3), dn=d.filter(function(x){return x.v<-0.4}).sort(function(a,b){return a.v-b.v}).slice(0,3), j=function(a){return a.map(function(x){return CATN[x.c]}).join(', ')};
+    if(up.length)L.push(['up','You gain the most in '+j(up)+'.']);if(dn.length)L.push(['dn','You give up the most in '+j(dn)+'.']);}
+  else if(gi.length===ge.length){var fa=ge.reduce(function(s,p){return s+p.fp},0), fb=gi.reduce(function(s,p){return s+p.fp},0);
+    if(Math.abs(fa-fb)>=1)L.push([fa>fb?'up':'dn','Per game, the players you get score '+fa.toFixed(1)+' fantasy points and the players you give '+fb.toFixed(1)+'.'])}
+  if(S.type==='dyn'&&gi.length&&ge.length){var avg=function(a){return a.reduce(function(s,p){return s+(p.a||26)},0)/a.length}, x=avg(ge), y=avg(gi);
+    if(Math.abs(x-y)>=2)L.push([x<y?'up':'dn','You get '+(x<y?'younger':'older')+': average age '+Math.floor(x)+' for '+Math.floor(y)+'. In dynasty, age moves value over the next seasons.'])}
+  gi.concat(ge).filter(function(p){return p.i}).forEach(function(p){L.push(['wa',p.n+' is listed '+p.i+'. His value counts the games he is expected to miss.'])});
+  if(S.gpk.length||S.tpk.length)L.push(['','Draft picks are priced against the dynasty market: an early 1st is worth about the 24th best asset.']);
+  var rec=cls==='win'?['Accept','v-win','You get more value.']:cls==='even'?['Fair','v-even','Fine to accept if it fits your team.']:['Ask for more','v-lose','Ask them to add a player before you accept.'];
+  return '<div class="tt-rec"><b class="'+rec[1]+'">'+rec[0]+'</b><span>'+rec[2]+'</span></div><ul class="tt-ex">'+L.map(function(x){return '<li class="'+x[0]+'"><i></i><span>'+esc(x[1])+'</span></li>'}).join('')+'</ul>'+
+    '<p class="tt-note">Values run 0 to 10,000 from this season\'s stats for your settings ('+esc(fmtLabel())+').</p>';
+}
+function ttHtml(A,B){var t=tradeScore(B,A);
+  var tabs=[['impact','Roster impact'],['similar','Similar trades'],['explain','Explain']];
+  return '<div class="utabs tt-tabs" role="tablist">'+tabs.map(function(x){return '<button role="tab" data-ttab="'+x[0]+'" aria-selected="'+(TT===x[0])+'">'+x[1]+'</button>'}).join('')+'</div><div class="tt-p">'+
+    (TT==='similar'?ttSimilar(t,A,B):TT==='explain'?ttExplain(t,A,B):ttImpact())+'</div>';
+}
+function ttBind(A,B){$$('#tt [data-ttab]').forEach(function(b){b.onclick=function(){if(TT===b.dataset.ttab)return;TT=b.dataset.ttab;buzz(8);$('#tt').innerHTML=ttHtml(A,B);ttBind(A,B)}})}
 function renderTrade(){
   var lg=S.league, A=sideVals(S.give,S.gpk), B=sideVals(S.get,S.tpk), empty=!A.length&&!B.length;
   var head='';
@@ -622,7 +719,9 @@ function renderTrade(){
   $('#app').innerHTML=opp+'<div class="desk">'+head+'<div class="sides">'+sideBlock('give','gpk','They receive','c-give')+sideBlock('get','tpk','I receive','c-get')+'</div>'+
     (empty?'':'<div class="acts"><button class="act" id="clr">'+ICON.trash+'Clear</button><button class="act" id="swp">'+ICON.swap+'Swap</button><button class="act" id="shr"><span class="lab">'+ICON.share+'Share</span><span class="ok">'+ICON.check+'Copied</span></button></div>')+'</div>'+
     (empty?'<div class="starts"><button class="start" id="ex"><b>Try an example</b><span>See a full verdict in one tap</span></button><button class="start" id="goLg"><b>Trades in my league</b><span>Connect Sleeper to trade from real rosters</span></button></div>':'')+
-    (!empty&&A.length&&B.length?'<p class="fine">Within 10% counts as fair. The side with the best player gets a premium, so two good players do not automatically beat one star.'+consNote(A,B)+'</p>':'');
+    (!empty&&A.length&&B.length?'<p class="fine">Within 10% counts as fair. The side with the best player gets a premium, so two good players do not automatically beat one star.'+consNote(A,B)+'</p>':'')+
+    (A.length&&B.length?'<div class="tt" id="tt">'+ttHtml(A,B)+'</div>':'');
+  if($('#tt'))ttBind(A,B);
   if(lg)$('#oppSel').onchange=function(){S.opp=+this.value;S.get=[];S.tpk=[];renderTrade()};
   if($('#clr'))$('#clr').onclick=function(){var keep={give:S.give,get:S.get,gpk:S.gpk,tpk:S.tpk};S.give=[];S.get=[];S.gpk=[];S.tpk=[];renderTrade();buzz();
     toast('Trade cleared',function(){S.give=keep.give;S.get=keep.get;S.gpk=keep.gpk;S.tpk=keep.tpk;renderTrade()})};
