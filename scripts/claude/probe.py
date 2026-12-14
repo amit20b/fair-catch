@@ -29,7 +29,7 @@ for t in ():
 # 2. Fleaflicker basketball: find a league with players this season, then standings, rules and scoreboards
 FF = 'https://www.fleaflicker.com/api/'
 nba = None
-for lid in random.sample(range(250000, 480000), 160):
+for lid in random.sample(range(150000, 650000), 200):
     c, b = get(FF + f'FetchLeagueStandings?sport=NBA&league_id={lid}')
     if c == 200 and '"divisions"' in b and '"recordOverall"' in b:
         nba = lid; save('ff_nba_standings.json', b); break
@@ -61,5 +61,15 @@ for i, lid in enumerate(found):
     log.write(f'espn fba {lid} matchupscore {c} len={len(b)}\n'); save(f'espn_fba_{i}.json', b, 400000)
     c, b = get(f'{E}fba/seasons/2027/segments/0/leagues/{lid}?view=mSchedule')
     log.write(f'espn fba {lid} schedule {c} len={len(b)}\n'); save(f'espn_fba_sched_{i}.json', b, 400000)
+# 4. the live server: basketball league reads still answer (title odds fields), and a found Fleaflicker league through it
+W = 'https://fair-catch-yahoo.amitibaum.workers.dev'
+for path in ['/espn/league?sport=nba&id=1', '/ff/league?sport=NBA&id=1'] + ([f'/ff/league?sport=NBA&id={nba}'] if nba else []) + [f'/espn/league?sport=nba&id={x}' for x in found[:1]]:
+    c, b = get(W + path, {'Origin': 'https://amit20b.github.io'})
+    try:
+        j = json.loads(b); info = {k: (j.get(k) if not isinstance(j.get(k), list) else len(j.get(k))) for k in ('error', 'week', 'pteams', 'regWeeks', 'sched')}
+        info['rec0'] = (j.get('teams') or [{}])[0].get('rec')
+    except Exception as e:  # noqa
+        info = b[:120]
+    log.write(f'server {path} {c} {info}\n')
 log.close()
 print(open('log.txt').read()[-3000:])
