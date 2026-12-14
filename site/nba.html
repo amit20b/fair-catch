@@ -3,14 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DuCe5W3GZencuoo+nbPGGmSTdYJMtbY2ab0smHPO6uw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qbRLO1YKBNfjWd1IspOUyFlyBoKGiengD5fAJ7pit4M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Fair Catch Basketball</title>
-<meta name="description" content="Fantasy basketball trade calculator: points, 9-category and dynasty values from this season's stats.">
+<meta name="description" content="Fair trades for fantasy basketball: points, 9-category and dynasty values from this season's stats, with your real Sleeper, ESPN, Fleaflicker or Fantrax league.">
+<link rel="canonical" href="https://amit20b.github.io/fair-catch/nba.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fair Catch">
+<meta property="og:title" content="Fair Catch: fantasy basketball trade calculator">
+<meta property="og:description" content="Fair trades for fantasy basketball: points, 9-category and dynasty values from this season's stats, with your real Sleeper, ESPN, Fleaflicker or Fantrax league.">
+<meta property="og:url" content="https://amit20b.github.io/fair-catch/nba.html">
+<meta property="og:image" content="https://amit20b.github.io/fair-catch/og-basketball.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fair Catch basketball trade calculator showing a fair trade">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fair Catch: fantasy basketball trade calculator">
+<meta name="twitter:description" content="Fair trades for fantasy basketball: points, 9-category and dynasty values from this season's stats, with your real Sleeper, ESPN, Fleaflicker or Fantrax league.">
+<meta name="twitter:image" content="https://amit20b.github.io/fair-catch/og-basketball.jpg">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -530,7 +544,14 @@ footer a{color:var(--muted)}
   </div>
   <button class="pf-btn" id="pfBtn" aria-label="Quick actions" aria-expanded="false" aria-haspopup="menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </div>
-<script>
+<script>/* app errors are reported (message and place only, no personal data) so they can be fixed; at most 5 per visit, each once */
+(()=>{var seen=new Set();var n=0;var W='https://fair-catch-yahoo.amitibaum.workers.dev/stats/err';
+  var send=(m,w)=>{try{m=String(m||'').slice(0,300);if(!m||seen.has(m)||n>=5||!/github\.io$|faircatch/.test(location.hostname))return;seen.add(m);n++;
+    fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({m,w:String(w||'').slice(0,200),v:((document.querySelector('meta[name="fc-build"]')||{}).content||document.lastModified)+' nba',u:(navigator.userAgent.match(/(iPhone|iPad|Android|Mac|Windows)[^;)]*/)||[''])[0]+(matchMedia('(display-mode: standalone)').matches?' app':'')}),keepalive:true}).catch(()=>{});}catch(e){}};
+  addEventListener('error',e=>{if(e&&e.message&&!/^Script error/.test(e.message))send(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno);});
+  addEventListener('unhandledrejection',e=>{var r=e&&e.reason;var m=r&&(r.message||String(r));if(m&&!/Failed to fetch|Load failed|NetworkError|AbortError|The operation was aborted|skipTransition|view transition/i.test(m))send('promise: '+m,(r&&r.stack||'').split('\n')[1]||'');});
+})();
+
 (function(){
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};

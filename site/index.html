@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZRJAxPhu6aqAYH/Vf/0kTJTkhz7DlHfp4hlkVfOcybA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-h71lu2cq76C4H0cVD9U4MJwzJI/OtsNK5q4xgJhLVpA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -16,6 +16,21 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Fair Catch Trade Calculator</title>
+<meta name="description" content="Know who wins the trade before you accept. Free trade calculator for dynasty and redraft, with your real Sleeper, ESPN, Yahoo, Fleaflicker, MFL or Fantrax league.">
+<link rel="canonical" href="https://amit20b.github.io/fair-catch/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fair Catch">
+<meta property="og:title" content="Fair Catch: fantasy football trade calculator">
+<meta property="og:description" content="Know who wins the trade before you accept. Free trade calculator for dynasty and redraft, with your real Sleeper, ESPN, Yahoo, Fleaflicker, MFL or Fantrax league.">
+<meta property="og:url" content="https://amit20b.github.io/fair-catch/">
+<meta property="og:image" content="https://amit20b.github.io/fair-catch/og-football.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fair Catch trade calculator showing a fair trade">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fair Catch: fantasy football trade calculator">
+<meta name="twitter:description" content="Know who wins the trade before you accept. Free trade calculator for dynasty and redraft, with your real Sleeper, ESPN, Yahoo, Fleaflicker, MFL or Fantrax league.">
+<meta name="twitter:image" content="https://amit20b.github.io/fair-catch/og-football.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1598,7 +1613,7 @@ html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3
   const send=(m,w)=>{try{m=String(m||'').slice(0,300);if(!m||seen.has(m)||n>=5||!/github\.io$|faircatch/.test(location.hostname))return;seen.add(m);n++;
     fetch(W,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({m,w:String(w||'').slice(0,200),v:document.lastModified,u:(navigator.userAgent.match(/(iPhone|iPad|Android|Mac|Windows)[^;)]*/)||[''])[0]+(matchMedia('(display-mode: standalone)').matches?' app':'')}),keepalive:true}).catch(()=>{});}catch(e){}};
   addEventListener('error',e=>{if(e&&e.message&&!/^Script error/.test(e.message))send(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno);});
-  addEventListener('unhandledrejection',e=>{const r=e&&e.reason;const m=r&&(r.message||String(r));if(m&&!/Failed to fetch|Load failed|NetworkError|AbortError|The operation was aborted/i.test(m))send('promise: '+m,(r&&r.stack||'').split('\n')[1]||'');});
+  addEventListener('unhandledrejection',e=>{const r=e&&e.reason;const m=r&&(r.message||String(r));if(m&&!/Failed to fetch|Load failed|NetworkError|AbortError|The operation was aborted|skipTransition|view transition/i.test(m))send('promise: '+m,(r&&r.stack||'').split('\n')[1]||'');});
 })();
 
 (function(){
