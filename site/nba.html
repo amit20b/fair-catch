@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qbRLO1YKBNfjWd1IspOUyFlyBoKGiengD5fAJ7pit4M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kuZ1eghFbPtf2lOeAb4ZpmhaEjmk8AiM2/nAOpQ4bUU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -911,7 +911,7 @@ function poLoad(lg){ // remaining schedule: who plays whom in each week before t
 function poNorm(){var u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 function poPhi(x){var t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
 function playoffOdds(){
-  var lg=S.league;if(!lg||lg.plat||!lg.pws||!lg.rec||!Array.isArray(lg.sched))return null;
+  var lg=S.league;if(!lg||!lg.pws||!lg.rec||!Array.isArray(lg.sched))return null;
   var key=lg.id+'|'+lg.week+'|'+lg.sched.length+'|'+S.fmt+'|'+S.type+'|'+S.strat+'|'+JSON.stringify(S.punt)+'|'+JSON.stringify(S.sc||'');if(PO&&POK===key)return PO;
   var cat=S.fmt==='cat', played=Math.max(0,(+lg.week||1)-1);
   var T=lg.rosters.map(function(r){var rc=lg.rec[r.roster_id]||{w:0,l:0,t:0,pf:0};
@@ -957,8 +957,7 @@ function poPct(v){return v>=.995?'99%+':v<=.005?'<1%':Math.round(v*100)+'%'}
 function poRec(x){var f=function(v){return v%1?v.toFixed(1):String(v)};return f(x.w)+'-'+f(x.l)}
 function oddsHtml(){
   var lg=S.league;
-  if(lg.plat)return '<p class="empty">Title odds work with Sleeper leagues for now. ESPN, Fleaflicker and Fantrax are next.</p>';
-  if(!lg.pws)return '<p class="empty">We could not read when your playoffs start from Sleeper.</p>';
+  if(!lg.pws||!lg.rec)return '<p class="empty">We could not read your standings and schedule from '+esc(XLAB[lg.plat]||'Sleeper')+'.</p>';
   if((+lg.week||1)>=lg.pws)return '<p class="empty">Your playoffs are under way, so the regular season is decided.</p>';
   if(!Array.isArray(lg.sched))return '<p class="empty">Loading the games left in '+esc(lg.name)+'…</p>';
   var P=playoffOdds();if(!P)return '<p class="empty">We could not work out the odds for this league.</p>';
@@ -1227,13 +1226,13 @@ function renderLeague(){
   var myPow=power.map(function(x){return x.r.roster_id}).indexOf(lg.my)+1, pmax=(power[0]||{v:1}).v||1;
   var fa=VAL.rank.filter(function(p){return !owned[p.id]&&!(p.i&&/Out|IR|Sus/.test(p.i))&&val(p)>0});
   var roster=me?me.players.map(function(id){return IDX[id]}).filter(Boolean).sort(function(a,b){return val(b)-val(a)}):[];
-  var tabs=[['overview','Overview']].concat(!lg.plat&&lg.pws?[['odds','Title odds']]:[],[['find','Find trades'],['roster','Roster'],['fa','Waivers'],['trades','Trades'],['power','Power']]);
-  if(LT==='odds'&&(lg.plat||!lg.pws))LT='overview';
+  var tabs=[['overview','Overview']].concat(lg.pws&&lg.rec?[['odds','Title odds']]:[],[['find','Find trades'],['roster','Roster'],['fa','Waivers'],['trades','Trades'],['power','Power']]);
+  if(LT==='odds'&&!(lg.pws&&lg.rec))LT='overview';
   var body='';
   var plist=function(L){return '<div class="tbl">'+L.map(function(p){return '<button class="tr-r" data-p="'+p.id+'"><span class="rk">'+p.rk+'</span><span class="pl">'+avatar(p)+'<span class="pc-t"><b>'+esc(p.n)+injTag(p)+'</b><small>'+badge(p)+(p.a?'age '+Math.floor(p.a):'')+'</small></span></span><span class="vl"><b>'+num(val(p))+'</b></span></button>'}).join('')+'</div>'};
   if(LT==='overview'){
     body='<div class="team"><span><small>My team</small><b class="tn">'+esc(me?me.team:'Not found')+'</b><span class="tm">Power rank <b>#'+myPow+'</b> of '+lg.rosters.length+' · Top '+(S.starters+3)+' value <b>'+num(power[myPow-1]?power[myPow-1].v:0)+'</b></span></span></div>'+
-     (function(){if(lg.plat||!lg.pws||(+lg.week||1)>=lg.pws||!Array.isArray(lg.sched))return '';var P=playoffOdds();return P&&P.me?'<button class="po-line" data-lt="odds"><span>Playoffs <b>'+poPct(P.me.odds)+'</b></span><span>Title <b>'+poPct(P.me.title)+'</b></span><span class="po-go">Title odds'+ICON.chev+'</span></button>':''})()+
+     (function(){if(!lg.pws||!lg.rec||(+lg.week||1)>=lg.pws||!Array.isArray(lg.sched))return '';var P=playoffOdds();return P&&P.me?'<button class="po-line" data-lt="odds"><span>Playoffs <b>'+poPct(P.me.odds)+'</b></span><span>Title <b>'+poPct(P.me.title)+'</b></span><span class="po-go">Title odds'+ICON.chev+'</span></button>':''})()+
      deadlineHtml(lg)+(me?'<button class="start fnd" data-lt="find"><b>Find a trade</b><span>Fair trades with every team that fix what your team is missing</span></button>':'')+
      '<h3 class="sec">Best free agents</h3>'+plist(fa.slice(0,3))+'<button class="more" data-lt="fa">See all free agents</button>'+
      '<h3 class="sec">Latest trade</h3>'+(lg.trades.length?gradesHtml(lg,1):'<p class="empty">No trades in this league yet.</p>')+(lg.trades.length>1?'<button class="more" data-lt="trades">See all '+lg.trades.length+' trades</button>':'');
@@ -1464,14 +1463,18 @@ var FXN=null;function fxNames(){return FXN||(FXN=fetch('fx/nba.json').then(funct
 function fxGet(id){
   return fxRaw('getLeagueInfo',id).then(function(info){
     if(!info||info.error||!info.teamInfo)throw Object.assign(new Error('No Fantrax basketball league with that ID. Check the ID in your league link.'),{nf:true});
-    return Promise.all([fxRaw('getTeamRosters',id),fxRaw('getDraftPicks',id).catch(function(){return {}}),fxNames()]).then(function(a){
-      var ro=a[0]||{},pk=a[1]||{},nm=a[2]||{},R=ro.rosters||{},TI=info.teamInfo||{},seen={},tid=[],all=0,hit=0,SL={ACTIVE:0,RESERVE:20,MINORS:20,INJURED_RESERVE:21};
+    return Promise.all([fxRaw('getTeamRosters',id),fxRaw('getDraftPicks',id).catch(function(){return {}}),fxNames(),fxRaw('getStandings',id).catch(function(){return []})]).then(function(a){
+      var ro=a[0]||{},pk=a[1]||{},nm=a[2]||{},stn=Array.isArray(a[3])?a[3]:[],R=ro.rosters||{},TI=info.teamInfo||{},seen={},tid=[],all=0,hit=0,SL={ACTIVE:0,RESERVE:20,MINORS:20,INJURED_RESERVE:21};
       Object.keys(TI).concat(Object.keys(R)).forEach(function(t){if(!seen[t]){seen[t]=1;tid.push(t)}});tid.sort();
       var teams=tid.map(function(t,i){var r=R[t]||{},p=[];(r.rosterItems||[]).forEach(function(x){all++;var n=nm[x.id];if(!n)return;hit++;p.push([n[0],n[1],n[2],SL[x.status]!=null?SL[x.status]:20])});
-        return {rid:i+1,fxt:t,name:(TI[t]||{}).name||r.teamName||('Team '+(i+1)),p:p}});
+        var sx=stn.filter(function(x){return x.teamId===t})[0]||{},m=/^(\d+)-(\d+)(?:-(\d+))?/.exec(sx.points||'');
+        return {rid:i+1,fxt:t,name:(TI[t]||{}).name||r.teamName||('Team '+(i+1)),p:p,rec:m?[+m[1],+m[2],+(m[3]||0)]:null,pf:+sx.totalPointsFor||0}});
       if(!all||hit/all<.25)throw new Error(Object.keys(nm).length?'This Fantrax league is not a basketball league. Football leagues connect on the football page.':'Could not load the Fantrax player list right now. Try again.');
       var cats=((info.scoringSystem||{}).scoringCategories)||{},pts=JSON.stringify(cats).indexOf('points')>=0,ri=info.rosterInfo||{},fut=pk.futureDraftPicks||[];
-      return {id:id,name:info.leagueName||'Fantrax league',season:String(info.seasonYear||''),week:+ro.period||1,starters:+ri.maxTotalActivePlayers||10,cat:!pts,sc:DEF_SC,trades:[],
+      // title odds: the games left in the regular season (the league info lists every period's matchups)
+      var rid={};teams.forEach(function(x){rid[x.fxt]=x.rid});var pl=info.playoffs||{},cur=+ro.period||1,reg=+pl.lastRegularSeasonPeriod||0,sched=[];
+      (Array.isArray(info.matchups)?info.matchups:[]).forEach(function(m){var w=+m.period;if(w<cur||(reg&&w>reg))return;(m.matchupList||[]).forEach(function(x){var a2=rid[(x.away||{}).id],h2=rid[(x.home||{}).id];if(a2&&h2)sched.push([w,a2,h2])})});
+      return {id:id,name:info.leagueName||'Fantrax league',season:String(info.seasonYear||''),week:cur,pteams:+pl.numPlayoffTeams||0,regWeeks:reg,sched:sched,starters:+ri.maxTotalActivePlayers||10,cat:!pts,sc:DEF_SC,trades:[],
         dyn:fut.length>0||/dynasty|keeper/i.test(info.leagueName||''),teams:teams}})})}
 function xGet(plat,id,season){
   if(plat==='fx')return fxGet(id);
@@ -1489,7 +1492,10 @@ function xToLg(plat,d,rid){
   var rosters=d.teams.map(function(t){return {roster_id:+t.rid,owner:'',co:[],team:t.name||('Team '+t.rid),players:t.p.map(function(x){return nameId(x[0])}).filter(Boolean)}});
   var trades=(d.trades||[]).map(function(t){var adds={};(t.sides||[]).forEach(function(x){(x.got||[]).forEach(function(n){var id=nameId(n);if(id)adds[id]=+x.rid})});
     return {type:'trade',status:'complete',roster_ids:(t.sides||[]).map(function(x){return +x.rid}),adds:adds,draft_picks:[],status_updated:+t.ts||0}}).filter(function(t){return Object.keys(t.adds).length}).sort(function(a,b){return b.status_updated-a.status_updated});
-  return {id:plat+'-'+d.id,plat:plat,xid:String(d.id),season:d.season,name:d.name,ltype:d.dyn?2:0,deadline:0,week:+d.week||1,rosters:rosters,my:+rid,trades:trades,sc:d.sc||DEF_SC,cat:!!d.cat,
+  var wk=+d.week||1,reg=+d.regWeeks||0,rec=null;
+  if(reg&&Array.isArray(d.sched)&&d.teams.every(function(t){return Array.isArray(t.rec)})){rec={};d.teams.forEach(function(t){rec[+t.rid]={w:+t.rec[0]||0,l:+t.rec[1]||0,t:+t.rec[2]||0,pf:+t.pf||0}})}
+  return {id:plat+'-'+d.id,plat:plat,xid:String(d.id),season:d.season,name:d.name,ltype:d.dyn?2:0,deadline:0,week:wk,rosters:rosters,my:+rid,trades:trades,sc:d.sc||DEF_SC,cat:!!d.cat,
+    rec:rec,pws:rec?reg+1:0,pteams:+d.pteams||0,median:false,sched:rec?d.sched.filter(function(x){return +x[0]>=wk&&+x[0]<=reg}).map(function(x){return [+x[0],+x[1],+x[2]]}):null,
     starters:+d.starters||10,teams:rosters.length||12}}
 function xUse(plat,d,rid){var sl={plat:plat,id:String(d.id),season:d.season,rid:+rid,name:d.name},old=ls.get('league')||{};
   if(plat==='fx'){var ft=d.teams.filter(function(t){return +t.rid===+rid})[0];if(ft)sl.fxt=ft.fxt}if(old.plat===plat&&old.id===sl.id){sl.fmt=old.fmt;sl.type=old.type}ls.set('league',sl);applyLeague(xToLg(plat,d,rid))}

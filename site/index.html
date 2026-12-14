@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-h71lu2cq76C4H0cVD9U4MJwzJI/OtsNK5q4xgJhLVpA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OoxKNqGNXe3rnq6lggPCtHOD6vMfun3noxlenDsbwUE=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -2977,6 +2977,10 @@ let PO=null, PO_K='';
    "league median"), every week also counts a win for the top half of scores and a loss for the bottom half. ---------- */
 function standSched(L,cur){
   const by={},left=[];L.teams.forEach(t=>{by[t.rid]={t,w:0,l:0,pf:0,g:0,gl:0};});
+  if(LEAGUE.recOnly){ // Fantrax: no past scores, so the record and points so far come from the standings
+    (LEAGUE.teams||[]).forEach(t=>{const b=by[t.rid],m=/^(\d+)-(\d+)(?:-(\d+))?/.exec(String(t.rec||''));if(!b)return;if(m){const ti=+(m[3]||0);b.w=+m[1]+ti/2;b.l=+m[2];b.g=+m[1]+(+m[2])+ti;}b.pf=+t.pf||0;});
+    LEAGUE.sched.forEach(([w,ms])=>{if(w<cur)return;ms.forEach(([a,b])=>{if(!by[a]||!by[b])return;left.push({a,b,w});by[a].gl++;by[b].gl++;});});
+    return {by,left};}
   LEAGUE.sched.forEach(([w,ms])=>{const sc=[];
     ms.forEach(([a,b,pa,pb])=>{ if(!by[a]||!by[b]) return;
       if(w<cur&&(pa||pb)){by[a].pf+=pa;by[b].pf+=pb;by[a].g++;by[b].g++;if(pa>pb){by[a].w++;by[b].l++;}else if(pb>pa){by[b].w++;by[a].l++;}else{by[a].w+=.5;by[b].w+=.5;}sc.push([a,pa],[b,pb]);}
@@ -4142,7 +4146,7 @@ let ODDS_IDEAS=[];
 function renderOdds(el){
   if(!isPro()){el.innerHTML=`<div class="box"><h3>Title odds</h3><p class="muted" style="margin:0 0 10px">We play out the rest of your season and the playoff bracket thousands of times, with every team's real roster. You see your chance to make the playoffs and to win it all, and which trades raise it the most.</p>${proLock('Title odds are Pro','Your real shot at the title, and the trades that raise it.')}</div>`;return;}
   const O=titleOdds();
-  if(!O){el.innerHTML=`<div class="box"><h3>Title odds</h3><p class="muted" style="margin:0">We need your league's schedule for this. Connect your Sleeper league to see your odds.</p></div>`;return;}
+  if(!O){el.innerHTML=`<div class="box"><h3>Title odds</h3><p class="muted" style="margin:0">We need your league's schedule for this. Connect your league (Sleeper, ESPN, Fleaflicker, MFL or Fantrax) to see your odds.</p></div>`;return;}
   if(O.late){el.innerHTML=`<div class="box"><h3>Title odds</h3><p class="muted" style="margin:0">Your playoffs are already under way, so the regular-season odds are done. Good luck!</p></div>`;return;}
   const L=leagueData(), me=O.by[L.myT.rid], rows=Object.values(O.by).sort((a,b)=>b.ch-a.ch||b.po-a.po), rk=rows.findIndex(x=>x.t.me)+1;
   const say=me.ch>=.3?'You are the team to beat.':me.ch>=.15?'You are a real contender.':me.ch>=.06?'You have a shot, but you need some luck or a move.':me.po>=.4?'You can get in, but winning it all is a long shot right now.':'This season is slipping away. Think about selling for next year.';
@@ -6262,10 +6266,13 @@ function fxTrim(id,info,ro,stn,pk,nm){
       pk:fut.filter(q=>q.currentOwnerTeamId===t&&+q.round<=5&&rid[q.originalOwnerTeamId]).map(q=>[+q.year,+q.round,rid[q.originalOwnerTeamId]])};});
   const ri=info.rosterInfo||{}, pc=ri.positionConstraints||{}, mx=k=>+((pc[k]||{}).maxActive)||0; let flex=0;
   Object.keys(pc).forEach(k=>{if(/^[RWT]{2,3}$/.test(k))flex+=mx(k);});
-  const pl=info.playoffs||{}, rp=fxPts(info,'REC');
-  return {id,name:info.leagueName||'Fantrax league',season:String(info.seasonYear||''),week:+(ro&&ro.period)||1,
+  const pl=info.playoffs||{}, rp=fxPts(info,'REC'), cur=+(ro&&ro.period)||1, regW=+pl.lastRegularSeasonPeriod||14;
+  // the games left in the regular season (Fantrax's league info lists every period's matchups; the record so far comes from the standings)
+  const sched=(Array.isArray(info.matchups)?info.matchups:[]).filter(m=>+m.period>=cur&&+m.period<=regW)
+    .map(m=>[+m.period,(m.matchupList||[]).map(x=>[rid[(x.away||{}).id],rid[(x.home||{}).id],0,0]).filter(x=>x[0]&&x[1])]).filter(x=>x[1].length);
+  return {id,name:info.leagueName||'Fantrax league',season:String(info.seasonYear||''),week:cur,recOnly:true,
     slots:{0:mx('QB'),2:mx('RB'),4:mx('WR'),6:mx('TE'),7:mx('SFX')+mx('SF')+mx('OP'),16:mx('DST')+mx('DEF'),17:mx('K'),20:Math.max(0,+ri.maxTotalReservePlayers||0),21:0,23:flex},
-    rec:rp!=null?rp:(info.ppr?1:0),pteams:+pl.numPlayoffTeams||6,regWeeks:+pl.lastRegularSeasonPeriod||14,sched:[],lineups:true,
+    rec:rp!=null?rp:(info.ppr?1:0),pteams:+pl.numPlayoffTeams||6,regWeeks:regW,sched,lineups:true,
     dyn:fut.length>0||/dynasty|keeper|devy/i.test(info.leagueName||''),teams,cover:all?hit/all:0};
 }
 async function fxFetch(id){
@@ -6278,7 +6285,7 @@ async function fxFetch(id){
 function xLeague(kind,d,rid){const K=XK[kind], l=espnLeague(d,rid); delete l.espn;
   Object.assign(l,{id:kind+'-'+d.id,platform:K.label,xk:kind,xid:String(d.id),name:cleanName(d.name)||K.label+' league'});
   if(kind==='mfl'&&mflKeys()[String(d.id)]) l.priv=true; // read with the user's own key: the alerts server cannot read it
-  if(kind==='fx'){l.priv=true;l.trades=null;} // Fantrax: no trades for other apps, and the alerts server does not read it
+  if(kind==='fx'){l.priv=true;l.trades=null;l.recOnly=!!d.recOnly;} // Fantrax: no trades for other apps, and the alerts server does not read it; its schedule holds only the games left
   if(d.dyn||/dynasty|keeper|devy/i.test(String(d.name||''))) l.s.mode='dynasty';
   modeOv(l); if(l.s.mode!=='redraft') applyPicks(l,ownOf(d));
   return l;}
