@@ -23,15 +23,15 @@ def keys(b):
 # 1. Fantrax (football league from earlier probes): league info (does it carry the schedule?), standings, scores
 X = 'https://www.fantrax.com/fxea/general/'
 NFL = 'v744203wmmvjqzv6'
-for t in ('getLeagueInfo', 'getStandings', 'getMatchupScores', 'getTeamRosters'):
+for t in ():
     c, b = get(X + t + '?leagueId=' + NFL)
     log.write(f'fx {t} {c} len={len(b)} keys={keys(b)}\n'); save(f'fx_{t}.json', b)
 # 2. Fleaflicker basketball: find a league with players this season, then standings, rules and scoreboards
 FF = 'https://www.fleaflicker.com/api/'
 nba = None
-for lid in random.sample(range(250000, 470000), 60):
+for lid in random.sample(range(250000, 480000), 160):
     c, b = get(FF + f'FetchLeagueStandings?sport=NBA&league_id={lid}')
-    if c == 200 and '"recordOverall"' in b and '"wins"' in b:
+    if c == 200 and '"divisions"' in b and '"recordOverall"' in b:
         nba = lid; save('ff_nba_standings.json', b); break
 log.write(f'ff nba league {nba}\n')
 if nba:
@@ -50,7 +50,7 @@ if nba:
 # 3. ESPN basketball: find public leagues, then teams, settings, status and the schedule (mMatchupScore)
 E = 'https://lm-api-reads.fantasy.espn.com/apis/v3/games/'
 found = []
-for lid in random.sample(range(100000, 2000000), 40) + random.sample(range(2000000, 200000000), 40):
+for lid in random.sample(range(100000, 2000000), 120) + random.sample(range(2000000, 200000000), 120):
     c, b = get(f'{E}fba/seasons/2027/segments/0/leagues/{lid}?view=mSettings')
     if c == 200:
         found.append(lid)
