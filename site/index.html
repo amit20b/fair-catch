@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jw62gSCCPCfak0yE4LGTYEYh6WMk3nZXcNsDpzMb4A0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZRJAxPhu6aqAYH/Vf/0kTJTkhz7DlHfp4hlkVfOcybA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -5565,6 +5565,7 @@ function openAcc(tab){
   AS.err='';AS.msg='';AS.del=0;s.hidden=false;document.getElementById('accscrim').hidden=false;s.innerHTML=accHtml();
   if(!ACFG||Date.now()-(ACFG.at||0)>60000) accConfig();
 }
+function accBackNba(){let b='';try{b=sessionStorage.getItem('fc-acc-back')||'';sessionStorage.removeItem('fc-acc-back');}catch(e){}if(b==='nba')location.replace('nba.html');}
 function closeAcc(){const s=document.getElementById('accsheet');if(s){s.hidden=true;document.getElementById('accscrim').hidden=true;}AS.welcome=false;AS.forgot=false;AS.reset=null;}
 async function accSubmit(){
   const email=(document.getElementById('accEmail')||{}).value||'', pw=(document.getElementById('accPw')||{}).value||'';
@@ -5621,7 +5622,7 @@ async function accSignOutAll(){
 function accClick(t,e){
   const a=t.closest('[data-acc]'); if(a){closePro();openAcc(a.dataset.acc);return true;}
   const ey=t.closest('[data-pweye]'); if(ey){const i=ey.parentNode.querySelector('input');const show=i.type==='password';i.type=show?'text':'password';ey.setAttribute('aria-pressed',show);ey.setAttribute('aria-label',show?'Hide password':'Show password');i.focus();return true;}
-  if(t.closest('[data-accclose]')){closeAcc();return true;}
+  if(t.closest('[data-accclose]')){closeAcc();accBackNba();return true;}
   const tb=t.closest('[data-acctab]'); if(tb){AS.tab=tb.dataset.acctab;AS.err='';renderAcc();return true;}
   if(t.closest('[data-accout]')){accSignOut();return true;}
   if(t.closest('[data-accall]')){accSignOutAll();return true;}
@@ -6396,7 +6397,7 @@ function yahooBox(){
     ${err?`<p class="o-err" style="margin:10px 0 0">${esc(err)}</p>`:''}
     ${found?`<ul class="cn-list" style="margin-top:10px">${found}</ul>`:''}</div>`;
 }
-let Y_BACK=false, ACC_BACK=false, VPING=()=>{};
+let Y_BACK=false, ACC_BACK=false, ACC_TAB0='', VPING=()=>{};
 // coming back from Yahoo's sign-in page: the tokens ride in the #fragment, which never reaches a server
 (function yReturn(){
   const h=location.hash.slice(1); if(!/yahoo_(at|error)=/.test(h)) return;
@@ -6408,7 +6409,10 @@ let Y_BACK=false, ACC_BACK=false, VPING=()=>{};
 
 // coming back from Google sign-in: the session rides in the #fragment, which never reaches a server
 function accReturn(){
-  const h=location.hash.slice(1); if(!/fc_(tok|err|reset|verified)=/.test(h)) return false;
+  const h=location.hash.slice(1);
+  // the account button on the basketball page opens this sheet (#fc_acc=in|up|me&fc_back=nba); closing it goes back to basketball
+  if(/(^|&)fc_acc=/.test(h)){const q=new URLSearchParams(h);history.replaceState(null,'',location.pathname+location.search);if(q.get('fc_back')==='nba'){try{sessionStorage.setItem('fc-acc-back','nba');}catch(e){}}const t=q.get('fc_acc');ACC_TAB0=t==='up'?'up':'in';ACC_BACK=true;return true;}
+  if(!/fc_(tok|err|reset|verified)=/.test(h)) return false;
   const q=new URLSearchParams(h); history.replaceState(null,'',location.pathname+location.search);
   if(q.get('fc_reset')){AS.reset=q.get('fc_reset');ACC_BACK=true;}
   else if(q.get('fc_verified')){AS.welcome=true;AS.verified=true;ACC_BACK=true;}
@@ -6432,7 +6436,7 @@ refreshX();
   VPING=ping;ping();setInterval(ping,60000);document.addEventListener('visibilitychange',ping);
 })();
 accRefresh().then(()=>{
-  if(ACC_BACK){openAcc(ACC&&ACC.user?'':'in');if(AS.verified)toast('Email confirmed');if(AS.welcome&&accPro()&&ACC.user.promo)celebratePro();}
+  if(ACC_BACK){openAcc(ACC&&ACC.user?'':(ACC_TAB0||'in'));if(AS.verified)toast('Email confirmed');if(AS.welcome&&accPro()&&ACC.user.promo)celebratePro();}
   syncPull(false);
 });
 try{if(sessionStorage.getItem('faircatch-synced-open')==='1'){sessionStorage.removeItem('faircatch-synced-open');setTimeout(()=>{openAcc('');toast('Your saved leagues are loaded');},400);}}catch(e){}

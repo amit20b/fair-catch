@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yWPPdE8J+MFVpTJunz4eFC9BdZjpalX48f1eV90Y/8s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-/l+g6oU/p11RcxjhDaJRAkZdIUpbGc9hEprPTSYSWxI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -342,6 +342,12 @@ button.tr-r:active{background:var(--card-2)}
 .pfab.open::before{content:"";position:fixed;inset:0;background:rgba(3,6,15,.35);pointer-events:none}
 @media (min-width:861px) and (hover:hover){.pfab{bottom:28px}}
 @media (prefers-reduced-motion:reduce){.pf-btn,.pf-menu button{transition:none}}
+
+/* account: the same Fair Catch account as football. The sheet lives on the football page; closing it comes back here */
+.accb{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;order:3;font:800 17px/1 var(--f, inherit)}
+.accb:hover{border-color:var(--muted)}
+.accb.on{border:0;border-radius:50%;background:var(--accent);color:var(--on-accent)}
+.accb:empty{visibility:hidden}
 /* the + button steps aside while it covers another button */
 .pf-btn{transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .2s ease}
 .pfab.pf-away .pf-btn{opacity:0;transform:scale(.5);pointer-events:none}
@@ -382,6 +388,7 @@ footer a{color:var(--muted)}
   <header class="top">
     <a class="brand" href="./" aria-label="Fair Catch home"><svg viewBox="8 22 346 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="14" y="80" font-family="Archivo Black,Arial Black,sans-serif" font-size="46" textLength="126" lengthAdjust="spacingAndGlyphs" fill="#EEF2FF">FAIR</text><g transform="translate(182 62)"><path d="M18 -26A30 30 0 1 0 18 26" fill="none" stroke="#C6FF3D" stroke-width="12" stroke-linecap="round"/><circle cx="2" cy="0" r="13" fill="#EEF2FF"/><path d="M-11 0H15M2 -13V13M-7 -9C-2 -4 -2 4 -7 9M11 -9C6 -4 6 4 11 9" stroke="#070B1A" stroke-width="1.6" fill="none" stroke-linecap="round"/></g><text x="208" y="80" font-family="Archivo Black,Arial Black,sans-serif" font-size="46" textLength="140" lengthAdjust="spacingAndGlyphs" fill="#EEF2FF">ATCH</text></svg></a>
     <button class="setb" id="setBtn" aria-label="Settings"><span>Points · Redraft · 12 teams</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="accb" id="accBtn" type="button" aria-label="Sign in"></button>
   </header>
   <nav class="sportnav" aria-label="Sport"><a href="./" aria-label="Football"><span class="si">🏈</span><span class="sl"> Football</span></a><a class="on" href="nba.html" aria-current="page" aria-label="Basketball"><span class="si">🏀</span><span class="sl"> Basketball <i>New</i></span></a></nav>
   <nav class="maintabs" aria-label="Main">
@@ -1181,6 +1188,14 @@ fetch('nba/values.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;re
   addEventListener('scroll',q,{passive:true});addEventListener('resize',q);
   try{new MutationObserver(q).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','open']});}catch(e){}
   q();})();
+
+/* ---------- account button: shows your initial when you are signed in (same account as football); the account sheet opens on the football page and closing it returns here ---------- */
+(function(){var b=document.getElementById('accBtn');if(!b)return;
+  var ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>';
+  function me(){try{var a=JSON.parse(localStorage.getItem('faircatch-acc')||'null');return a&&a.tok&&a.user&&a.user.email?a.user:null}catch(e){return null}}
+  function draw(){var u=me();b.classList.toggle('on',!!u);if(u){b.textContent=String(u.email).charAt(0).toUpperCase();b.setAttribute('aria-label','Your account');}else{b.innerHTML=ICON;b.setAttribute('aria-label','Sign in');}}
+  draw();addEventListener('storage',function(e){if(!e.key||e.key==='faircatch-acc')draw();});addEventListener('pageshow',draw);
+  b.onclick=function(){location.href='./#fc_acc='+(me()?'me':'in')+'&fc_back=nba';};})();
 </script>
 </body>
 </html>
