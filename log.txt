@@ -1,0 +1,4 @@
+ff nba league None
+espn fba public []
+server /espn/league?sport=nba&id=1 404 {'error': 'NOTFOUND', 'week': None, 'pteams': None, 'regWeeks': None, 'sched': None, 'rec0': None}
+server /ff/league?sport=NBA&id=1 404 {'error': 'NOTFOUND', 'week': None, 'pteams': None, 'regWeeks': None, 'sched': None, 'rec0': None}
