@@ -15,7 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Install age
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+        # Pinned release with a checked fingerprint. (apt broke on the new runner image: an outside
+        # package list there stopped being signed, which failed the Dec 13 backup.)
+        run: |
+          curl -fsSL -o age.tgz https://github.com/FiloSottile/age/releases/download/v1.2.1/age-v1.2.1-linux-amd64.tar.gz
+          echo "7df45a6cc87d4da11cc03a539a7470c15b1041ab2b396af088fe9990f7c79d50  age.tgz" | sha256sum -c -
+          tar xzf age.tgz && sudo install age/age /usr/local/bin/age && rm -rf age age.tgz
+          age --version
       - name: Export the database
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
