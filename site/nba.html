@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vLIPi5IlOTEOzbgDlIibkP89LzpWdOkgbtxPV7Xjlbs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-DuCe5W3GZencuoo+nbPGGmSTdYJMtbY2ab0smHPO6uw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -391,6 +391,77 @@ button.tr-r:active{background:var(--card-2)}
 .po-o{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .po-o b{font-weight:800}
 .po-o i{display:block;height:4px;border-radius:2px;background:var(--accent);min-width:2px;max-width:100%;align-self:flex-end}
+
+/* where you finish (inside Title odds), the same look as football */
+.sd-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:16px}
+.sd-box h3{margin:0;font:400 22px/1 var(--fd);letter-spacing:.03em;text-transform:uppercase}
+.sd-box .muted{color:var(--muted)}
+.sd-box .note{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.btn.sm{min-height:36px;padding:0 14px;font-size:13px;border-radius:10px}
+.sd-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}.sd-hd h3{margin:0}
+.sd-wk{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.sd-sub{margin:4px 0 10px;font-size:13px}
+.sd-dist{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;align-items:end;height:82px}
+.sd-b{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;gap:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sd-b em{font-style:normal;font-size:8.5px;font-weight:700;color:var(--muted);white-space:nowrap;letter-spacing:-.03em;min-height:10px;line-height:10px}
+.sd-bt{position:relative;width:100%;max-width:20px;flex:1;display:flex;align-items:flex-end;border-radius:6px;background:var(--card-2);transition:outline-color .2s}
+.sd-bt i{display:block;width:100%;height:var(--h);border-radius:6px;background:var(--accent-line);background:color-mix(in srgb,var(--accent) 42%,transparent);transform-origin:bottom;animation:sd-grow .7s cubic-bezier(.2,.8,.2,1) both;transition:background .2s,box-shadow .2s}
+.sd-b.out .sd-bt i{background:var(--line);background:color-mix(in srgb,var(--muted) 40%,transparent)}
+.sd-b.no .sd-bt{background:repeating-linear-gradient(135deg,var(--card-2) 0 3px,transparent 3px 7px)}
+.sd-b b{font-size:10.5px;font-weight:800;color:var(--muted);line-height:1}
+.sd-b.on .sd-bt{outline:1.5px solid var(--accent);outline-offset:2px}
+.sd-b.on .sd-bt i{background:var(--accent);box-shadow:0 0 10px var(--accent-line)}
+.sd-b.on b,.sd-b.on em{color:var(--ink)}
+.sd-b:focus-visible .sd-bt{outline:2px solid var(--accent);outline-offset:2px}
+@keyframes sd-grow{from{transform:scaleY(0)}}
+.sd-zones{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;margin:5px 0 12px}
+.sd-zones span{grid-column:span var(--c);font-size:8.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);border-top:2px solid var(--line);padding-top:3px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.sd-zones .z-bye{border-color:var(--accent);color:var(--accent)}.sd-zones .z-po{border-color:var(--accent-line)}
+.sd-card{background:var(--card-2);border-radius:14px;padding:12px;animation:sd-in .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sd-in{from{opacity:0;transform:translateY(6px)}}
+.sd-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sd-rank b{display:block;font-family:var(--fd);font-size:30px;line-height:.95;letter-spacing:.01em}
+.sd-rank small{display:inline-flex;align-items:center;gap:5px;margin-top:5px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.sd-rank small::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.sd-rank small.z-bye,.sd-rank small.z-po{color:var(--accent)}
+.sd-ring{position:relative;width:54px;height:54px;flex:none}
+.sd-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.sd-ring circle{fill:none;stroke:var(--card-3);stroke-width:4.5}
+.sd-ring circle.v{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:var(--p) 100;animation:sd-ring .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sd-ring{from{stroke-dasharray:0 100}}
+.sd-ring>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.sd-ring b{font-size:13.5px;font-weight:800}.sd-ring small{font-size:7px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.sd-sec{margin-top:12px}
+.sd-sec h4{margin:0 0 6px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sd-rows{display:flex;flex-direction:column;gap:4px}
+.sd-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto 34px;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:0;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:7px 9px}
+.sd-row .sd-av{grid-row:1/3;align-self:center}
+.sd-n{grid-column:2;font-size:13.5px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sd-d{grid-column:2/-1;font-size:11.5px;color:var(--muted);line-height:1.3}
+.sd-row.me{border-color:var(--accent-line);box-shadow:inset 2px 0 0 var(--accent)}
+.sd-av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--card-3);font-weight:800;font-size:11.5px;color:var(--ink);overflow:hidden}
+.sd-av.me{background:var(--accent);color:var(--on-accent);font-size:7.5px;letter-spacing:.02em;text-transform:uppercase}
+.sd-res{font-size:11px;font-weight:800;padding:2px 6px;border-radius:6px;white-space:nowrap;text-align:center;min-width:30px}
+.sd-res.w,.sd-res.n{background:var(--win-soft);color:var(--win)}.sd-res.l{background:var(--lose-soft);color:var(--lose)}.sd-res.e{background:var(--even-soft);color:var(--even)}
+.sd-res.wo{color:var(--win);box-shadow:inset 0 0 0 1.2px var(--win)}.sd-res.lo{color:var(--lose);box-shadow:inset 0 0 0 1.2px var(--lose)}
+.sd-pr{text-align:right;font-size:11.5px;font-weight:700;color:var(--muted)}
+.sd-tabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 0 7px;padding:2px 0}
+.sd-tabs::-webkit-scrollbar{display:none}
+.sd-tabs button{all:unset;box-sizing:border-box;cursor:pointer;flex:1 1 0;min-width:0;padding:5px 4px;border-radius:9px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:row;align-items:baseline;justify-content:center;gap:5px;-webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s}
+.sd-tabs b{font-size:12px;white-space:nowrap}.sd-tabs small{font-size:10.5px;color:var(--muted);font-weight:700}
+.sd-tabs button.on{background:var(--accent);border-color:var(--accent)}.sd-tabs button.on b,.sd-tabs button.on small{color:var(--on-accent)}
+.sd-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sd-path{display:none}.sd-path.on{display:block;animation:sd-in .22s ease both}
+.sd-tb{display:flex;gap:8px;align-items:flex-start;margin-top:6px;padding:7px 10px;border-radius:10px;background:var(--even-soft);color:var(--even);font-size:12px;line-height:1.4}
+.sd-tb svg{flex:none;margin-top:1px}.sd-tb span{color:var(--ink)}.sd-tb b{color:var(--even)}
+.sd-done{display:flex;gap:8px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--win-soft);color:var(--win);font-weight:700;font-size:12.5px;line-height:1.35}.sd-done svg{flex:none}
+.sd-none{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+.sd-lock{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--lose-soft);color:var(--lose)}
+.sd-none b{font-size:14px}.sd-none p{margin:3px 0 9px;color:var(--muted);line-height:1.4;font-size:12.5px}
+.sd-msg{margin:10px 0 0;font-size:13px}.sd-mc{text-align:left;margin:8px 0 0;font-size:11px}.sd-foot{text-align:left;margin:10px 0 0;font-size:11px;line-height:1.4}
+@media (prefers-reduced-motion:reduce){.sd-bt i,.sd-card,.sd-path.on,.sd-ring circle.v{animation:none}}
+
 /* account: the same Fair Catch account as football. The sheet lives on the football page; closing it comes back here */
 .accb{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;order:3;font:800 17px/1 var(--f, inherit)}
 .accb:hover{border-color:var(--muted)}
@@ -859,7 +930,7 @@ function playoffOdds(){
     if(alive[0]!=null)champ[alive[0]]++;
   }
   T.forEach(function(x){x.odds=made[x.rid]/N;x.title=champ[x.rid]/N});
-  PO={teams:T.slice().sort(function(a,b){return b.odds-a.odds||b.title-a.title||b.w-a.w}),spots:spots,left:left.length,each:each,avgSeed:seed[lg.my]/N,me:by[lg.my]};POK=key;return PO;
+  PO={teams:T.slice().sort(function(a,b){return b.odds-a.odds||b.title-a.title||b.w-a.w}),T:T,sd:sd,csd:csd,cats:cats,cat:cat,spots:spots,left:left.length,each:each,avgSeed:seed[lg.my]/N,me:by[lg.my]};POK=key;return PO;
 }
 function poPct(v){return v>=.995?'99%+':v<=.005?'<1%':Math.round(v*100)+'%'}
 function poRec(x){var f=function(v){return v%1?v.toFixed(1):String(v)};return f(x.w)+'-'+f(x.l)}
@@ -875,8 +946,249 @@ function oddsHtml(){
   return (me?'<div class="po-me"><div><small>Playoffs</small><b>'+poPct(me.odds)+'</b></div><div><small>Title</small><b>'+poPct(me.title)+'</b></div><div><small>Finish</small><b>'+ord(Math.round(P.avgSeed))+'</b></div></div><p class="tt-say">'+esc(say)+'</p>':'')+
     '<div class="po-l"><div class="po-h"><span>Team</span><span>Record</span><span>Playoffs</span><span>Title</span></div>'+P.teams.map(function(x,i){var mine=x.rid===lg.my;
       return '<div class="po-r'+(mine?' me':'')+(i===P.spots?' cut':'')+'"><span class="po-n">'+esc(x.r.team)+(mine?' · you':'')+'</span><span class="po-rec">'+poRec(x)+'</span><span class="po-o"><b>'+poPct(x.odds)+'</b><i style="width:'+Math.round(x.odds*100)+'%"></i></span><span class="po-t">'+poPct(x.title)+'</span></div>'}).join('')+'</div>'+
-    '<p class="fine">Top '+P.spots+' make the playoffs (from week '+lg.pws+'). We play out the '+P.left+' game'+(P.left===1?'':'s')+' left'+(P.each?' (every category counts as a game)':'')+' and the playoffs 2,500 times, from each roster now'+(S.fmt==='cat'?' and its category strength':' and the points scored so far')+'.'+(lg.median?' Includes the weekly game against the league median.':'')+'</p>';
+    '<p class="fine">Top '+P.spots+' make the playoffs (from week '+lg.pws+'). We play out the '+P.left+' game'+(P.left===1?'':'s')+' left'+(P.each?' (every category counts as a game)':'')+' and the playoffs 2,500 times, from each roster now'+(S.fmt==='cat'?' and its category strength':' and the points scored so far')+'.'+(lg.median?' Includes the weekly game against the league median.':'')+'</p>'+
+    (P.each?'<p class="fine">Where you finish works for leagues with one result per week, so it is not shown for this league.</p>':seedBox());
 }
+/* ---------- where you finish (inside Title odds): pick a spot in the standings and see exactly which results in the
+   games left put you there, or that you cannot get there. Same idea as football. Points leagues break ties on points
+   scored; category leagues have their own tiebreakers, so a tie there is shown as a coin flip. ---------- */
+var SEED_PICK=0, SEED_PATH=0, SD=null, SD_K='';
+function sdRng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// the median game of one week: the top half of scores win it (a tie right at the middle splits it)
+function medianWins(sc,add){
+  var s=sc.slice().sort(function(x,y){return y[1]-x[1]}),h=Math.floor(s.length/2);
+  s.forEach(function(e,i){var r=e[0],p=e[1];if(s.length%2&&i===h){add(r,.5);return;}var top=i<h;
+    var tie=h>0&&h<s.length&&s[h-1][1]===s[h][1]&&p===s[h][1];add(r,tie?.5:top?1:0);});
+}
+// chance team a wins a category matchup (more categories won; an even split counts half)
+function sdCatP(A,B,cats,csd){var d=[1];cats.forEach(function(c){var q=poPhi((A[c]-B[c])/(csd*Math.SQRT2)),nx=new Array(d.length+1).fill(0);d.forEach(function(v,j){nx[j]+=v*(1-q);nx[j+1]+=v*q});d=nx});
+  var m=cats.length,p=0;d.forEach(function(v,j){if(2*j>m)p+=v;else if(2*j===m)p+=v/2});return p}
+function seedData(){
+  var lg=S.league, P=playoffOdds(); if(!P||P.each) return null;
+  var key=POK; if(SD&&SD_K===key) return SD;
+  var cur=+lg.week||1, MED=!!lg.median&&!P.cat, cat=P.cat;
+  var T=P.T.map(function(x){return {t:{rid:x.rid,name:x.r.team},w:x.w,l:x.l,pf:x.pf,mu:x.mu,cz:x.cz,gl:0}}), R={};T.forEach(function(x){R[x.t.rid]=x});
+  var left=lg.sched.filter(function(g){return R[g[1]]&&R[g[2]]}).map(function(g){return {w:g[0],a:g[1],b:g[2]}});
+  left.forEach(function(g){R[g.a].gl++;R[g.b].gl++;g.p=cat?sdCatP(R[g.a].cz,R[g.b].cz,P.cats,P.csd):poPhi((R[g.a].mu-R[g.b].mu)/(P.sd*Math.SQRT2))});
+  var sd=P.sd, n=T.length, spots=P.spots, me=lg.my; if(!R[me]) return null;
+  var ePF=function(r){return R[r].pf+R[r].mu*R[r].gl};
+  // your place for one set of results: the teams with more wins are ahead; a team tied with you is ahead or behind on
+  // points, and when the points gap could still flip in the games left (or the league has its own tiebreaker), that tie is "close"
+  var place=function(W){var ahead=0,close=[];
+    T.forEach(function(x){var r=x.t.rid;if(r===me)return;var dw=W[r]-W[me];
+      if(dw>0)ahead++;else if(dw===0){
+        if(cat){close.push({r:r,q:.5,gap:0});return}
+        var gap=ePF(me)-ePF(r),sp=sd*Math.sqrt(R[me].gl+R[r].gl);
+        if(R[me].gl+R[r].gl===0||Math.abs(gap)>=2.2*sp){if(gap<0)ahead++;}else close.push({r:r,q:poPhi(-gap/sp),gap:R[me].pf-R[r].pf});}});
+    return {best:1+ahead,worst:1+ahead+close.length,close:close};};
+  var k=left.length, wks=[];left.forEach(function(g){if(wks.indexOf(g.w)<0)wks.push(g.w)});
+  // games: every set of game results (no median game); teams: one week left in a league with a median game, every
+  // possible week for each team (0, 1 or 2 wins); mc: too many combinations, play it out a few thousand times
+  var mode=!MED&&k<=12?'games':MED&&wks.length===1&&k<=8?'teams':'mc';
+  var out={T:T,R:R,left:left,k:k,n:n,spots:spots,me:me,sd:sd,mode:mode,exact:mode==='games',MED:MED,cat:cat,cur:cur,pws:lg.pws}, ix={}; T.forEach(function(x,i){ix[x.t.rid]=i}); out.ix=ix;
+  if(mode==='games'){
+    var M=1<<k, Pm=new Float64Array(M), pl=new Array(M), chance=new Float64Array(n+2);
+    for(var m=0;m<M;m++){var W={};T.forEach(function(x){W[x.t.rid]=x.w});var p=1;
+      for(var i=0;i<k;i++){var g=left[i];if((m>>i)&1){W[g.b]++;p*=1-g.p;}else{W[g.a]++;p*=g.p;}}
+      var s=place(W);Pm[m]=p;pl[m]=s;
+      // the chance of each place for this set of results: how many of the close teams pass you
+      var dist=[1];s.close.forEach(function(c){var nx=new Array(dist.length+1).fill(0);dist.forEach(function(v,j){nx[j]+=v*(1-c.q);nx[j+1]+=v*c.q});dist=nx});
+      dist.forEach(function(v,j){chance[s.best+j]+=p*v});}
+    out.P=Pm;out.pl=pl;out.chance=chance;
+  } else {
+    var N=4000,rng=sdRng(20261214),rnd=function(){var u=0,v=0;while(!u)u=rng();while(!v)v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+    var cnt=new Array(n+2).fill(0), gw=[];for(var z=0;z<n+2;z++)gw.push(new Array(k).fill(0));var vc=new Map(), tv=T.map(function(){return [0,0,0]});
+    for(var it=0;it<N;it++){var W2={},F={},X=new Int8Array(n),wk={},res=[];T.forEach(function(x){W2[x.t.rid]=x.w;F[x.t.rid]=x.pf});
+      left.forEach(function(g,j){var aw;
+        if(cat){var wa=0,wb=0;P.cats.forEach(function(c){if(R[g.a].cz[c]-R[g.b].cz[c]+rnd()*P.csd*Math.SQRT2>0)wa++;else wb++});aw=wa>wb||(wa===wb&&rng()<.5)}
+        else{var A=R[g.a].mu+rnd()*sd,B=R[g.b].mu+rnd()*sd;F[g.a]+=A;F[g.b]+=B;aw=A>B;if(MED)(wk[g.w]||(wk[g.w]=[])).push([g.a,A],[g.b,B])}
+        if(aw){W2[g.a]++;X[ix[g.a]]++;res[j]=0;}else{W2[g.b]++;X[ix[g.b]]++;res[j]=1;}});
+      for(var q in wk) medianWins(wk[q],function(r,v){W2[r]+=v;if(v===1)X[ix[r]]++;});
+      var s2=1+T.filter(function(x){var r=x.t.rid;return r!==me&&(W2[r]>W2[me]||(W2[r]===W2[me]&&(cat?rng()<.5:F[r]>F[me])))}).length;
+      cnt[s2]++;res.forEach(function(v,j){if(!v)gw[s2][j]++});
+      if(mode==='teams'){var kk=X.join('')+'|'+s2;vc.set(kk,(vc.get(kk)||0)+1);X.forEach(function(v,t){tv[t][Math.min(2,v)]++});}}
+    out.N=N;out.cnt=cnt;out.gw=gw;out.vc=vc;out.tv=tv;out.chance=cnt.map(function(v){return v/N});
+    if(mode==='teams'){
+      // every possible week: each game has a winner, and exactly half the teams that play score in the top half;
+      // a loser cannot be in the top half while the team that beat it is in the bottom half
+      var play=new Set();left.forEach(function(g){play.add(g.a);play.add(g.b)});var half=Math.floor(play.size/2);
+      var seen=new Map(), X2=new Int8Array(n);
+      (function rec(i,tops){
+        if(i===k){if(tops===half){var key2=X2.join('');if(!seen.has(key2))seen.set(key2,Int8Array.from(X2));}return;}
+        var g=left[i],ia=ix[g.a],ib=ix[g.b];
+        for(var h=0;h<2;h++)for(var m3=0;m3<3;m3++){if(tops+m3>half||tops+m3+2*(k-i-1)<half)continue;
+          var wi=h?ib:ia,li=h?ia:ib;X2[wi]=m3>=1?2:1;X2[li]=m3===2?1:0;rec(i+1,tops+m3);}
+        X2[ia]=0;X2[ib]=0;})(0,0);
+      var V=Array.from(seen.values()), vpl=V.map(function(x){var W3={};T.forEach(function(t,j){W3[t.t.rid]=t.w+x[j]});return place(W3)});
+      out.V=V;out.vpl=vpl;
+    }
+  }
+  SD=out;SD_K=key;return out;
+}
+// what has to happen for place S
+function seedNeeds(D,Sp){D.nc=D.nc||{};if(D.nc[Sp])return D.nc[Sp];return D.nc[Sp]=seedNeeds0(D,Sp)}
+function seedNeeds0(D,Sp){
+  var k=D.k,left=D.left,me=D.me;
+  if(D.mode==='teams') return seedNeedsT(D,Sp);
+  if(!D.exact){var c=D.cnt[Sp];if(!c)return {none:true};
+    // needed: the result in (almost) every season that ends there; helps: much more likely in those seasons than usual
+    var must=[],helps=[];left.forEach(function(g,j){var f=D.gw[Sp][j]/c;if(c>=20&&(f>=.995||f<=.005))must.push({i:j,b:f<.5?1:0});else if(Math.abs(f-g.p)>=.2)helps.push({i:j,b:f<g.p?1:0,d:Math.abs(f-g.p)});});
+    helps.sort(function(x,y){return y.d-x.d});
+    return {mc:true,must:must,helps:helps,p:c/D.N};}
+  var M=1<<k, inQ=new Uint8Array(M), sure=new Uint8Array(M), any=false,lo=99,hi=0,m;
+  for(m=0;m<M;m++){var s=D.pl[m];lo=Math.min(lo,s.best);hi=Math.max(hi,s.worst);if(s.best<=Sp&&Sp<=s.worst){inQ[m]=1;any=true;if(s.best===s.worst)sure[m]=1;}}
+  if(!any){var can=new Set();for(m=0;m<M;m++){var s1=D.pl[m];for(var j=s1.best;j<=s1.worst;j++)can.add(j);}return {none:true,lo:lo,hi:hi,can:Array.from(can).sort(function(a,b){return a-b})};}
+  // results every way to place S shares
+  var must2=[];for(var i=0;i<k;i++){var b=-1,same=true;for(m=0;m<M&&same;m++)if(inQ[m]){var v=(m>>i)&1;if(b<0)b=v;else if(v!==b)same=false;}if(same)must2.push({i:i,b:b});}
+  var mustMask=must2.reduce(function(s,x){return s|(1<<x.i)},0);
+  // the ways: groups of results that all lead to place S (sure ones first, then the ones where the tiebreak decides)
+  var cov=new Uint8Array(M), ways=[];
+  var sub=function(base,free,f){for(var s=free;;s=(s-1)&free){f((base&~free)|s);if(!s)break;}};
+  var inside=function(base,free,set){var ok=true;sub(base,free,function(mm){if(!set[mm])ok=false;});return ok;};
+  var order=Array.from(Array(k).keys()).sort(function(x,y){return ((left[x].a===me||left[x].b===me)-(left[y].a===me||left[y].b===me))||x-y});
+  var maybe=new Uint8Array(M);for(m=0;m<M;m++)if(inQ[m]&&!sure[m])maybe[m]=1;
+  [[sure,sure],[maybe,maybe]].forEach(function(pr){var want=pr[0],set=pr[1];
+    var ms=[];for(var mm=0;mm<M;mm++)if(want[mm]&&!cov[mm])ms.push(mm);ms.sort(function(x,y){return D.P[y]-D.P[x]});
+    ms.forEach(function(m0){if(cov[m0])return;var free=0;
+      order.forEach(function(i2){if(mustMask&(1<<i2))return;var f2=free|(1<<i2);if(inside(m0,f2,set))free=f2;});
+      var p=0,close=new Map(),allSure=true;sub(m0,free,function(x){cov[x]=1;p+=D.P[x];if(!sure[x]){allSure=false;D.pl[x].close.forEach(function(c){close.set(c.r,c)});}});
+      ways.push({m:m0,free:free,p:p,sure:allSure,close:Array.from(close.values())});});
+  });
+  ways.sort(function(x,y){return (y.sure-x.sure)||(y.p-x.p)});
+  return {must:must2,ways:ways,mustMask:mustMask,p:D.chance[Sp]||0,lo:lo,hi:hi};
+}
+// one week left with a median game: what each team's week (0, 1 or 2 wins) has to be for place S (bit sets over every possible week)
+function seedNeedsT(D,Sp){
+  var V=D.V, pl=D.vpl, n=D.n, nV=V.length, WD=(nV+31)>>>5, v, t, i;
+  if(!D.bits){D.bits=[];for(t=0;t<n;t++)D.bits.push([0,1,2].map(function(){return new Uint32Array(WD)}));
+    for(v=0;v<nV;v++)for(t=0;t<n;t++)D.bits[t][V[v][t]][v>>>5]|=1<<(v&31);
+    D.vk=V.map(function(x){return x.join('')});}
+  var inQ=new Uint32Array(WD), sure=new Uint32Array(WD), any=false,lo=99,hi=0;
+  for(v=0;v<nV;v++){var s=pl[v];lo=Math.min(lo,s.best);hi=Math.max(hi,s.worst);if(s.best<=Sp&&Sp<=s.worst){inQ[v>>>5]|=1<<(v&31);any=true;if(s.best===s.worst)sure[v>>>5]|=1<<(v&31);}}
+  if(!any){var can=new Set();pl.forEach(function(s){for(var j=s.best;j<=s.worst;j++)can.add(j)});return {none:true,lo:lo,hi:hi,can:Array.from(can).sort(function(a,b){return a-b})};}
+  var has=function(bs,v){return (bs[v>>>5]>>>(v&31))&1};
+  var F=new Uint8Array(n), A=new Uint8Array(n);
+  for(v=0;v<nV;v++){var q=has(inQ,v);for(t=0;t<n;t++){F[t]|=1<<V[v][t];if(q)A[t]|=1<<V[v][t];}}
+  var must=[];for(t=0;t<n;t++)if(A[t]!==F[t])must.push({t:t,mask:A[t]});
+  var maybe=new Uint32Array(WD);for(i=0;i<WD;i++)maybe[i]=inQ[i]&~sure[i];
+  var boxBits=function(box){var acc=new Uint32Array(WD).fill(0xFFFFFFFF);
+    for(var t=0;t<n;t++){if(box[t]===F[t])continue;for(var i=0;i<WD;i++){var o=0;for(var x=0;x<3;x++)if((box[t]>>x)&1)o|=D.bits[t][x][i];acc[i]&=o;}}
+    if(nV&31)acc[WD-1]&=(1<<(nV&31))-1;return acc;};
+  var inside=function(box,set){var acc=boxBits(box);for(var i=0;i<WD;i++)if(acc[i]&~set[i])return false;return true;};
+  var wgt=new Float64Array(nV);for(v=0;v<nV;v++){var c=0;for(var s3=1;s3<=n;s3++)c+=D.vc.get(D.vk[v]+'|'+s3)||0;wgt[v]=c;}
+  var meI=D.ix[D.me], order=Array.from(Array(n).keys()).sort(function(x,y){return (x===meI)-(y===meI)||x-y});
+  var cov=new Uint32Array(WD), ways=[];
+  [[sure,sure],[maybe,maybe]].forEach(function(pr){var want=pr[0],set=pr[1];
+    var vs=[];for(var v1=0;v1<nV;v1++)if(has(want,v1))vs.push(v1);vs.sort(function(x,y){return wgt[y]-wgt[x]});
+    for(var z=0;z<vs.length;z++){var v0=vs[z];if(has(cov,v0))continue;if(ways.length>=24)break;
+      var box=new Uint8Array(n);for(var t1=0;t1<n;t1++)box[t1]=1<<V[v0][t1];
+      order.forEach(function(t2){var x=V[v0][t2],tries=[F[t2],F[t2]&((1<<x)|(1<<(x+1))),F[t2]&((1<<x)|(x>0?1<<(x-1):0))];
+        for(var y=0;y<tries.length;y++){var mm=tries[y];if(mm===box[t2]||(mm&box[t2])!==box[t2])continue;var o=box[t2];box[t2]=mm;if(inside(box,set))break;box[t2]=o;}});
+      var acc=boxBits(box),p=0,allSure=true,close=new Map();
+      for(var i2=0;i2<WD;i2++){var w=acc[i2]&want[i2];cov[i2]|=w;while(w){var bit=w&-w,vv=(i2<<5)+(31-Math.clz32(bit));w^=bit;
+        p+=(D.vc.get(D.vk[vv]+'|'+Sp)||0)/D.N;if(!has(sure,vv)){allSure=false;pl[vv].close.forEach(function(c){close.set(c.r,c)});}}}
+      ways.push({box:box,p:p,sure:allSure,close:Array.from(close.values()),v:v0});}
+  });
+  ways.sort(function(x,y){return (y.sure-x.sure)||(y.p-x.p)});
+  return {teams:true,must:must,ways:ways,F:F,A:A,p:D.chance[Sp]||0,lo:lo,hi:hi};
+}
+function seedPoss(D){var p=new Set();if(D.mode==='teams')D.vpl.forEach(function(x){for(var j=x.best;j<=x.worst;j++)p.add(j)});return p}
+// the box: how likely each finish is (tap a bar), and below it what that finish takes
+function seedBox(){
+  var D=seedData(); if(!D) return '';
+  if(!SEED_PICK||SEED_PICK>D.n){var b=1;for(var s=1;s<=D.n;s++)if((D.chance[s]||0)>(D.chance[b]||0))b=s;SEED_PICK=b;}
+  var poss=seedPoss(D), mx=.0001;for(var j=1;j<=D.n;j++)mx=Math.max(mx,D.chance[j]||0);
+  var size=1;while(size<D.spots)size*=2;var byes=size-D.spots;
+  var wks=[];D.left.forEach(function(g){if(wks.indexOf(g.w)<0)wks.push(g.w)});wks.sort(function(a,b){return a-b});
+  var bars='';for(var i=0;i<D.n;i++){var s1=i+1,c=D.chance[s1]||0,ok=c>0||poss.has(s1),zone=s1<=byes?'bye':s1<=D.spots?'po':'out';
+    var h=ok?Math.max(6,Math.round(c/mx*100)):0;
+    bars+='<button type="button" class="sd-b '+zone+(ok?'':' no')+(s1===SEED_PICK?' on':'')+'" data-seed="'+s1+'" aria-pressed="'+(s1===SEED_PICK)+'" aria-label="'+ord(s1)+': '+(ok?(c>0?Math.round(c*100)+'%':'under 1%'):'not possible')+'">'+
+      '<em class="num">'+(ok?(c>=.995?'99':c<.01?'<1':Math.round(c*100))+'%':'')+'</em><span class="sd-bt"><i style="--h:'+h+'%"></i></span><b class="num">'+s1+'</b></button>';}
+  var zones=[byes?['bye',byes,'Bye']:null,['po',D.spots-byes,'Playoffs'],['out',D.n-D.spots,'Out']].filter(function(z){return z&&z[1]>0});
+  return '<div class="sd-box" id="odSeed"><div class="sd-hd"><h3>Where you finish</h3><span class="sd-wk">'+(!wks.length?'Season over':wks.length===1?'Week '+wks[0]:'Weeks '+wks[0]+'–'+wks[wks.length-1])+'</span></div>'+
+    '<p class="muted sd-sub">Tap a spot to see what it takes.</p>'+
+    '<div class="sd-dist" role="group" aria-label="Pick a finish" style="--n:'+D.n+'">'+bars+'</div>'+
+    '<div class="sd-zones" style="--n:'+D.n+'">'+zones.map(function(z){return '<span class="z-'+z[0]+'" style="--c:'+z[1]+'">'+z[2]+'</span>'}).join('')+'</div>'+
+    seedCard(D,SEED_PICK)+
+    '<p class="note sd-foot">'+(D.MED?'Your league has a median game: each week also counts a win for scoring in the top half. ':'')+(D.cat?'Category leagues break ties in different ways, so a tie in the standings is shown as a coin flip.':'Ties in the standings go to points scored. If your league breaks ties another way or uses divisions, the real order can differ.')+'</p></div>';
+}
+function seedCard(D,Sp){
+  var N=seedNeeds(D,Sp), nm=function(r){return r===D.me?'You':((D.R[r]||{t:{}}).t.name||'Team '+r)}, nmi=function(r){return r===D.me?'you':nm(r)};
+  var pc=function(v){return v>=.995?'99%':v>0&&v<.01?'<1%':Math.round(v*100)+'%'};
+  var size=1;while(size<D.spots)size*=2;var byes=size-D.spots;
+  var status=Sp<=byes?['bye','Playoffs with a first-round bye']:Sp<=D.spots?['po','In the playoffs']:['out','Out of the playoffs'];
+  var wks=[];D.left.forEach(function(g){if(wks.indexOf(g.w)<0)wks.push(g.w)});
+  var av=function(r){var t=nm(r),c=r===D.me?'':String(Array.from(t.replace(/^the\s+/i,''))[0]||'?').toUpperCase();return '<span class="sd-av'+(r===D.me?' me':'')+'" aria-hidden="true">'+(r===D.me?'You':esc(c))+'</span>'};
+  var meter=function(p){return '<span class="sd-pr num" title="How likely">'+pc(p)+'</span>'};
+  // a row: who, what their week has to be, how likely that is
+  var row=function(r,name,why,cls,lab,p){return '<div class="sd-row'+(r===D.me?' me':'')+'">'+av(r)+'<b class="sd-n">'+esc(name)+'</b><span class="sd-res '+cls+'">'+lab+'</span>'+meter(p)+'<small class="sd-d">'+esc(why)+'</small></div>'};
+  // one result in a league without a median game: a game and its winner
+  var gRow=function(g,b){var win=b?g.b:g.a,lose=b?g.a:g.b,p=b?1-g.p:g.p,wk=wks.length>1?' · week '+g.w:'';
+    if(lose===D.me) return row(D.me,'You','Lose to '+nm(win)+wk,'l','L',p);
+    return row(win,nm(win),(win===D.me?'Beat':'Beats')+' '+nmi(lose)+wk,'w','W',p);};
+  // one team's week in a league with a median game (its game, plus the median: a win for a top-half score)
+  var tRow=function(t,mask){var r=D.T[t].t.rid,me=r===D.me,g=D.left.filter(function(x){return x.a===r||x.b===r})[0],op=g?nmi(g.a===r?g.b:g.a):'its opponent',s3=me?'':'s';
+    var v=[0,1,2].filter(function(x){return (mask>>x)&1}), one=v.length===1?v[0]:null;
+    var o=one===2?['w','2-0','Beat'+s3+' '+op+' + top-half score']:one===0?['l','0-2','Lose'+s3+' to '+op+' + bottom-half score']:one===1?['e','1-1','Win'+s3+' one: vs '+op+' or the median']
+      :mask===6?['wo','1+ win','Beat'+s3+' '+op+' or top-half score']:mask===3?['lo','1+ loss','Lose'+s3+' to '+op+' or bottom-half score']:['e','2-0 / 0-2','All or nothing this week'];
+    var p=D.tv[t].reduce(function(a,c,x){return a+((mask>>x)&1?c:0)},0)/D.N;
+    return row(r,nm(r),o[2],o[0],o[1],p);};
+  var tb=function(w){if(!w||w.sure||!w.close.length)return '';var and=function(a){return a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1]};
+    var b=D.mode==='teams'?D.vpl[w.v]:D.pl[w.m], ts=and(w.close.map(function(c){return nm(c.r)}));
+    var txt;
+    if(D.cat)txt='<b>Tiebreak.</b> '+esc('You finish level with '+ts+'. Your league\'s tiebreaker sets the order.');
+    else{var what=Sp===b.best?'You need more points than '+ts:Sp===b.worst?ts+' need'+(w.close.length>1?'':'s')+' more points than you':'Points set your order with '+ts;
+      var gp=w.close.map(function(c){return (c.gap>=0?'you lead':'you trail')+(w.close.length>1?' '+nm(c.r):'')+' by '+Math.abs(c.gap).toFixed(1)}).join(', ');
+      txt='<b>Tiebreak on points.</b> '+esc(what+' ('+gp+' so far).');}
+    return '<div class="sd-tb"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3v18M5 7h14M5 7l-3 6a3 3 0 0 0 6 0L5 7zm14 0-3 6a3 3 0 0 0 6 0l-3-6zM8 21h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>'+txt+'</span></div>';};
+  var head='<div class="sd-head"><div class="sd-rank"><b class="num">'+ord(Sp)+'</b><small class="z-'+status[0]+'">'+status[1]+'</small></div>'+
+    (N.none?'':'<div class="sd-ring" style="--p:'+Math.round((N.p||0)*100)+'"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle class="v" cx="22" cy="22" r="19" pathLength="100"/></svg><span><b class="num">'+pc(N.p||0)+'</b><small>chance</small></span></div>')+'</div>';
+  var body='';
+  if(!D.left.length&&!N.none) body='<p class="sd-msg">The regular season is over.</p>';
+  if(N.none){
+    var near=N.lo==null?null:Sp<N.lo?N.lo:Sp>N.hi?N.hi:N.can.reduce(function(a,b){return Math.abs(b-Sp)<Math.abs(a-Sp)?b:a},N.can[0]);
+    var why=N.lo==null?'It did not happen once in '+D.N.toLocaleString()+' played-out seasons.':Sp<N.lo?'Even if every result goes your way, the best you can finish is '+ord(N.lo)+'.':Sp>N.hi?'Your record is too good for that. Even if every result goes against you, you finish '+ord(N.hi)+' or better.':'No set of results lands you exactly there. You can finish '+N.can.map(ord).join(', ').replace(/, ([^,]*)$/,' or $1')+'.';
+    body='<div class="sd-none"><span class="sd-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>'+
+      '<div><b>'+(N.lo==null?'Next to impossible':'Out of reach')+'</b><p>'+esc(why)+'</p>'+(near?'<button type="button" class="btn sm" data-seed="'+near+'">See what '+ord(near)+' takes</button>':'')+'</div></div>';
+    return '<div class="sd-card" id="sdCard">'+head+body+'</div>';
+  }
+  var sec=function(h,rows){return rows?'<div class="sd-sec"><h4>'+h+'</h4><div class="sd-rows">'+rows+'</div></div>':''};
+  if(N.mc){
+    var mine0=function(x){return D.left[x.i].a===D.me||D.left[x.i].b===D.me}, srt=function(a){return a.slice().sort(function(x,y){return mine0(y)-mine0(x)})};
+    body=sec('Needed almost every time',srt(N.must).map(function(x){return gRow(D.left[x.i],x.b)}).join(''))+sec('Helps the most',srt(N.helps.slice(0,4)).map(function(x){return gRow(D.left[x.i],x.b)}).join(''))+
+      (!N.must.length&&!N.helps.length?'<p class="sd-msg">No single game decides it. It comes down to many results together.</p>':'')+
+      '<p class="note sd-mc">With '+D.left.length+' games left there are too many combinations to list, so this comes from '+D.N.toLocaleString()+' played-out seasons.</p>';
+    return '<div class="sd-card" id="sdCard">'+head+body+'</div>';
+  }
+  // rows for the results every path needs, and for each path
+  var mustRows='', paths=[];
+  if(N.teams){var meI=D.ix[D.me],ordT=function(a){return a.sort(function(x,y){return (y===meI)-(x===meI)||x-y})};
+    mustRows=ordT(N.must.map(function(x){return x.t})).map(function(t){return tRow(t,N.A[t])}).join('');
+    paths=N.ways.map(function(w){var ts=[];for(var t=0;t<D.n;t++)if(w.box[t]!==N.F[t]&&w.box[t]!==N.A[t])ts.push(t);return {rows:ordT(ts).map(function(t){return tRow(t,w.box[t])}).join(''),tb:tb(w),p:w.p,n:ts.length}});
+  } else {
+    var mine=function(i){return D.left[i].a===D.me||D.left[i].b===D.me};
+    mustRows=N.must.slice().sort(function(x,y){return mine(y.i)-mine(x.i)}).map(function(x){return gRow(D.left[x.i],x.b)}).join('');
+    paths=N.ways.map(function(w){var ix=[];for(var i=0;i<D.k;i++){if((N.mustMask>>i)&1||(w.free>>i)&1)continue;ix.push(i);}ix.sort(function(x,y){return mine(y)-mine(x)});return {rows:ix.map(function(i){return gRow(D.left[i],(w.m>>i)&1)}).join(''),tb:tb(w),p:w.p,n:ix.length}});
+  }
+  var lone=paths.length===1&&!paths[0].n;
+  body=sec('Has to happen',mustRows);
+  if(lone) body+='<div class="sd-done"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>'+(mustRows?'That is all it takes. Nothing else matters for this spot.':'You finish '+ord(Sp)+' whatever happens.')+'</span></div>'+paths[0].tb;
+  else{
+    if(SEED_PATH>=Math.min(4,paths.length)) SEED_PATH=0;
+    var shown=paths.slice(0,4);
+    body+='<div class="sd-sec"><h4>'+(mustRows?'Plus one of these paths':'Any one of these paths')+'</h4>'+
+      (shown.length>1?'<div class="sd-tabs" role="tablist">'+shown.map(function(x,i){return '<button type="button" role="tab" class="'+(i===SEED_PATH?'on':'')+'" aria-selected="'+(i===SEED_PATH)+'" aria-label="Path '+(i+1)+'" data-spath="'+i+'"><b>'+(i+1)+'</b><small class="num">'+(x.p>0?pc(x.p):'rare')+'</small></button>'}).join('')+'</div>':'')+
+      shown.map(function(x,i){return '<div class="sd-path'+(i===SEED_PATH?' on':'')+'" data-pathi="'+i+'" role="tabpanel">'+(x.rows?'<div class="sd-rows">'+x.rows+'</div>':'')+x.tb+'</div>'}).join('')+
+      (paths.length>4?'<p class="note sd-mc">'+(paths.length-4)+' rarer path'+(paths.length-4>1?'s':'')+' not shown.</p>':'')+'</div>';
+  }
+  return '<div class="sd-card" id="sdCard">'+head+body+'</div>';
+}
+document.addEventListener('click',function(e){var t=e.target;
+  var sb=t.closest&&t.closest('[data-seed]');if(sb){var sv=+sb.dataset.seed,D=seedData(),c=document.getElementById('sdCard');SEED_PICK=sv;SEED_PATH=0;
+    if(D&&c){$$('#odSeed .sd-b').forEach(function(b){var on=+b.dataset.seed===sv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});c.outerHTML=seedCard(D,sv);buzz(6);}return;}
+  var sp=t.closest&&t.closest('[data-spath]');if(sp){SEED_PATH=+sp.dataset.spath;var c2=document.getElementById('sdCard');
+    if(c2){c2.querySelectorAll('[data-spath]').forEach(function(b){var on=+b.dataset.spath===SEED_PATH;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});c2.querySelectorAll('[data-pathi]').forEach(function(x){x.classList.toggle('on',+x.dataset.pathi===SEED_PATH)});}}
+});
 function renderLeague(){
   var lg=S.league, app=$('#app');
   if(!lg&&LOADING){if($('#ldc'))return;app.innerHTML='<div class="ldwrap"><div class="ldcard" id="ldc"></div></div>';
