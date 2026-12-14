@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HuUWMUoQF83PHiWEdueRNuK6SZLIm/8+u5EPFYv3bBc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jw62gSCCPCfak0yE4LGTYEYh6WMk3nZXcNsDpzMb4A0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1437,6 +1437,25 @@ html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3
 .pf-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:800 18px/1 var(--f);font-style:normal}
 .pf-ic.g{background:var(--win)}.pf-ic.s{background:var(--card-2);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.pf-btn,.pf-menu button{transition:none}}
+
+/* phone header with the sport switch in it: Sign in becomes a round icon next to the gear, and Upgrade a short "Pro" pill, so the logo keeps its room */
+.acc-in .acc-ic,.pc-go .pg-s{display:none}
+@media (max-width:860px), (hover:none) and (pointer:coarse) and (max-width:1400px){
+  header.top:has(.sportnav.in-top){gap:6px}
+  header.top:has(.sportnav.in-top) #accSlot .acc-in{width:40px;min-height:40px;height:40px;padding:0!important;border-radius:12px;display:inline-grid;place-items:center;border-color:var(--line);background:var(--card)}
+  header.top:has(.sportnav.in-top) #accSlot .acc-in .acc-ic{display:block}
+  header.top:has(.sportnav.in-top) #accSlot .acc-in .acc-tx{display:none}
+  header.top:has(.sportnav.in-top) #proSlot .pc-go{min-height:40px;padding:0 13px}
+  header.top:has(.sportnav.in-top) #proSlot .pc-go .pg-l{display:none}
+  header.top:has(.sportnav.in-top) #proSlot .pc-go .pg-s{display:inline}
+}
+@media (max-width:340px){header.top:has(.sportnav.in-top) #proSlot{display:none}}
+/* the + button steps aside while it covers another button */
+.pf-btn{transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .2s ease}
+.pfab.pf-away .pf-btn{opacity:0;transform:scale(.5);pointer-events:none}
+.fab{transition:opacity .2s ease,transform .25s ease}
+.fab.fab-away{opacity:0;transform:scale(.7);pointer-events:none}
+
 .mkc{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);margin-bottom:12px}
 .mkc-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
 .mkc-row:nth-child(2){border-bottom:0}
@@ -5390,7 +5409,7 @@ function proBadge(){
   if(!PRO_ON) return '';
   if(isPro()) return '<button type="button" class="pro-btn on" data-pro="1">PRO ✓</button>';
   const from=[PROCFG.monthly&&PROCFG.priceM,PROCFG.season&&PROCFG.priceS].filter(Boolean).sort((a,b)=>parseFloat(a.replace(/[^0-9.]/g,''))-parseFloat(b.replace(/[^0-9.]/g,'')))[0];
-  return `<button type="button" class="pro-cta" data-pro="1" aria-label="Go Pro"><span class="pc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 6H4.5v1.5A3 3 0 0 0 7.4 10.5M17 6h2.5v1.5a3 3 0 0 1-2.9 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 14v3.5M8.5 20.5h7M9.5 17.5h5v3h-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="pc-tx"><b>Go Pro</b><small>Unlimited trade finder, Balance, start/sit${from?' · from '+esc(from):''}</small></span><span class="pc-go">Upgrade<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`;
+  return `<button type="button" class="pro-cta" data-pro="1" aria-label="Go Pro"><span class="pc-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 6H4.5v1.5A3 3 0 0 0 7.4 10.5M17 6h2.5v1.5a3 3 0 0 1-2.9 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 14v3.5M8.5 20.5h7M9.5 17.5h5v3h-5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span class="pc-tx"><b>Go Pro</b><small>Unlimited trade finder, Balance, start/sit${from?' · from '+esc(from):''}</small></span><span class="pc-go"><span class="pg-l">Upgrade</span><span class="pg-s">Pro</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>`;
 }
 const PS_ICON={lock:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="2"/></svg>',mail:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="2"/></svg>',dev:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',arrow:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-6 6 6-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 const proPlans=()=>[{id:'season',url:PROCFG.season,name:'Season Pass',tag:'ONE PAYMENT',note:'Every Pro feature through the Super Bowl. No renewals.',price:PROCFG.priceS,per:'per season'},{id:'monthly',url:PROCFG.monthly,name:'Monthly',note:'Same features. Cancel anytime.',price:PROCFG.priceM,per:'per month'}].filter(p=>p.url);
@@ -5466,8 +5485,8 @@ function accProOffer(){
 }
 function accBtn(){
   if(ACC&&ACC.user){const u=ACC.user;return `<button type="button" class="acc-av" data-acc="1" aria-label="Your account">${esc(u.email.charAt(0).toUpperCase())}</button>`;}
-  if(accOfferOn()) return `<span class="acc-pair"><button type="button" class="acc-in ghost" data-acc="in">Sign in</button><button type="button" class="acc-in" data-acc="up">Sign up</button></span>`;
-  return `<button type="button" class="acc-in" data-acc="in">Sign in</button>`;
+  if(accOfferOn()) return `<span class="acc-pair"><button type="button" class="acc-in ghost" data-acc="in" aria-label="Sign in"><svg class="acc-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg><span class="acc-tx">Sign in</span></button><button type="button" class="acc-in" data-acc="up">Sign up</button></span>`;
+  return `<button type="button" class="acc-in" data-acc="in" aria-label="Sign in"><svg class="acc-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg><span class="acc-tx">Sign in</span></button>`;
 }
 const G_SVG='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
 const EYE_SVG='<svg class="eo" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/></svg><svg class="ec" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -6523,6 +6542,22 @@ proValidate();
     else if(nav.parentNode===top){home.insertBefore(nav,next);nav.classList.remove('in-top');}
     try{dispatchEvent(new Event('resize'));}catch(e){}};
   put();if(mq.addEventListener)mq.addEventListener('change',put);else if(mq.addListener)mq.addListener(put);})();
+/* ---------- the round + button steps aside while it hides a good part of another button or tab (not a wide row it only clips), and comes back once you scroll past ---------- */
+(function(){var raf=0,SEL='button,a[href],input,select,textarea,summary,[role="tab"],[role="button"]',PTS=[[.5,.5],[.2,.2],[.8,.2],[.2,.8],[.8,.8]];
+  function fixedUp(e){for(var a=e;a&&a!==document.body;a=a.parentElement){if(getComputedStyle(a).position==='fixed')return true;}return false;}
+  function over(box,el){var r=el.getBoundingClientRect();if(!r.width||!r.height)return false;
+    for(var i=0;i<PTS.length;i++){var s=document.elementsFromPoint(r.left+r.width*PTS[i][0],r.top+r.height*PTS[i][1]);
+      for(var j=0;j<s.length;j++){var e=s[j];if(box.contains(e))continue;var c=e.closest(SEL);if(c&&!fixedUp(c)){var q=c.getBoundingClientRect(),ix=Math.min(r.right,q.right)-Math.max(r.left,q.left),iy=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(ix>0&&iy>0&&(q.width<=.6*innerWidth||ix*iy>=.3*q.width*q.height))return true;}break;}}
+    return false;}
+  function chk(){raf=0;
+    var pf=document.getElementById('plusFab'),b=document.getElementById('pfBtn')||(pf&&pf.querySelector('.pf-btn'));
+    if(pf&&b){var a=!pf.classList.contains('open')&&over(pf,b);if(a!==pf.classList.contains('pf-away'))pf.classList.toggle('pf-away',a);}
+    var h=document.getElementById('helpFab');
+    if(h){var a2=over(h,h);if(a2!==h.classList.contains('fab-away'))h.classList.toggle('fab-away',a2);}}
+  function q(){if(!raf)raf=requestAnimationFrame(chk);}
+  addEventListener('scroll',q,{passive:true});addEventListener('resize',q);
+  try{new MutationObserver(q).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','open']});}catch(e){}
+  q();})();
 /* ---------- switching sport (football ⇄ basketball): the highlight slides over at once and keeps sliding on the next page
    (one motion across the page change), the page slides across (browsers with page transitions), the other sport opens from
    the copy kept on the device (no network wait), and when that sport is right next to this page in the history it comes
