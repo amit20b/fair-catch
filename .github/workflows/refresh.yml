@@ -130,6 +130,18 @@ jobs:
           sed -i "s|<meta name=\"fc-build\" content=\"[^\"]*\">|<meta name=\"fc-build\" content=\"$v\">|" site/index.html site/nba.html
           printf '{"build":"%s"}\n' "$v" > site/version.json
           grep -c "fc-build\" content=\"$v" site/index.html site/nba.html
+      # both pages open and the main things work, on a phone and a computer (scripts/smoke.js). If this fails, nothing
+      # is published and the site that is live now stays up. A commit message with [skip smoke] skips it in an emergency.
+      - name: Smoke test
+        if: ${{ !contains(github.event.head_commit.message, '[skip smoke]') }}
+        timeout-minutes: 8
+        run: |
+          mkdir -p /tmp/pw && (cd /tmp/pw && npm i --silent --no-save --no-audit --no-fund playwright-core@1.49.1)
+          CH=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)
+          if [ -z "$CH" ]; then npx -y playwright@1.49.1 install --with-deps chromium; fi
+          (cd site && python3 -m http.server 8800 >/dev/null 2>&1 &)
+          sleep 1
+          CHROME="$CH" NODE_PATH=/tmp/pw/node_modules node scripts/smoke.js http://localhost:8800/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
