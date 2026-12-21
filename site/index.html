@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OoxKNqGNXe3rnq6lggPCtHOD6vMfun3noxlenDsbwUE=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zNZNLXpDCiqZyVIgmPhhxxyWX582mT3vTzCl17/F+xs=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -16,12 +16,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Fair Catch Trade Calculator</title>
-<meta name="description" content="Know who wins the trade before you accept. Free trade calculator for dynasty and redraft, with your real Sleeper, ESPN, Yahoo, Fleaflicker, MFL or Fantrax league.">
+<meta name="description" content="Know who wins the trade before you accept. Free trade calculator for dynasty and redraft, with your real Sleeper, ESPN, Fleaflicker, MFL or Fantrax league. Yahoo coming soon.">
 <link rel="canonical" href="https://amit20b.github.io/fair-catch/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fair Catch">
 <meta property="og:title" content="Fair Catch: fantasy football trade calculator">
-<meta property="og:description" content="Know who wins the trade before you accept. Free trade calculator for dynasty and redraft, with your real Sleeper, ESPN, Yahoo, Fleaflicker, MFL or Fantrax league.">
+<meta property="og:description" content="Know who wins the trade before you accept. Free trade calculator for dynasty and redraft, with your real Sleeper, ESPN, Fleaflicker, MFL or Fantrax league. Yahoo coming soon.">
 <meta property="og:url" content="https://amit20b.github.io/fair-catch/">
 <meta property="og:image" content="https://amit20b.github.io/fair-catch/og-football.jpg">
 <meta property="og:image:width" content="1200">
@@ -29,7 +29,7 @@
 <meta property="og:image:alt" content="Fair Catch trade calculator showing a fair trade">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fair Catch: fantasy football trade calculator">
-<meta name="twitter:description" content="Know who wins the trade before you accept. Free trade calculator for dynasty and redraft, with your real Sleeper, ESPN, Yahoo, Fleaflicker, MFL or Fantrax league.">
+<meta name="twitter:description" content="Know who wins the trade before you accept. Free trade calculator for dynasty and redraft, with your real Sleeper, ESPN, Fleaflicker, MFL or Fantrax league. Yahoo coming soon.">
 <meta name="twitter:image" content="https://amit20b.github.io/fair-catch/og-football.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1558,7 +1558,7 @@ html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3
     <div><b>How values work.</b> Every player and pick gets a 0–10,000 value (10,000 = the #1 player), blended from full trade-value boards updated Oct 16. <b>Redraft 1QB:</b> FantasyCalc trade market for 1QB / 14-team / PPR (45%), the FantasyPros Week 6 trade value chart (30%) and Roto Street Journal's Week 6 chart (25%). <b>Redraft Superflex:</b> FantasyCalc superflex market (60%) and FantasyPros rest-of-season consensus (40%). <b>Dynasty:</b> the full FantasyCalc dynasty market (55%) and FantasyPros dynasty consensus (45%). Players on season-ending IR are removed from Redraft. Settings then reshape the values: scoring shifts RB/WR/TE, TE premium lifts tight ends, league size changes the curve, Contender adds this-season production, Rebuild rewards youth and picks.</div>
     <div style="margin-top:8px"><b>Star bonus.</b> Two good players are worth less than one star with the same total, because one lineup spot holds one player. The side receiving the best player gets extra credit. Within 5% is a fair trade.</div>
     <div style="margin-top:8px">Sources: <a href="https://fantasycalc.com" target="_blank" rel="noopener">FantasyCalc</a>, <a href="https://www.fantasypros.com/2026/10/fantasy-football-trade-value-chart-week-6-2026/" target="_blank" rel="noopener">FantasyPros trade value chart</a>, <a href="https://www.fantasypros.com/nfl/rankings/ros-ppr-overall.php" target="_blank" rel="noopener">FantasyPros rankings</a> (via <a href="https://github.com/dynastyprocess/data" target="_blank" rel="noopener">DynastyProcess</a>), <a href="https://www.rotostreetjournal.com/2026/10/13/2026-fantasy-football-week-6-trade-value-chart/" target="_blank" rel="noopener">Roto Street Journal</a>, <a href="https://www.sharpfootballanalysis.com/analysis/nfl-injury-report-ir-tracker/" target="_blank" rel="noopener">Sharp Football IR tracker</a>.</div>
-    <div style="margin-top:8px"><a href="nfl/">Trade value chart: every player</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a> · League data comes from each league's own site (Sleeper, ESPN, MyFantasyLeague, Fleaflicker, Fantrax, Yahoo), read-only. Fair Catch is independent and not affiliated with the NFL or with any of them.</div>
+    <div style="margin-top:8px"><a href="nfl/">Trade value chart: every player</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a> · League data comes from each league's own site (Sleeper, ESPN, MyFantasyLeague, Fleaflicker, Fantrax; Yahoo coming soon), read-only. Fair Catch is independent and not affiliated with the NFL or with any of them.</div>
   </footer>
 </div>
 
@@ -2766,7 +2766,7 @@ function movesBox(){
 function renderLeague(){
   if(LSUB==='overview'&&ALERTS&&ALERTS.items.length) setTimeout(()=>{markSeen();alertBadge();},2500);
   const el=document.getElementById('lgBody'), top=document.getElementById('lgTop');
-  const sw0=LEAGUE?`<div class="lg-switch" role="group" aria-label="Choose league">${LEAGUES.map((l,i)=>`<button type="button" data-lg="${i}" aria-pressed="${l===LEAGUE&&!CN.open}"><small>${esc(l.platform||'')}${l.live?'':CONN.length?' · demo':''}</small>${esc(l.name)}</button>`).join('')}<button type="button" class="lg-add" data-lgadd="1" aria-pressed="${CN.open}"><small>Sleeper · ESPN · Yahoo</small>+ Add your league</button></div>`:'';
+  const sw0=LEAGUE?`<div class="lg-switch" role="group" aria-label="Choose league">${LEAGUES.map((l,i)=>`<button type="button" data-lg="${i}" aria-pressed="${l===LEAGUE&&!CN.open}"><small>${esc(l.platform||'')}${l.live?'':CONN.length?' · demo':''}</small>${esc(l.name)}</button>`).join('')}<button type="button" class="lg-add" data-lgadd="1" aria-pressed="${CN.open}"><small>Sleeper · ESPN · Fantrax</small>+ Add your league</button></div>`:'';
   if(LSUB==='home'&&!isPhone()) LSUB='overview';
   document.body.dataset.v='lg-'+LSUB;
   if(isPhone()&&LEAGUE){
