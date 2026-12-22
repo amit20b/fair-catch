@@ -57,7 +57,7 @@ def page(path_depth, title, desc, canon, body, updated):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{E(canon)}">
 <meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{E(canon)}">
-<link rel="icon" href="{up}icon-192.png"><style>{CSS}</style></head>
+<link rel="icon" href="{up}favicon-48.png"><style>{CSS}</style></head>
 <body><header><div class="w"><a class="logo" href="{up}index.html">FAIR <b>CATCH</b></a><nav><a href="{up}nfl/">Football values</a><a href="{up}nba/players/">Basketball values</a></nav></div></header>
 <main class="w">{body}</main>
 <footer><div class="w">Values by Fair Catch, updated {E(updated)}. Fair Catch is independent and not affiliated with the NFL, the NBA, Sleeper or Yahoo.

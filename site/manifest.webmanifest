@@ -1,7 +1,7 @@
 {
   "name": "Fair Catch",
   "short_name": "Fair Catch",
-  "description": "Fantasy football trade calculator",
+  "description": "Trade calculator for fantasy football and basketball",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
