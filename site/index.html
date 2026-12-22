@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-zNZNLXpDCiqZyVIgmPhhxxyWX582mT3vTzCl17/F+xs=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QzMgyYiON314TZXX5qMYJAxyXq+y0YbVYaeU636CX1o=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -230,7 +230,7 @@ input,select,textarea{font-size:16px!important}
 .cn-l span{display:flex;flex-direction:column;min-width:0;align-items:flex-end;text-align:right}.cn-l small{color:var(--muted);font-size:12px}
 .cn-y{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.cn-y .cn-row a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .es-stale.old{border-color:var(--even)}
-.es-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px}.es-steps li>b{display:block;margin-bottom:6px;font-size:14px}.es-steps small{display:block;margin-top:6px;font-size:12.5px}.es-steps .btn{min-height:42px}.es-open{display:inline-flex;align-items:center;text-decoration:none}.es-manual{margin-top:8px}.es-manual summary{cursor:pointer;font-size:13px;color:var(--muted)}.es-manual textarea{width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:inherit;font-size:16px}
+.es-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px}.es-steps li>b{display:block;margin-bottom:6px;font-size:14px}.es-steps small{display:block;margin-top:6px;font-size:12.5px}.es-steps .btn{min-height:42px}.fx-ask{display:block;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);font-size:13px;line-height:1.45;user-select:all;-webkit-user-select:all}.es-open{display:inline-flex;align-items:center;text-decoration:none}.es-manual{margin-top:8px}.es-manual summary{cursor:pointer;font-size:13px;color:var(--muted)}.es-manual textarea{width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:inherit;font-size:16px}
 .es-bm{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.es-bm summary{cursor:pointer;font-weight:700;font-size:14px}.es-bm p{margin:8px 0}.es-bm a.btn{display:inline-flex;align-items:center;text-decoration:none;cursor:grab}
 .cn-demo{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13.5px;color:var(--muted)}
 .cn-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-color:var(--accent-line)}
@@ -2204,7 +2204,7 @@ function renderHome(el){
     ['scout','Scouting','Track your targets. Know when to strike','M16 16l4.5 4.5M11 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12'],
     ['waivers','Waivers','The best pickups, and what to bid','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2M19 14v6M16 17h6'],
     ['grades','Trade grades','Who won every trade in your league','M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z']];
-  el.innerHTML=`${espnStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
+  el.innerHTML=`${espnStale()}${fxStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
   <button type="button" class="hm-team" data-lsub="overview"><span><b class="hm-name">${esc(me.name)}</b><small>${esc(me.rec||'—')}${pfRk?` · Points #${pfRk}`:''} · Roster #${powerRk}</small>${(()=>{if(!isPro())return '';const O=titleOdds();if(!O||O.late)return '';const x=O.by[me.rid];return x?`<small class="hm-odds">Playoffs <b>${opct(x.po)}</b> · Title <b>${opct(x.ch)}</b></small>`:'';})()}</span>${weak.length?`<em>Needs ${weak.join(', ')}</em>`:'<em class="ok">No holes</em>'}</button>
   ${pushOn()?'':pushCard()}
   ${nAl?`<button type="button" class="hm-alert" data-lsub="overview"><i>${nAl}</i> new in your league: offers and updates <span aria-hidden="true">›</span></button>`:''}
@@ -2806,7 +2806,7 @@ function renderLeague(){
       <div class="idea-f"><span>Your lineup <b class="up">+${fmt(it.myGain)}</b> · Their lineup <b class="${it.thGain>=0?'up':'down'}">${it.thGain>=0?'+':'−'}${fmt(Math.abs(it.thGain))}</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-pitch="l${i}">Pitch</button><button class="btn" type="button" data-load="${i}">Open in Trade builder</button></span></div></li>`;};
   const sw=LEAGUES.length>1?`<div class="lg-switch" role="group" aria-label="Choose league">${LEAGUES.map((l,i)=>`<button type="button" data-lg="${i}" aria-pressed="${l===LEAGUE}"><small>${esc(l.platform||'')}</small>${esc(l.name)}</button>`).join('')}</div>`:'';
   const SEC={
-    overview:()=>`${espnStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
+    overview:()=>`${espnStale()}${fxStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
   <div class="box lg-top">
     <div><div class="lg-name">${esc(me.name)}</div><div class="muted">${esc(LEAGUE.name)} · ${N} teams · ${esc(LEAGUE.platform||'Sleeper')}</div></div>
     <div class="lg-stats"><div><span>Record</span><b class="num">${esc(me.rec||'—')}</b></div>${pfRk?`<div><span>Points for</span><b class="num">#${pfRk}</b></div>`:`<div><span>Standing</span><b class="num">${esc(LEAGUE.standing||'—')}</b></div>`}<div><span>Roster strength</span><b class="num">#${powerRk}</b></div></div>
@@ -5190,6 +5190,8 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-bmcopy]')){const b=espnBmHref();(navigator.clipboard?navigator.clipboard.writeText(b):Promise.reject()).then(()=>toast('Copied. Now save it as a bookmark (see the steps).')).catch(()=>{window.prompt('Copy this, then save it as a bookmark:',b);});return;}
   if(t.closest('[data-eupd]')&&LEAGUE&&LEAGUE.espn){const c=CONN.find(x=>x.platform==='ESPN'&&String(x.espn)===String(LEAGUE.espn));CN.eL={id:String(LEAGUE.espn),season:String((c&&c.season)||LEAGUE.season||espnSeason())};CN.eq='leagueId='+LEAGUE.espn;CN.eerr='';CN.eleague=null;LGMENU=false;CN.open=true;LSUB='overview';renderLeague();setTimeout(()=>{const b=document.getElementById('espnBox');if(b)b.scrollIntoView({block:'start',behavior:'smooth'});},60);return;}
   const ea=t.closest('[data-eadd]'); if(ea){espnAdd(ea.dataset.eadd);return;}
+  const fxf=t.closest('[data-fxfix]'); if(fxf){CN.xfx={q:fxf.dataset.fxfix,id:fxf.dataset.fxfix,nk:true};LGMENU=false;CN.open=true;LSUB='overview';renderLeague();setTimeout(()=>{const b=document.getElementById('xBox-fx');if(b)b.scrollIntoView({block:'start',behavior:'smooth'});},60);return;}
+  if(t.closest('[data-fxcopy]')){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(FX_ASK).then(()=>toast('Copied')).catch(()=>toast('Copy not available here'));else toast('Copy not available here');return;}
   const xf=t.closest('[data-xfind]'); if(xf){xFind(xf.dataset.xfind);return;}
   const xk=t.closest('[data-xkey]'); if(xk){xKey(xk.dataset.xkey);return;}
   const xa=t.closest('[data-xadd]'); if(xa){const q=xa.dataset.xadd.split(':');xAdd(q[0],q[1]);return;}
@@ -6232,7 +6234,7 @@ async function refreshEspn(){
   }
 }
 /* ---------- MyFantasyLeague and Fleaflicker: the league link or ID, read through our server (their sites do not let browsers read them) ---------- */
-const XK={mfl:{label:'MyFantasyLeague',short:'MFL',path:'/mfl/league',ph:'myfantasyleague.com/2026/home/12345'},ff:{label:'Fleaflicker',short:'Fleaflicker',path:'/ff/league',ph:'League link, ID, or your Fleaflicker email'},fx:{label:'Fantrax',short:'Fantrax',path:null,ph:'League link or ID, or your Secret ID'}};
+const XK={mfl:{label:'MyFantasyLeague',short:'MFL',path:'/mfl/league',ph:'myfantasyleague.com/2026/home/12345'},ff:{label:'Fleaflicker',short:'Fleaflicker',path:'/ff/league',ph:'League link, ID, or your Fleaflicker email'},fx:{label:'Fantrax',short:'Fantrax',path:null,ph:'fantrax.com/fantasy/league/…'}};
 function xParse(kind,raw){raw=String(raw||'').trim(); if(!raw) return null;
   if(kind==='fx'){const m=/league\/([a-z0-9]{8,32})/i.exec(raw)||/leagueId=([a-z0-9]{8,32})/i.exec(raw)||/^\s*([a-z0-9]{8,32})\s*$/i.exec(raw);return m?{id:m[1].toLowerCase(),season:''}:null;}
   const yr=(/\/(20\d\d)\//.exec(raw)||[])[1]||'';
@@ -6252,7 +6254,17 @@ async function xFetch(kind,id,season){
   return j;}
 /* ---------- Fantrax: its published API (read-only, no sign-in) through our server; the player names come from a small
    daily copy of Fantrax's player list (fx/nfl.json). Fantrax does not share trades with other apps. ---------- */
-const fxRaw=(m,id)=>fetch(YW+'/fx/raw?m='+m+'&id='+encodeURIComponent(id)).then(async r=>{const j=await r.json().catch(()=>null);if(!r.ok||!j)throw new Error((j&&j.error&&!/answered/.test(j.error)&&j.error)||'Could not reach Fantrax right now. Try again.');return j;});
+// Since December 2026 Fantrax asks for its own API key on every call: a free key per league that each user requests from
+// Fantrax. It is kept on this device only (faircatch-fxkey: league ID -> key), never in the synced account.
+const fxKeys=()=>{try{return JSON.parse(localStorage.getItem('faircatch-fxkey')||'{}')||{};}catch(e){return {};}};
+function fxKeySet(id,k){const o=fxKeys();if(k)o[id]=k;else delete o[id];try{localStorage.setItem('faircatch-fxkey',JSON.stringify(o));}catch(e){}}
+const FXNEED=new Set(); // connected Fantrax leagues that wait for a key
+const fxRaw=(m,id)=>fetch(YW+'/fx/raw?m='+m+'&id='+encodeURIComponent(id),{headers:{'X-FX-Key':fxKeys()[id]||''}}).then(async r=>{const j=await r.json().catch(()=>null);if(r.ok&&j)return j;
+  const e=j&&j.error;
+  if(e==='NEEDKEY') throw Object.assign(new Error('Fantrax asks for a key to read this league. The steps below show how to get one for free.'),{nk:true});
+  if(e==='BADKEY') throw Object.assign(new Error('Fantrax did not accept that key for this league. A key works only for the league you requested it for. Copy it again from the email Fantrax sent you.'),{nk:true});
+  if(e==='NOTFOUND') throw Object.assign(new Error('Fantrax did not open this league with that key. Check the league link, and that the key was requested for this league.'),{nf:true});
+  throw new Error((e&&!/answered/.test(e)&&e)||'Could not reach Fantrax right now. Try again.');});
 let FXN=null; const fxNames=()=>FXN||(FXN=fetch('fx/nfl.json').then(r=>r.ok?r.json():Promise.reject(0)).catch(()=>{FXN=null;return {};}));
 const fxPts=(info,cat)=>{try{const c=(((info.scoringSystem||{}).scoringCategories||{}).OFFENSE||{})[cat];const v=c&&/points(-?[\d.]+)/.exec(c.Default||'');return v?+v[1]:null;}catch(e){return null;}};
 function fxTrim(id,info,ro,stn,pk,nm){
@@ -6276,6 +6288,7 @@ function fxTrim(id,info,ro,stn,pk,nm){
     dyn:fut.length>0||/dynasty|keeper|devy/i.test(info.leagueName||''),teams,cover:all?hit/all:0};
 }
 async function fxFetch(id){
+  if(!fxKeys()[id]) throw Object.assign(new Error('Fantrax asks for a key to read this league. The steps below show how to get one for free.'),{nk:true});
   const info=await fxRaw('getLeagueInfo',id);
   if(!info||info.error||!info.teamInfo) throw Object.assign(new Error('No Fantrax league with that ID. Check the ID in your league link.'),{nf:true});
   const [ro,stn,pk,nm]=await Promise.all([fxRaw('getTeamRosters',id),fxRaw('getStandings',id).catch(()=>[]),fxRaw('getDraftPicks',id).catch(()=>({})),fxNames()]);
@@ -6289,16 +6302,37 @@ function xLeague(kind,d,rid){const K=XK[kind], l=espnLeague(d,rid); delete l.esp
   if(d.dyn||/dynasty|keeper|devy/i.test(String(d.name||''))) l.s.mode='dynasty';
   modeOv(l); if(l.s.mode!=='redraft') applyPicks(l,ownOf(d));
   return l;}
+const FX_ASK='I use Fair Catch, a trade calculator, to see my own Fantrax league (rosters, standings and draft picks). Read-only.';
+function fxBox(){
+  const st=CN.xfx||{}, d=st.d, has=st.id&&fxKeys()[st.id];
+  return `<div class="cn-y" id="xBox-fx"><div class="sh-lbl">Fantrax</div>
+    <p class="muted" style="margin:0 0 10px">Paste your league link and your Fantrax API key. Since December 2026 Fantrax gives every league its own free key: you ask for it once, and it keeps working when the league renews. Read-only, no password.</p>
+    <div class="cn-row"><label class="sr" for="x-fx">Fantrax league link or ID</label><input id="x-fx" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="${XK.fx.ph}" value="${esc(st.q||'')}"></div>
+    <div class="cn-row" style="margin-top:8px"><label class="sr" for="xkey-fx">Fantrax API key</label><input id="xkey-fx" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="${has?'Key saved on this device':'Your Fantrax API key'}" value="${esc(st.k||'')}"><button type="button" class="btn primary" data-xfind="fx"${st.busy?' disabled':''}>${st.busy?'Connecting…':'Connect'}</button></div>
+    ${st.err?`<p class="o-err" style="margin:10px 0 0" role="alert">${esc(st.err)}</p>`:''}
+    ${d?`<div class="sh-lbl">${esc(d.name)}: which team is yours?</div><ul class="cn-list">${d.teams.map(t=>`<li class="cn-l"><span><b>${esc(cleanName(t.name))}</b><small>${t.rec[0]}-${t.rec[1]} · ${t.p.length} players</small></span><button type="button" class="btn primary" data-xadd="fx:${t.rid}">This is me</button></li>`).join('')}</ul>`
+    :`<details class="es-bm"${st.nk?' open':''}><summary>How to get your free key</summary><ol class="es-steps">
+      <li><b>On Fantrax, open Developer</b><small class="muted" style="margin-top:0">Sign in at fantrax.com and pick Developer in the menu (or type fantrax.com/developer).</small></li>
+      <li><b>Fill in "Request an API Key"</b><small class="muted" style="margin-top:0">Choose "My own league", paste your league link and add your email. For "What will you use the API for?" you can use this text:</small><span class="fx-ask">${esc(FX_ASK)}</span><button type="button" class="btn" data-fxcopy="1">Copy the text</button></li>
+      <li><b>Paste the key here</b><small class="muted" style="margin-top:0">Fantrax reviews the request and emails you the key. It stays on this device: we send it to Fantrax with each read and never keep it.</small></li></ol></details>`}
+    <p class="muted" style="margin:10px 0 0;font-size:12.5px">Rosters, records and draft picks update every time you open the app. Fantrax does not share past trades with other apps.</p></div>`;
+}
+// a connected Fantrax league without a working key keeps its last copy: say so and offer the way back
+function fxStale(){
+  if(!LEAGUE||LEAGUE.xk!=='fx'||!LEAGUE.live||!FXNEED.has(String(LEAGUE.xid))) return '';
+  return `<div class="box cn-banner es-stale old"><div><b>Fantrax now asks for a free key.</b><span class="muted"> You see your rosters from ${esc(String(LEAGUE.synced||'').slice(5,16))}. Add your key once and they update again.</span></div><button type="button" class="btn primary" data-fxfix="${esc(String(LEAGUE.xid))}">Add my key</button></div>`;
+}
 function xBox(kind){
+  if(kind==='fx') return fxBox();
   const K=XK[kind], st=CN['x'+kind]||{}, d=st.d;
   return `<div class="cn-y" id="xBox-${kind}"><div class="sh-lbl">${K.label}</div>
-    <p class="muted" style="margin:0 0 10px">${kind==='ff'?'Type the email of your Fleaflicker account to see all your leagues, or paste a league link or ID.':kind==='fx'?'Paste your league link or ID. To see all your leagues at once, paste your Secret ID instead (on Fantrax: your profile, Secret ID).':'Paste your league link or type the league ID.'} Read-only, no password. ${kind==='fx'?'Rosters, records and draft picks update every time you open the app. Fantrax does not share trades with other apps.':'Rosters, lineups and trades update every time you open the app.'}</p>
+    <p class="muted" style="margin:0 0 10px">${kind==='ff'?'Type the email of your Fleaflicker account to see all your leagues, or paste a league link or ID.':'Paste your league link or type the league ID.'} Read-only, no password. Rosters, lineups and trades update every time you open the app.</p>
     <div class="cn-row"><label class="sr" for="x-${kind}">${K.label} league link or ID</label><input id="x-${kind}" type="text" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="${K.ph}" value="${esc(st.q||'')}"><button type="button" class="btn primary" data-xfind="${kind}"${st.busy?' disabled':''}>${st.busy?'Finding…':'Find'}</button></div>
     ${st.priv&&!d?`<div class="es-note" style="margin-top:12px"><b>This league is private.</b> MyFantasyLeague opens it with your own key for this league:</div><ol class="es-steps">
       <li><b>Open the Developer's API page of your league</b><a class="btn primary es-open" href="https://api.myfantasyleague.com/${esc(st.priv.season||mflSeason())}/api_info?L=${esc(st.priv.id)}" target="_blank" rel="noopener">Open MyFantasyLeague ↗</a><small class="muted">Sign in to MyFantasyLeague if it asks. Your API key for this league is on that page (also in the Help menu → Developer's API).</small></li>
       <li><b>Paste the key here</b><div class="cn-row"><label class="sr" for="xkey-mfl">MyFantasyLeague API key</label><input id="xkey-mfl" type="text" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Your API key for this league"><button type="button" class="btn primary" data-xkey="mfl"${st.busy?' disabled':''}>${st.busy?'Connecting…':'Connect'}</button></div><small class="muted">The key stays on this device. We only read the league with it, never change anything.</small></li></ol>`:''}
     ${st.err?`<p class="o-err" style="margin:10px 0 0">${esc(st.err)}</p>`:''}
-    ${st.list&&!d?`<div class="sh-lbl">Your ${K.label} leagues</div>${st.list.length?`<ul class="cn-list">${st.list.map(l=>`<li class="cn-l"><span><b>${esc(cleanName(l.name))}</b><small>${esc(cleanName(l.team&&l.team.name||''))}</small></span><button type="button" class="btn primary" data-xlg="${kind}:${esc(l.id)}:${l.team?esc(String(l.team.id)):''}">Connect</button></li>`).join('')}</ul>`:`<p class="muted" style="margin:0">${kind==='fx'?'No football leagues for that Secret ID.':'No leagues for that email this season.'}</p>`}`:''}
+    ${st.list&&!d?`<div class="sh-lbl">Your ${K.label} leagues</div>${st.list.length?`<ul class="cn-list">${st.list.map(l=>`<li class="cn-l"><span><b>${esc(cleanName(l.name))}</b><small>${esc(cleanName(l.team&&l.team.name||''))}</small></span><button type="button" class="btn primary" data-xlg="${kind}:${esc(l.id)}:${l.team?esc(String(l.team.id)):''}">Connect</button></li>`).join('')}</ul>`:`<p class="muted" style="margin:0">No leagues for that email this season.</p>`}`:''}
     ${d?`<div class="sh-lbl">${esc(d.name)}: which team is yours?</div><ul class="cn-list">${d.teams.map(t=>`<li class="cn-l"><span><b>${esc(cleanName(t.name))}</b><small>${t.rec[0]}-${t.rec[1]} · ${t.p.length} players</small></span><button type="button" class="btn primary" data-xadd="${kind}:${t.rid}">This is me</button></li>`).join('')}</ul>`:''}</div>`;
 }
 async function xFind(kind){
@@ -6310,13 +6344,16 @@ async function xFind(kind){
     st.busy=false; renderLeague(); return;
   }
   const L=xParse(kind,st.q); if(!L){st.err=`Paste your ${XK[kind].label} league link or type the league ID.`;renderLeague();return;}
-  if(kind==='fx'){st.busy=true;renderLeague();
-    try{const d=await fxFetch(L.id);st.d=d;st.busy=false;const c=CONN.find(x=>x.xk==='fx'&&String(x.xid)===String(d.id));if(c){xAdd('fx',c.rid);return;}}
-    catch(e){st.err=(e&&e.message)||'Something went wrong. Try again.';
-      if(e&&e.nf&&/^[a-z0-9]{8,32}$/i.test(st.q)){ // not a league: maybe the Secret ID from the user's profile
-        try{const j=await fxRaw('getLeagues',L.id),ls=Array.isArray(j.leagues)?j.leagues:[];
-          if(ls.length){st.err='';st.list=ls.filter(x=>!x.sport||x.sport==='NFL').map(x=>({id:x.leagueId,name:x.leagueName,team:{id:x.teamId,name:x.teamName}}));}
-          else st.err='No Fantrax league or Secret ID matches that. Paste the link of your league, or the Secret ID from your Fantrax profile.';}catch(e2){}}}
+  if(kind==='fx'){
+    const ki=document.getElementById('xkey-fx'), k=String(ki&&ki.value||'').trim().replace(/^.*apiKey=/i,'').replace(/[&\s"'].*$/,''), was=fxKeys()[L.id];
+    st.id=L.id; st.k=k; st.nk=false;
+    if(!k&&!was){st.nk=true;st.err='Paste your Fantrax API key too. The steps below show how to get one for free.';renderLeague();return;}
+    if(k) fxKeySet(L.id,k);
+    st.busy=true;renderLeague();
+    try{const d=await fxFetch(L.id);st.d=d;st.k='';st.busy=false;FXNEED.delete(String(d.id));const c=CONN.find(x=>x.xk==='fx'&&String(x.xid)===String(d.id));
+      if(c){const me=c.fxt&&d.teams.find(t=>t.fxt===c.fxt);xAdd('fx',me?me.rid:c.rid);return;}}
+    catch(e){st.err=(e&&e.message)||'Something went wrong. Try again.';st.nk=!!(e&&(e.nk||e.nf));
+      if(k&&st.nk) fxKeySet(L.id,was||'');} // a key Fantrax refused is not kept
     st.busy=false;renderLeague();return;}
   st.priv=null; await xTry(kind,L);
 }
@@ -6352,8 +6389,9 @@ async function refreshX(){ // fresh rosters every time the app opens
   for(const c of CONN){ if(!c.xk||!XK[c.xk]) continue;
     try{const d=await xFetch(c.xk,c.xid,c.season);const l=xLeague(c.xk,d,c.fxt?((d.teams.find(t=>t.fxt===c.fxt)||{}).rid||c.rid):c.rid);const ex=LEAGUES.find(x=>x.live&&String(x.id)===c.id);
       if(ex)Object.assign(ex,l);else LEAGUES.unshift(l);lgCacheSet(l);
+      if(c.xk==='fx')FXNEED.delete(String(c.xid));
       if(LEAGUE&&String(LEAGUE.id)===c.id){const me=LEAGUE.teams.find(x=>x.rid===LEAGUE.me);ROSTER=me?idsOf(me.p):[];LCACHE=null;PO=null;if(mtab==='league'&&LSUB!=='builder')renderLeague();}
-    }catch(e){}
+    }catch(e){if(c.xk==='fx'&&e&&e.nk){FXNEED.add(String(c.xid));if(LEAGUE&&String(LEAGUE.id)===c.id&&mtab==='league'&&LSUB!=='builder'&&!CN.open)renderLeague();}}
   }
 }
 // an ESPN league is a copy: after 3 days, remind to bring it over again

@@ -67,13 +67,20 @@ jobs:
           python scripts/nba/values.py work/nba work/nba-values.json
 
       - name: Fantrax player names (Fantrax's published API)
+        # Fantrax asks for an API key since December 2026 (a free single-league key covers this list). Without the
+        # secret FANTRAX_API_KEY the last saved list stays. The key goes in the request body, never in the address.
         continue-on-error: true
+        env:
+          FX_KEY: ${{ secrets.FANTRAX_API_KEY }}
         run: |
           set -e
+          if [ -z "$FX_KEY" ]; then echo "no Fantrax key yet: keeping the last player list"; exit 0; fi
           mkdir -p work/fx-src
           UA="FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)"
-          curl -fsS -A "$UA" "https://www.fantrax.com/fxea/general/getPlayerIds?sport=NFL" -o work/fx-src/nfl.json
-          curl -fsS -A "$UA" "https://www.fantrax.com/fxea/general/getPlayerIds?sport=NBA" -o work/fx-src/nba.json
+          for S in NFL NBA; do
+            jq -cn --arg k "$FX_KEY" --arg s "$S" '{sport:$s,apiKey:$k}' |
+              curl -fsS -A "$UA" -H 'Content-Type: application/json' --data-binary @- "https://www.fantrax.com/fxea/general/getPlayerIds" -o "work/fx-src/${S,,}.json"
+          done
           python scripts/fx_names.py work/fx-src work/fx
 
       - name: Save the new page

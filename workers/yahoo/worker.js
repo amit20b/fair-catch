@@ -36,7 +36,7 @@
      GET  /api/<fantasy path>       read-only Yahoo Fantasy API, e.g. /api/users;use_login=1/games;game_keys=nfl/leagues
    Other platforms (public league data, read-only, same short shape as ESPN):
      GET  /espn/league?id=&season=&sport=nba   GET  /espn/roster (the rosters, passed through)   GET  /mfl/league?id=&season=   GET  /ff/league?id=   GET  /ff/picks?id=  (draft picks each team owns)
-     GET  /fx/raw?m=getLeagueInfo|getTeamRosters|getStandings|getDraftPicks|getLeagues&id=  (Fantrax's published API, passed through)
+     GET  /fx/raw?m=getLeagueInfo|getTeamRosters|getStandings|getDraftPicks&id=  (Fantrax's published API; the user's own key in X-FX-Key)
 */
 const APP_ORIGINS = ['https://amit20b.github.io', 'https://faircatch.com', 'https://www.faircatch.com'];
 const DEFAULT_RETURN = 'https://amit20b.github.io/fair-catch/';
@@ -47,7 +47,7 @@ const FANTASY = 'https://fantasysports.yahooapis.com/fantasy/v2/';
 const cors = (req) => {
   const o = req.headers.get('Origin') || '';
   return APP_ORIGINS.includes(o)
-    ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-MFL-Key', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Vary': 'Origin' }
+    ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-MFL-Key, X-FX-Key', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Vary': 'Origin' }
     : {};
 };
 const json = (req, body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', ...cors(req) } });
@@ -232,24 +232,35 @@ async function espnTrades(base, d, out, nba) {
     return { id: t.id, ts: t.ts, picks: false, sides: rids.map((rid, k) => ({ rid, got: got(rid), gave: got(rids[1 - k]), pk: [] })) };
   }).filter(Boolean);
 }
-/* Fantrax: its published API (fxea, read-only, no sign-in) passed through as it comes (some answers are large, so
-   they are not read here). The league's own calls are kept 5 minutes; the list of a user's leagues (found with the
-   Secret ID from their Fantrax profile) is never kept. */
-const FX_METHODS = new Set(['getLeagueInfo', 'getTeamRosters', 'getStandings', 'getDraftPicks', 'getLeagues']);
+/* Fantrax: its published API (fxea, read-only). Since December 2026 Fantrax asks for an API key on every call. Each
+   user requests a free single-league key from Fantrax (its Developer page) and pastes it in the app; it stays on their
+   device and comes with each request as X-FX-Key. It goes on to Fantrax in the request body (never in an address) and is
+   not kept or logged here. The 5-minute copy is filed under a hash of the key, so only someone with that key gets it. */
+const FX_METHODS = new Set(['getLeagueInfo', 'getTeamRosters', 'getStandings', 'getDraftPicks']);
 async function fxRoute(req, url) {
   if (req.method !== 'GET') return json(req, { error: 'not allowed' }, 405);
   const m = url.searchParams.get('m') || '', id = (url.searchParams.get('id') || '').toLowerCase();
   if (!FX_METHODS.has(m) || !/^[a-z0-9]{8,32}$/.test(id)) return json(req, { error: 'Paste your Fantrax league link or ID.' }, 400);
-  const q = m === 'getLeagues' ? 'userSecretId=' + id : 'leagueId=' + id;
-  const keep = m !== 'getLeagues', ck = new Request('https://cache.fair-catch.invalid/fx1/' + m + '/' + id), cache = caches.default;
-  let raw = keep ? await cache.match(ck) : null;
-  if (!raw) {
-    const r = await fetch('https://www.fantrax.com/fxea/general/' + m + '?' + q, { headers: UA });
-    if (!r.ok) return json(req, { error: 'Fantrax answered ' + r.status }, 502);
-    raw = new Response(r.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=300' } });
-    if (keep) await cache.put(ck, raw.clone());
-  }
-  return new Response(raw.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...cors(req) } });
+  const key = (req.headers.get('X-FX-Key') || '').trim();
+  if (!key) return json(req, { error: 'NEEDKEY' }, 401);
+  if (!/^[\w.+/=-]{6,200}$/.test(key)) return json(req, { error: 'BADKEY' }, 403);
+  const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const ck = new Request('https://cache.fair-catch.invalid/fx2/' + h + '/' + m + '/' + id), cache = caches.default;
+  const out = (t) => new Response(t, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...cors(req) } });
+  const hit = await cache.match(ck);
+  if (hit) return out(await hit.text());
+  const body = { leagueId: id, apiKey: key };
+  if (m === 'getLeagueInfo') body.excludePlayerInfo = true;   // a much smaller answer; the app does not use that part
+  const r = await fetch('https://www.fantrax.com/fxea/general/' + m, { method: 'POST', headers: { ...UA, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const t = await r.text();
+  // Fantrax reports problems as a short {"error":{...}}; anything about the key is told apart so the app can ask for it again
+  const bad = t.length < 3000 && /"error"\s*:/.test(t);
+  if (bad && /api\s*-?key/i.test(t)) return json(req, { error: 'BADKEY' }, 403);
+  if (r.status === 401 || r.status === 403) return json(req, { error: 'BADKEY' }, 403);
+  if (bad) return json(req, { error: 'NOTFOUND' }, 404);
+  if (!r.ok) return json(req, { error: 'Fantrax answered ' + r.status }, 502);
+  await cache.put(ck, new Response(t, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=300' } }));
+  return out(t);
 }
 
 async function espnRoute(req, env, url) {

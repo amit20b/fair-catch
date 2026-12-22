@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-kuZ1eghFbPtf2lOeAb4ZpmhaEjmk8AiM2/nAOpQ4bUU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ug6umg7XydJTzx4/CG+DDsuBnYhj7fyl/7oT6OhA+QU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -230,6 +230,7 @@ button.tr-r:active{background:var(--card-2)}
 .bl b{font-size:17px;font-weight:700}
 .bl small{font-size:13px;color:var(--muted);max-width:32ch}
 .bl .bl-yd{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.02em;min-height:18px;font-variant-numeric:tabular-nums}
+.fxk{margin-top:14px}.fxk>b{display:block;margin-bottom:8px}.fxs{margin:10px 0 0;padding-left:20px;font-size:13.5px;line-height:1.5;color:var(--muted)}.fxs li+li{margin-top:8px}.fx-ask{display:block;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:13px;user-select:all;-webkit-user-select:all}
 .xc{margin-top:22px;padding-top:6px;border-top:1px solid var(--line);text-align:left}
 .xc .sec{margin-top:14px}
 .lg-pick button{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:10px 14px;border:1px solid var(--line);background:var(--card-2);border-radius:12px}
@@ -1217,9 +1218,10 @@ function renderLeague(){
     var u=ls.get('user')||'';
     app.innerHTML='<div class="connect"><div class="hero-ic">'+ICON.league+'</div><h2>Connect your league</h2><p>Enter your Sleeper username. Fair Catch only reads your league: your roster, every trade, and who is on waivers.</p><div class="cn"><input id="su" placeholder="Sleeper username" value="'+esc(u)+'" autocapitalize="off" autocomplete="username" enterkeyhint="go"><button class="btn sbtn" id="sgo"><span class="lab">Find my leagues</span><span class="spin" aria-hidden="true"></span><span class="ok">'+ICON.check+'Found</span></button></div><div id="sres"></div>'+
       '<div class="xc"><h3 class="sec">ESPN, Fleaflicker or Fantrax</h3><div class="cn"><input id="xq" placeholder="League link or ID, or Fleaflicker email" autocapitalize="off" spellcheck="false" enterkeyhint="go" value="'+esc(ls.get('xq')||'')+'"><button class="btn sbtn" id="xgo"><span class="lab">Find my league</span><span class="spin" aria-hidden="true"></span><span class="ok">'+ICON.check+'Found</span></button></div><div id="xres"></div>'+
-      '<p class="fine">Public ESPN leagues come over by themselves (the commissioner can make a league viewable to the public in ESPN). For all your Fantrax leagues at once, paste your Fantrax Secret ID (your profile on Fantrax). Read-only, no password. Yahoo basketball leagues are coming soon.</p></div></div>';
+      '<p class="fine">Public ESPN leagues come over by themselves (the commissioner can make a league viewable to the public in ESPN). Fantrax asks for a free key for each league: paste your league link and we show you how to get it. Read-only, no password. Yahoo basketball leagues are coming soon.</p></div></div>';
     var go=function(){findLeagues($('#su').value.trim())};$('#sgo').onclick=go;$('#su').onkeydown=function(e){if(e.key==='Enter')go()};
-    var xgo=function(){xFind($('#xq').value.trim())};$('#xgo').onclick=xgo;$('#xq').onkeydown=function(e){if(e.key==='Enter')xgo()};return;
+    var xgo=function(){xFind($('#xq').value.trim())};$('#xgo').onclick=xgo;$('#xq').onkeydown=function(e){if(e.key==='Enter')xgo()};
+    if(FXWAIT){$('#xq').value=FXWAIT.id;fxAsk(FXWAIT.id,$('#xres'),$('#xgo'),(FXWAIT.name?FXWAIT.name+': ':'')+FXWAIT.msg);setTimeout(function(){var k=$('#fxk');if(k)k.scrollIntoView({block:'center'})},60)}return;
   }
   var me=myRoster(), owned={}; lg.rosters.forEach(function(r){r.players.forEach(function(id){owned[id]=1})});
   var power=lg.rosters.map(function(r){var vs=r.players.map(function(id){return IDX[id]}).filter(Boolean).map(val).sort(function(a,b){return b-a}).slice(0,S.starters+3);return {r:r,v:vs.reduce(function(s,x){return s+x},0)}}).sort(function(a,b){return b.v-a.v});
@@ -1458,9 +1460,20 @@ function nkey(n){return String(n||'').toLowerCase().normalize('NFKD').replace(/[
 function nameId(n){if(!NKI){NKI={};D.players.forEach(function(p){var k=nkey(p.n);if(!NKI[k])NKI[k]=p.id})}return NKI[nkey(n)]}
 // Fantrax: its published API (read-only) through our server; names from a small daily copy of Fantrax's player list.
 // Fantrax does not share trades with other apps.
-function fxRaw(m,id){return fetch(YW+'/fx/raw?m='+m+'&id='+encodeURIComponent(id)).then(function(r){return r.json().catch(function(){return null}).then(function(j){if(!r.ok||!j)throw new Error('Could not reach Fantrax right now. Try again.');return j})})}
+// Since December 2026 Fantrax asks for its own API key on every call: a free key per league that each user requests from
+// Fantrax. It is kept on this device only (league ID -> key).
+function fxKeys(){try{return JSON.parse(localStorage.getItem('faircatch-fxkey')||'{}')||{}}catch(e){return {}}}
+function fxKeySet(id,k){var o=fxKeys();if(k)o[id]=k;else delete o[id];try{localStorage.setItem('faircatch-fxkey',JSON.stringify(o))}catch(e){}}
+var FX_NEED='Fantrax now asks for a free key for each league. Add yours to load this league.';
+function fxRaw(m,id){return fetch(YW+'/fx/raw?m='+m+'&id='+encodeURIComponent(id),{headers:{'X-FX-Key':fxKeys()[id]||''}}).then(function(r){return r.json().catch(function(){return null}).then(function(j){
+  if(r.ok&&j)return j;var e=j&&j.error;
+  if(e==='NEEDKEY')throw Object.assign(new Error(FX_NEED),{nk:true});
+  if(e==='BADKEY')throw Object.assign(new Error('Fantrax did not accept that key for this league. A key works only for the league you requested it for. Copy it again from the email Fantrax sent you.'),{nk:true});
+  if(e==='NOTFOUND')throw Object.assign(new Error('Fantrax did not open this league with that key. Check the league link, and that the key was requested for this league.'),{nk:true});
+  throw new Error('Could not reach Fantrax right now. Try again.')})})}
 var FXN=null;function fxNames(){return FXN||(FXN=fetch('fx/nba.json').then(function(r){return r.ok?r.json():Promise.reject(0)}).catch(function(){FXN=null;return {}}))}
 function fxGet(id){
+  if(!fxKeys()[id])return Promise.reject(Object.assign(new Error(FX_NEED),{nk:true}));
   return fxRaw('getLeagueInfo',id).then(function(info){
     if(!info||info.error||!info.teamInfo)throw Object.assign(new Error('No Fantrax basketball league with that ID. Check the ID in your league link.'),{nf:true});
     return Promise.all([fxRaw('getTeamRosters',id),fxRaw('getDraftPicks',id).catch(function(){return {}}),fxNames(),fxRaw('getStandings',id).catch(function(){return []})]).then(function(a){
@@ -1502,6 +1515,23 @@ function xUse(plat,d,rid){var sl={plat:plat,id:String(d.id),season:d.season,rid:
 function xTeams(plat,d,res){
   res.innerHTML='<p class="fine" style="text-align:left">'+esc(d.name)+': which team is yours?</p><div class="lg-pick">'+d.teams.map(function(t){return '<button data-xt="'+t.rid+'"><b>'+esc(t.name)+'</b><small>'+t.p.length+' players</small></button>'}).join('')+'</div>';
   $$('[data-xt]',res).forEach(function(b){b.onclick=function(){xUse(plat,d,+b.dataset.xt)}})}
+// Fantrax: read the league with the key saved on this device, or ask for the key and show how to get one
+var FXWAIT=null, FX_ASK='I use Fair Catch, a trade calculator, to see my own Fantrax league (rosters, standings and draft picks). Read-only.';
+function fxAsk(id,res,btn,why){
+  var form=function(msg){var has=!!fxKeys()[id];
+    res.innerHTML='<div class="fxk">'+(msg?'<p class="err" role="alert">'+esc(msg)+'</p>':'')+'<b>Your Fantrax key for this league</b><div class="cn"><input id="fxk" placeholder="Fantrax API key" aria-label="Fantrax API key" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="go"><button class="btn" id="fxgo">Connect</button></div>'+
+      '<p class="fine"><b>No key yet?</b> Since December 2026 Fantrax gives every league its own free key. You ask once, and it keeps working when the league renews.</p>'+
+      '<ol class="fxs"><li>Sign in at fantrax.com and pick Developer in the menu (or type fantrax.com/developer).</li><li>In "Request an API Key" choose "My own league", paste your league link and add your email. For "What will you use the API for?" you can use this text:<span class="fx-ask">'+esc(FX_ASK)+'</span><button class="btn" id="fxcp" type="button">Copy the text</button></li><li>Fantrax reviews it and emails you the key. Paste it here. It stays on this device: we send it to Fantrax with each read and never keep it.</li></ol></div>';
+    var k=$('#fxk'),go=function(){var v=k.value.trim().replace(/^.*apiKey=/i,'').replace(/[&\s"'].*$/,'');if(!v){shake(k);k.focus();return}read(v)};
+    $('#fxgo').onclick=go;k.onkeydown=function(e){if(e.key==='Enter')go()};
+    $('#fxcp').onclick=function(){var t=this;(navigator.clipboard?navigator.clipboard.writeText(FX_ASK):Promise.reject()).then(function(){t.textContent='Copied'}).catch(function(){t.textContent='Copy not available here'})}};
+  var read=function(key){var was=fxKeys()[id];if(key)fxKeySet(id,key);
+    res.innerHTML='';btn.classList.add('busy');btn.disabled=true;
+    var done=function(){btn.classList.remove('busy');btn.disabled=false};
+    xGet('fx',id).then(function(d){done();FXWAIT=null;var sl=ls.get('league')||{},t=sl.plat==='fx'&&sl.id===d.id&&d.teams.filter(function(t){return t.fxt===sl.fxt})[0];if(t)xUse('fx',d,t.rid);else xTeams('fx',d,res)})
+      .catch(function(e){done();if(e&&e.nk){if(key)fxKeySet(id,was||'');form(e.message)}else res.innerHTML='<p class="err">'+esc((e&&e.message)||'Something went wrong. Try again.')+'</p>'})};
+  if(why)form(why);else if(fxKeys()[id])read('');else form('');
+}
 function xFind(q){
   var res=$('#xres'),btn=$('#xgo'),inp=$('#xq');if(!q){res.innerHTML='<p class="err">Paste your league link or ID first.</p>';shake(inp);return}
   ls.set('xq',q);
@@ -1513,14 +1543,7 @@ function xFind(q){
       res.innerHTML='<div class="lg-pick">'+L.map(function(l){return '<button data-xl="'+esc(l.id)+'" data-xr="'+(l.team?l.team.id:'')+'"><b>'+esc(l.name)+'</b><small>'+esc(l.team?l.team.name:'Fleaflicker')+'</small></button>'}).join('')+'</div>';
       $$('[data-xl]',res).forEach(function(b){b.onclick=function(){busy();xGet('ff',b.dataset.xl).then(function(d){done();if(b.dataset.xr&&d.teams.some(function(t){return +t.rid===+b.dataset.xr}))xUse('ff',d,+b.dataset.xr);else xTeams('ff',d,res)}).catch(fail)}})}).catch(fail);return}
   var fm=/fantrax/i.test(q)?(/league\/([a-z0-9]{8,32})/i.exec(q)||/leagueId=([a-z0-9]{8,32})/i.exec(q)):(/^\s*([a-z0-9]*[a-z][a-z0-9]*)\s*$/i.exec(q)&&/^\s*[a-z0-9]{8,32}\s*$/i.test(q)?[0,q.trim()]:null);
-  if(fm){var fid=String(fm[1]).toLowerCase();busy();xGet('fx',fid).then(function(d){done();xTeams('fx',d,res)}).catch(function(err){
-      if(!(err&&err.nf))return fail(err);
-      // not a league ID: maybe the Secret ID from the user's Fantrax profile (all their leagues)
-      fxRaw('getLeagues',fid).then(function(j){done();var L=(j.leagues||[]).filter(function(l){return !l.sport||l.sport==='NBA'});
-        if(!(j.leagues||[]).length){res.innerHTML='<p class="err">No Fantrax league or Secret ID matches that. Paste your league link, or the Secret ID from your Fantrax profile.</p>';shake(inp);return}
-        if(!L.length){res.innerHTML='<p class="err">No Fantrax basketball leagues for that Secret ID.</p>';return}
-        res.innerHTML='<div class="lg-pick">'+L.map(function(l){return '<button data-xl="'+esc(l.leagueId)+'" data-xr="'+esc(l.teamId||'')+'"><b>'+esc(l.leagueName)+'</b><small>'+esc(l.teamName||'Fantrax')+'</small></button>'}).join('')+'</div>';
-        $$('[data-xl]',res).forEach(function(b){b.onclick=function(){busy();xGet('fx',b.dataset.xl).then(function(d){done();var t=d.teams.filter(function(t){return t.fxt===b.dataset.xr})[0];if(t)xUse('fx',d,t.rid);else xTeams('fx',d,res)}).catch(fail)}})}).catch(fail)});return}
+  if(fm){fxAsk(String(fm[1]).toLowerCase(),res,btn);return}
   var e=/espn/i.test(q)||/leagueId=/i.test(q), f=/fleaflicker/i.test(q), m=/leagueId=(\d+)/i.exec(q)||/leagues\/(\d+)/i.exec(q)||/^\s*(\d{3,12})\s*$/.exec(q), sz=/seasonId=(\d{4})/i.exec(q);
   if(!m){res.innerHTML='<p class="err">Paste your ESPN, Fleaflicker or Fantrax league link, or type the league ID.</p>';shake(inp);return}
   if(e||f){go(e?'espn':'ff',m[1],sz?sz[1]:'');return}
@@ -1528,7 +1551,9 @@ function xFind(q){
   $$('[data-xk]',res).forEach(function(b){b.onclick=function(){go(b.dataset.xk,m[1],'')}});
 }
 function xReload(sl){LOADING={name:sl.name||'your league'};if(S.tab==='league')renderLeague();
-  xGet(sl.plat,sl.id,sl.season).then(function(d){var rid=sl.rid;if(sl.fxt)d.teams.forEach(function(t){if(t.fxt===sl.fxt)rid=t.rid});lgLoaded(function(){applyLeague(xToLg(sl.plat,d,rid))})}).catch(function(e){lgFailed(e&&e.message)})}
+  xGet(sl.plat,sl.id,sl.season).then(function(d){var rid=sl.rid;if(sl.fxt)d.teams.forEach(function(t){if(t.fxt===sl.fxt)rid=t.rid});lgLoaded(function(){applyLeague(xToLg(sl.plat,d,rid))})}).catch(function(e){
+    if(sl.plat==='fx'&&e&&e.nk)FXWAIT={id:sl.id,name:sl.name,msg:e.message};   // the connect screen opens with the key box ready
+    lgFailed(FXWAIT?'':e&&e.message)})}
 function applyLeague(lg){
   var ov=lg.plat?(ls.get('league')||{}):{};
   S.league=lg;S.sc=lg.sc;S.teams=lg.teams;S.starters=lg.starters;S.fmt=ov.fmt||(lg.cat?'cat':'pts');S.type=ov.type||(lg.ltype===2?'dyn':'redraft');
