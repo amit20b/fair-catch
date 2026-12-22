@@ -1,6 +1,6 @@
 name: Data probe
 # Manual only. Downloads public data used to design new features (draft picks on MyFantasyLeague and
-# Fleaflicker, the ESPN league activity feed, basketball leagues) and pushes it to the separate branch
+# Fleaflicker, basketball leagues) and pushes it to the separate branch
 # probe-data. Changes nothing on the site.
 on:
   workflow_dispatch:

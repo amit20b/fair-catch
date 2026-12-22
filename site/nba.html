@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NeIcuXVM8BHacAOWIH3yzAcNDPK1C9MtGElW/HMUPmc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBmOEALe3wcqgr4xH/BZGlR07OaEeQNk8GeSUqVVZd8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Fair Catch Basketball</title>
-<meta name="description" content="Fair trades for fantasy basketball: points, 9-category and dynasty values from this season's stats, with your real Sleeper, ESPN, Fleaflicker or Fantrax league.">
+<meta name="description" content="Fair trades for fantasy basketball: points, 9-category and dynasty values from this season's stats, with your real Sleeper, Fleaflicker or Fantrax league, or any league from screenshots.">
 <link rel="canonical" href="https://amit20b.github.io/fair-catch/nba.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fair Catch">
 <meta property="og:title" content="Fair Catch: fantasy basketball trade calculator">
-<meta property="og:description" content="Fair trades for fantasy basketball: points, 9-category and dynasty values from this season's stats, with your real Sleeper, ESPN, Fleaflicker or Fantrax league.">
+<meta property="og:description" content="Fair trades for fantasy basketball: points, 9-category and dynasty values from this season's stats, with your real Sleeper, Fleaflicker or Fantrax league, or any league from screenshots.">
 <meta property="og:url" content="https://amit20b.github.io/fair-catch/nba.html">
 <meta property="og:image" content="https://amit20b.github.io/fair-catch/og-basketball.jpg">
 <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
 <meta property="og:image:alt" content="Fair Catch basketball trade calculator showing a fair trade">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Fair Catch: fantasy basketball trade calculator">
-<meta name="twitter:description" content="Fair trades for fantasy basketball: points, 9-category and dynasty values from this season's stats, with your real Sleeper, ESPN, Fleaflicker or Fantrax league.">
+<meta name="twitter:description" content="Fair trades for fantasy basketball: points, 9-category and dynasty values from this season's stats, with your real Sleeper, Fleaflicker or Fantrax league, or any league from screenshots.">
 <meta name="twitter:image" content="https://amit20b.github.io/fair-catch/og-basketball.jpg">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1218,9 +1218,9 @@ function renderLeague(){
   if(!lg){
     var u=ls.get('user')||'';
     app.innerHTML='<div class="connect"><div class="hero-ic">'+ICON.league+'</div><h2>Connect your league</h2><p>Enter your Sleeper username. Fair Catch only reads your league: your roster, every trade, and who is on waivers.</p><div class="cn"><input id="su" placeholder="Sleeper username" value="'+esc(u)+'" autocapitalize="off" autocomplete="username" enterkeyhint="go"><button class="btn sbtn" id="sgo"><span class="lab">Find my leagues</span><span class="spin" aria-hidden="true"></span><span class="ok">'+ICON.check+'Found</span></button></div><div id="sres"></div>'+
-      '<div class="xc"><h3 class="sec">Any other site</h3><p style="margin:0 0 12px">Add your league from screenshots. Works with any site or app: screenshot each team\'s roster and we read the names on your device. Nothing is uploaded, no password.</p><button class="btn sbtn" data-man="0"><span class="lab">Add my league from screenshots</span></button></div>'+
-      '<div class="xc"><h3 class="sec">ESPN, Fleaflicker or Fantrax</h3><div class="cn"><input id="xq" placeholder="League link or ID, or Fleaflicker email" autocapitalize="off" spellcheck="false" enterkeyhint="go" value="'+esc(ls.get('xq')||'')+'"><button class="btn sbtn" id="xgo"><span class="lab">Find my league</span><span class="spin" aria-hidden="true"></span><span class="ok">'+ICON.check+'Found</span></button></div><div id="xres"></div>'+
-      '<p class="fine">Public ESPN leagues come over by themselves (the commissioner can make a league viewable to the public in ESPN). Fantrax asks for a free key for each league: paste your league link and we show you how to get it. Read-only, no password. Yahoo basketball leagues are coming soon: until then, add yours from screenshots.</p></div></div>';
+      '<div class="xc"><h3 class="sec">ESPN, Yahoo or any other site</h3>'+(ESPNOLD?'<p class="err" style="margin:0 0 10px">'+esc((ESPNOLD.name?ESPNOLD.name+': ':'')+'ESPN leagues no longer load by themselves. Add yours from screenshots once, and it stays here.')+'</p>':'')+'<p style="margin:0 0 12px">Add your league from screenshots. Works with any site or app: screenshot each team\'s roster and we read the names on your device. Nothing is uploaded, no password.</p><button class="btn sbtn" data-man="0"><span class="lab">Add my league from screenshots</span></button></div>'+
+      '<div class="xc"><h3 class="sec">Fleaflicker or Fantrax</h3><div class="cn"><input id="xq" placeholder="League link or ID, or Fleaflicker email" autocapitalize="off" spellcheck="false" enterkeyhint="go" value="'+esc(ls.get('xq')||'')+'"><button class="btn sbtn" id="xgo"><span class="lab">Find my league</span><span class="spin" aria-hidden="true"></span><span class="ok">'+ICON.check+'Found</span></button></div><div id="xres"></div>'+
+      '<p class="fine">Fantrax asks for a free key for each league: paste your league link and we show you how to get it. Read-only, no password. Yahoo basketball leagues are coming soon: until then, add yours from screenshots.</p></div></div>';
     var go=function(){findLeagues($('#su').value.trim())};$('#sgo').onclick=go;$('#su').onkeydown=function(e){if(e.key==='Enter')go()};
     var xgo=function(){xFind($('#xq').value.trim())};$('#xgo').onclick=xgo;$('#xq').onkeydown=function(e){if(e.key==='Enter')xgo()};
     if(FXWAIT){$('#xq').value=FXWAIT.id;fxAsk(FXWAIT.id,$('#xres'),$('#xgo'),(FXWAIT.name?FXWAIT.name+': ':'')+FXWAIT.msg);setTimeout(function(){var k=$('#fxk');if(k)k.scrollIntoView({block:'center'})},60)}return;
@@ -1457,8 +1457,8 @@ function loadLeague(id,uid,name){
     });
   }).catch(function(){lgFailed('Could not load the league from Sleeper. Try again.')});
 }
-// ---------- ESPN and Fleaflicker basketball leagues (public data, read through our server; players matched by name) ----------
-var YW='https://fair-catch-yahoo.amitibaum.workers.dev', XLAB={espn:'ESPN',ff:'Fleaflicker',fx:'Fantrax',man:'Added by hand'}, NKI=null;
+// ---------- Fleaflicker basketball leagues (public data, read through our server; players matched by name) ----------
+var YW='https://fair-catch-yahoo.amitibaum.workers.dev', XLAB={ff:'Fleaflicker',fx:'Fantrax',man:'Added by hand'}, NKI=null;
 function nkey(n){return String(n||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[.'’`-]/g,'').replace(/\s+(jr|sr|ii|iii|iv|v)$/,'').replace(/\s+/g,' ').trim()}
 function nameId(n){if(!NKI){NKI={};D.players.forEach(function(p){var k=nkey(p.n);if(!NKI[k])NKI[k]=p.id})}return NKI[nkey(n)]}
 // Fantrax: its published API (read-only) through our server; names from a small daily copy of Fantrax's player list.
@@ -1492,18 +1492,11 @@ function fxGet(id){
       (Array.isArray(info.matchups)?info.matchups:[]).forEach(function(m){var w=+m.period;if(w<cur||(reg&&w>reg))return;(m.matchupList||[]).forEach(function(x){var a2=rid[(x.away||{}).id],h2=rid[(x.home||{}).id];if(a2&&h2)sched.push([w,a2,h2])})});
       return {id:id,name:info.leagueName||'Fantrax league',season:String(info.seasonYear||''),week:cur,pteams:+pl.numPlayoffTeams||0,regWeeks:reg,sched:sched,starters:+ri.maxTotalActivePlayers||10,cat:!pts,sc:DEF_SC,trades:[],
         dyn:fut.length>0||/dynasty|keeper/i.test(info.leagueName||''),teams:teams}})})}
-function xGet(plat,id,season){
+function xGet(plat,id){
   if(plat==='fx')return fxGet(id);
-  var u=plat==='espn'?YW+'/espn/league?sport=nba&id='+encodeURIComponent(id)+'&season='+encodeURIComponent(season||''):YW+'/ff/league?sport=NBA&id='+encodeURIComponent(id);
-  // ESPN: the server passes ESPN's (very large) rosters on as they are; the names are picked here
-  var ros=plat==='espn'?fetch(u.replace('/espn/league','/espn/roster')).then(function(r){return r.ok?r.json():null}).catch(function(){return null}):Promise.resolve(null);
-  return Promise.all([fetch(u),ros]).then(function(a){var r=a[0],raw=a[1];return r.json().catch(function(){return {}}).then(function(j){
-    if(r.ok&&j&&j.teams&&plat==='espn'&&!j.teams.some(function(t){return t.p&&t.p.length})){
-      if(!raw)throw new Error('Could not read the rosters from ESPN right now. Try again in a minute.');
-      var by={};(raw.teams||[]).forEach(function(t){by[t.id]=((t.roster||{}).entries||[]).map(function(e){var pl=(e.playerPoolEntry||{}).player||{};return [String(pl.fullName||''),'','',e.lineupSlotId]}).filter(function(x){return x[0]})});
-      j.teams.forEach(function(t){t.p=by[t.rid]||[]})}
+  return fetch(YW+'/ff/league?sport=NBA&id='+encodeURIComponent(id)).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
     if(r.ok&&j&&j.teams)return j;
-    var e=j&&j.error;throw new Error(e==='PRIVATE'?(plat==='espn'?'This ESPN league is private. The commissioner can make it viewable to the public in ESPN: League → Settings → Basic settings.':'This Fleaflicker league is private, so other apps cannot read it.'):e==='NOTFOUND'?'No '+XLAB[plat]+' basketball league with that ID. Check the number in your league link.':(e||'Could not reach '+XLAB[plat]+' right now. Try again.'))})})}
+    var e=j&&j.error;throw new Error(e==='PRIVATE'?'This Fleaflicker league is private, so other apps cannot read it.':e==='NOTFOUND'?'No Fleaflicker basketball league with that ID. Check the number in your league link.':(e||'Could not reach Fleaflicker right now. Try again.'))})})}
 function xToLg(plat,d,rid){
   var rosters=d.teams.map(function(t){return {roster_id:+t.rid,owner:'',co:[],team:t.name||('Team '+t.rid),players:t.p.map(function(x){return nameId(x[0])}).filter(Boolean)}});
   var trades=(d.trades||[]).map(function(t){var adds={};(t.sides||[]).forEach(function(x){(x.got||[]).forEach(function(n){var id=nameId(n);if(id)adds[id]=+x.rid})});
@@ -1540,19 +1533,20 @@ function xFind(q){
   ls.set('xq',q);
   var busy=function(){res.innerHTML='';btn.classList.add('busy');btn.disabled=true}, done=function(){btn.classList.remove('busy');btn.disabled=false};
   var fail=function(e){done();res.innerHTML='<p class="err">'+esc((e&&e.message)||'Something went wrong. Try again.')+'</p>';shake(inp)};
-  var go=function(plat,id,season){busy();xGet(plat,id,season).then(function(d){done();xTeams(plat,d,res)}).catch(fail)};
+  var go=function(plat,id){busy();xGet(plat,id).then(function(d){done();xTeams(plat,d,res)}).catch(fail)};
   if(/@/.test(q)){busy();fetch(YW+'/ff/user?sport=NBA&email='+encodeURIComponent(q)).then(function(r){return r.json()}).then(function(j){done();var L=j.leagues||[];
       if(!L.length){res.innerHTML='<p class="err">No Fleaflicker basketball leagues for that email this season.</p>';return}
       res.innerHTML='<div class="lg-pick">'+L.map(function(l){return '<button data-xl="'+esc(l.id)+'" data-xr="'+(l.team?l.team.id:'')+'"><b>'+esc(l.name)+'</b><small>'+esc(l.team?l.team.name:'Fleaflicker')+'</small></button>'}).join('')+'</div>';
       $$('[data-xl]',res).forEach(function(b){b.onclick=function(){busy();xGet('ff',b.dataset.xl).then(function(d){done();if(b.dataset.xr&&d.teams.some(function(t){return +t.rid===+b.dataset.xr}))xUse('ff',d,+b.dataset.xr);else xTeams('ff',d,res)}).catch(fail)}})}).catch(fail);return}
   var fm=/fantrax/i.test(q)?(/league\/([a-z0-9]{8,32})/i.exec(q)||/leagueId=([a-z0-9]{8,32})/i.exec(q)):(/^\s*([a-z0-9]*[a-z][a-z0-9]*)\s*$/i.exec(q)&&/^\s*[a-z0-9]{8,32}\s*$/i.test(q)?[0,q.trim()]:null);
   if(fm){fxAsk(String(fm[1]).toLowerCase(),res,btn);return}
-  var e=/espn/i.test(q)||/leagueId=/i.test(q), f=/fleaflicker/i.test(q), m=/leagueId=(\d+)/i.exec(q)||/leagues\/(\d+)/i.exec(q)||/^\s*(\d{3,12})\s*$/.exec(q), sz=/seasonId=(\d{4})/i.exec(q);
-  if(!m){res.innerHTML='<p class="err">Paste your ESPN, Fleaflicker or Fantrax league link, or type the league ID.</p>';shake(inp);return}
-  if(e||f){go(e?'espn':'ff',m[1],sz?sz[1]:'');return}
-  res.innerHTML='<p class="fine" style="text-align:left">Which site is this league on?</p><div class="lg-pick"><button data-xk="espn"><b>ESPN</b></button><button data-xk="ff"><b>Fleaflicker</b></button></div>';
-  $$('[data-xk]',res).forEach(function(b){b.onclick=function(){go(b.dataset.xk,m[1],'')}});
+  // ESPN has no way for other apps to read leagues, so Fair Catch does not read ESPN: those come in from screenshots
+  if(/espn/i.test(q)||/[?&]leagueId=\d/i.test(q)){res.innerHTML='<p class="err">'+ESPN_MSG+'</p><button class="btn sbtn" data-man="0"><span class="lab">Add my league from screenshots</span></button>';return}
+  var m=/leagues\/(\d+)/i.exec(q)||/^\s*(\d{3,12})\s*$/.exec(q);
+  if(!m){res.innerHTML='<p class="err">Paste your Fleaflicker or Fantrax league link, or type the league ID.</p>';shake(inp);return}
+  go('ff',m[1]);
 }
+var ESPNOLD=null, ESPN_MSG='ESPN leagues do not load by themselves here. Add yours from screenshots: it works with any ESPN league, public or private.';
 // ---------- a league added by hand: teams from screenshots, pasted text or typed names (league-import.js, on this device only) ----------
 function manLg(sl){
   var m=sl.man,g=m.cfg||{},size=Math.max(m.teams.length,+g.teams||12);
@@ -1570,7 +1564,7 @@ function manOpen(edit){
       draft:sl?{name:sl.man.name,cfg:Object.assign({},sl.man.cfg,{fmt:S.fmt,type:S.type}),slots:Object.assign({},sl.man.slots),teams:sl.man.teams.map(function(t){return {name:t[0],ps:t[1].map(function(n){return {id:n}})}})}:null,
       onSave:function(o){
         var n={plat:'man',id:sl?sl.id:'m'+Date.now().toString(36),name:o.name,rid:1,fmt:o.cfg.fmt,type:o.cfg.type,at:new Date().toISOString().slice(0,10),man:{name:o.name,cfg:o.cfg,slots:o.slots,teams:o.teams.map(function(t){return [t.name,t.ids]})}};
-        ls.set('league',n);LT='overview';applyLeague(manLg(n));toast((sl?'Updated ':'Added ')+o.name);}});
+        ESPNOLD=null;ls.set('league',n);LT='overview';applyLeague(manLg(n));toast((sl?'Updated ':'Added ')+o.name);}});
   };
   if(window.FCImport)return go();
   var sc=document.createElement('script');sc.src='league-import.js?v='+encodeURIComponent(BUILD);sc.onload=go;sc.onerror=function(){toast('Could not load this screen. Check your connection and try again.')};document.head.appendChild(sc)}
@@ -1578,8 +1572,9 @@ function manCard(lg){if(!lg.man)return '';
   return '<div class="mancard"><div><b>'+(lg.partial?lg.rosters.length+' of '+lg.size+' teams added':'Rosters added by hand')+'</b><span>'+(lg.partial?'Add the rest to see free agents and better trades.':'After trades and pickups, update the rosters here.')+'</span></div><button class="btn" data-man="1">'+(lg.partial?'Add teams':'Update')+'</button></div>'}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-man]');if(b)manOpen(b.dataset.man==='1')});
 function xReload(sl){if(sl.plat==='man'){if(sl.man&&Array.isArray(sl.man.teams))applyLeague(manLg(sl));return}
+  if(!XLAB[sl.plat]){ESPNOLD=sl;lgFailed('');return}
   LOADING={name:sl.name||'your league'};if(S.tab==='league')renderLeague();
-  xGet(sl.plat,sl.id,sl.season).then(function(d){var rid=sl.rid;if(sl.fxt)d.teams.forEach(function(t){if(t.fxt===sl.fxt)rid=t.rid});lgLoaded(function(){applyLeague(xToLg(sl.plat,d,rid))})}).catch(function(e){
+  xGet(sl.plat,sl.id).then(function(d){var rid=sl.rid;if(sl.fxt)d.teams.forEach(function(t){if(t.fxt===sl.fxt)rid=t.rid});lgLoaded(function(){applyLeague(xToLg(sl.plat,d,rid))})}).catch(function(e){
     if(sl.plat==='fx'&&e&&e.nk)FXWAIT={id:sl.id,name:sl.name,msg:e.message};   // the connect screen opens with the key box ready
     lgFailed(FXWAIT?'':e&&e.message)})}
 function applyLeague(lg){

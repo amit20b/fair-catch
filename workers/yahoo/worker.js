@@ -34,8 +34,8 @@
                                     and return to the app with them in the #fragment (never sent to a server)
      POST /refresh  {refresh_token} a fresh access token
      GET  /api/<fantasy path>       read-only Yahoo Fantasy API, e.g. /api/users;use_login=1/games;game_keys=nfl/leagues
-   Other platforms (public league data, read-only, same short shape as ESPN):
-     GET  /espn/league?id=&season=&sport=nba   GET  /espn/roster (the rosters, passed through)   GET  /mfl/league?id=&season=   GET  /ff/league?id=   GET  /ff/picks?id=  (draft picks each team owns)
+   Other platforms (public league data, read-only, one short shape for all):
+     GET  /mfl/league?id=&season=   GET  /ff/league?id=   GET  /ff/picks?id=  (draft picks each team owns)
      GET  /fx/raw?m=getLeagueInfo|getTeamRosters|getStandings|getDraftPicks&id=  (Fantrax's published API; the user's own key in X-FX-Key)
 */
 const APP_ORIGINS = ['https://amit20b.github.io', 'https://faircatch.com', 'https://www.faircatch.com'];
@@ -168,70 +168,6 @@ async function createUser(D, env, email, fields) {
    per account: 8 wrong passwords in 15 minutes locks sign-in for that account for 15 minutes
    per address: 5 new accounts a day */
 
-// ---------- ESPN: public leagues only, read-only. No ESPN login and no ESPN cookies are ever asked for or sent. ----------
-const EPOS = { 1: 'QB', 2: 'RB', 3: 'WR', 4: 'TE', 5: 'K', 16: 'DST' };
-const ETEAM = { 1: 'ATL', 2: 'BUF', 3: 'CHI', 4: 'CIN', 5: 'CLE', 6: 'DAL', 7: 'DEN', 8: 'DET', 9: 'GB', 10: 'TEN', 11: 'IND', 12: 'KC', 13: 'LV', 14: 'LA', 15: 'MIA', 16: 'MIN', 17: 'NE', 18: 'NO', 19: 'NYG', 20: 'NYJ', 21: 'PHI', 22: 'ARI', 23: 'PIT', 24: 'LAC', 25: 'SF', 26: 'SEA', 27: 'TB', 28: 'WAS', 29: 'CAR', 30: 'JAX', 33: 'BAL', 34: 'HOU' };
-// basketball: positions, and the scoring (points per stat, or categories)
-const BPOS = { 1: 'PG', 2: 'SG', 3: 'SF', 4: 'PF', 5: 'C' };
-const BSTAT = { 0: 'pts', 6: 'reb', 3: 'ast', 2: 'stl', 1: 'blk', 11: 'to', 17: 'tpm', 37: 'dd', 38: 'td' };
-function trimEspnNba(d) {
-  const st = d.settings || {}, rs = st.rosterSettings || {}, ss = st.scoringSettings || {}, slots = rs.lineupSlotCounts || {};
-  const cat = /CATEGOR|ROTO/i.test(String(ss.scoringType || '')), sc = {};
-  arr(ss.scoringItems).forEach((x) => { const k = BSTAT[x.statId]; if (k) sc[k] = +x.points || 0; });
-  if (!sc.reb) { const o = arr(ss.scoringItems).find((x) => x.statId === 4), dr = arr(ss.scoringItems).find((x) => x.statId === 5); if (o || dr) sc.reb = ((+((o || {}).points) || 0) + (+((dr || {}).points) || 0)) / ((o ? 1 : 0) + (dr ? 1 : 0)); }
-  const teams = arr(d.teams).map((t) => ({ rid: t.id, name: String(t.name || [t.location, t.nickname].filter(Boolean).join(' ') || 'Team ' + t.id).slice(0, 60),
-    rec: (({ wins, losses, ties }) => [+wins || 0, +losses || 0, +ties || 0])(((t.record || {}).overall) || {}), pf: +(((t.record || {}).overall || {}).pointsFor) || 0,
-    p: arr((t.roster || {}).entries).map((e) => { const pl = (e.playerPoolEntry || {}).player || {}; return [String(pl.fullName || '').slice(0, 60), BPOS[pl.defaultPositionId] || '', '', e.lineupSlotId]; }).filter((x) => x[0]) }));
-  const size = Object.values(slots).reduce((a, v) => a + (+v || 0), 0), kc = +((st.draftSettings || {}).keeperCount) || 0;
-  // title odds: the games left in the regular season (who plays whom; the records so far are on the teams)
-  const sch = st.scheduleSettings || {}, cur = +((d.status || {}).currentMatchupPeriod) || 1, reg = +sch.matchupPeriodCount || 0;
-  const sched = arr(d.schedule).filter((m) => m.home && m.away && +m.matchupPeriodId >= cur && (!reg || +m.matchupPeriodId <= reg)).map((m) => [+m.matchupPeriodId, +m.away.teamId, +m.home.teamId]);
-  return { id: String(d.id), sport: 'nba', pteams: +sch.playoffTeamCount || 0, regWeeks: reg, sched, name: String(st.name || 'ESPN league').slice(0, 80), season: String(d.seasonId || ''), week: (d.status || {}).currentMatchupPeriod || 1,
-    starters: Object.entries(slots).filter(([k]) => k !== '12' && k !== '13').reduce((a, [, v]) => a + (+v || 0), 0) || 10, cat, sc: cat ? null : sc, teams,
-    dyn: kc >= 6 && kc >= size * 0.5, keepers: kc, size };
-}
-function trimEspn(d) {
-  const st = d.settings || {}, rs = st.rosterSettings || {}, ss = st.scoringSettings || {}, sch = st.scheduleSettings || {};
-  const rec = ((ss.scoringItems || []).find((x) => x.statId === 53) || {}).points || 0;
-  const teams = (d.teams || []).map((t) => {
-    const o = (t.record || {}).overall || {};
-    return { rid: t.id, name: String(t.name || [t.location, t.nickname].filter(Boolean).join(' ') || 'Team ' + t.id).slice(0, 60),
-      rec: [o.wins || 0, o.losses || 0, o.ties || 0], pf: +o.pointsFor || 0,
-      p: ((t.roster || {}).entries || []).map((e) => { const pl = (e.playerPoolEntry || {}).player || {}; return [String(pl.fullName || '').slice(0, 60), EPOS[pl.defaultPositionId] || '', ETEAM[pl.proTeamId] || '', e.lineupSlotId]; }).filter((x) => x[0]) };
-  });
-  const sched = {};
-  (d.schedule || []).forEach((m) => { if (!m.home || !m.away) return; (sched[m.matchupPeriodId] = sched[m.matchupPeriodId] || []).push([m.away.teamId, m.home.teamId, +(m.away.totalPoints || 0), +(m.home.totalPoints || 0)]); });
-  // ESPN has no dynasty setting: a league that keeps half its roster or more from year to year is treated as dynasty
-  const size = Object.values(rs.lineupSlotCounts || {}).reduce((a, v) => a + (+v || 0), 0), kc = +((st.draftSettings || {}).keeperCount) || 0;
-  return { id: String(d.id), name: String(st.name || 'ESPN league').slice(0, 80), season: String(d.seasonId || ''), week: (d.status || {}).currentMatchupPeriod || d.scoringPeriodId || 1,
-    slots: rs.lineupSlotCounts || {}, rec, pteams: sch.playoffTeamCount || 6, regWeeks: sch.matchupPeriodCount || 14, teams, sched: Object.entries(sched).map(([w, ms]) => [+w, ms]),
-    dyn: kc >= 6 && kc >= size * 0.5, keepers: kc, size };
-}
-// completed trades from ESPN's transactions (public leagues show them without signing in): one week per call, so the
-// weeks before this one are read once a week and kept together; players by name from the rosters (or ESPN's player list)
-const espnTx = (j) => arr((j || {}).transactions).filter((t) => /^TRADE/.test(t.type || '') && t.status === 'EXECUTED' && arr(t.items).some((i) => i.type === 'TRADE'))
-  .map((t) => ({ id: String(t.relatedTransactionId || t.id || ''), ts: +t.processDate || +t.proposedDate || 0, items: arr(t.items).filter((i) => i.type === 'TRADE').map((i) => [+i.playerId, +i.fromTeamId, +i.toTeamId]) }));
-async function espnTrades(base, d, out, nba) {
-  const cur = +d.scoringPeriodId || 1, first = Math.max(+((d.status || {}).firstScoringPeriod) || 1, nba ? cur - 14 : 1), hdr = { headers: UA };
-  const get = (sp) => fetch(base + '?view=mTransactions2&scoringPeriodId=' + sp, hdr).then((r) => (r.ok ? r.json() : Promise.reject(new Error('answered ' + r.status))));
-  const past = cur > first ? await xcached(`espntx/${nba ? 'nba/' : ''}${out.season}/${out.id}/${cur}`, 7 * 86400,
-    () => Promise.all(Array.from({ length: Math.min(cur - first, 18) }, (_, i) => cur - 1 - i).map((sp) => get(sp).then(espnTx).catch(() => null))), (o) => o.every(Boolean)).catch(() => []) : [];
-  const now = await get(cur).then(espnTx).catch(() => []);
-  const seen = new Set(), tx = [].concat(now, ...past.filter(Boolean)).sort((a, b) => b.ts - a.ts).filter((t) => { const k = t.items.map((i) => i.join(':')).sort().join(','); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 60);
-  if (!tx.length) return [];
-  // player names from ESPN's short player list (the rosters are far too large to read here)
-  const name = {}, ids = [...new Set([].concat(...tx.map((t) => t.items.map((i) => i[0]))))].slice(0, 120);
-  if (ids.length) {
-    const j = await fetch(base.replace(/\/segments\/.*$/, '/players?view=players_wl'), { headers: { ...UA, 'x-fantasy-filter': JSON.stringify({ filterIds: { value: ids } }) } }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-    arr(j).forEach((pl) => { if (pl && pl.id) name[pl.id] = String(pl.fullName || ''); });
-  }
-  return tx.map((t) => {
-    const rids = [...new Set([].concat(...t.items.map((i) => [i[1], i[2]])))].filter(Boolean);
-    if (rids.length !== 2) return null;
-    const got = (rid) => t.items.filter((i) => i[2] === rid).map((i) => name[i[0]]).filter(Boolean);
-    return { id: t.id, ts: t.ts, picks: false, sides: rids.map((rid, k) => ({ rid, got: got(rid), gave: got(rids[1 - k]), pk: [] })) };
-  }).filter(Boolean);
-}
 /* Fantrax: its published API (fxea, read-only). Since December 2026 Fantrax asks for an API key on every call. Each
    user requests a free single-league key from Fantrax (its Developer page) and pastes it in the app; it stays on their
    device and comes with each request as X-FX-Key. It goes on to Fantrax in the request body (never in an address) and is
@@ -263,48 +199,8 @@ async function fxRoute(req, url) {
   return out(t);
 }
 
-async function espnRoute(req, env, url) {
-  if (req.method !== 'GET') return json(req, { error: 'not allowed' }, 405);
-  const id = (url.searchParams.get('id') || '').replace(/\D/g, '').slice(0, 12);
-  // basketball: ESPN names a season by the year it ends (2026-27 is 2027)
-  const nba = url.searchParams.get('sport') === 'nba', d0 = new Date(), y0 = d0.getUTCFullYear(), m0 = d0.getUTCMonth();
-  const season = ((url.searchParams.get('season') || '').replace(/\D/g, '').slice(0, 4)) || String(nba ? (m0 >= 8 ? y0 + 1 : y0) : (m0 < 2 ? y0 - 1 : y0));
-  if (!id) return json(req, { error: 'Enter your ESPN league ID.' }, 400);
-  const base = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/${nba ? 'fba' : 'ffl'}/seasons/${season}/segments/0/leagues/${id}`, cache = caches.default;
-  // the rosters: several MB (ESPN sends every player's rankings and stats), so they are passed on to the app as they
-  // come, without reading them here (reading them would take longer than a free server may use); the app picks the names
-  if (url.pathname === '/espn/roster') {
-    const rk = new Request('https://cache.fair-catch.invalid/espnr/' + (nba ? 'nba/' : '') + season + '/' + id);
-    let raw = await cache.match(rk);
-    if (!raw) {
-      const r = await fetch(base + '?view=mRoster', { headers: UA });
-      if (r.status === 401) return json(req, { error: 'PRIVATE' }, 403);
-      if (r.status === 404) return json(req, { error: 'NOTFOUND' }, 404);
-      if (!r.ok) return json(req, { error: 'ESPN answered ' + r.status }, 502);
-      raw = new Response(r.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' } });
-      await cache.put(rk, raw.clone());
-    }
-    return new Response(raw.body, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...cors(req) } });
-  }
-  const ck = new Request('https://cache.fair-catch.invalid/espn3/' + (nba ? 'nba2/' : '') + season + '/' + id);
-  let hit = await cache.match(ck);
-  if (!hit) {
-    // everything but the rosters (small): teams, records, scoring, schedule and status
-    const r = await fetch(base + '?view=mTeam&view=mSettings&view=mStatus&view=mMatchupScore', { headers: { Accept: 'application/json', 'User-Agent': 'FairCatch/1.0 (+https://amit20b.github.io/fair-catch/)' } });
-    if (r.status === 401) return json(req, { error: 'PRIVATE' }, 403);
-    if (r.status === 403) { console.warn('espn refused', (await r.text()).slice(0, 80)); return json(req, { error: 'ESPN did not answer our server. Bring the league over by hand below.' }, 502); }
-    if (r.status === 404) return json(req, { error: 'NOTFOUND' }, 404);
-    if (!r.ok) return json(req, { error: 'ESPN answered ' + r.status }, 502);
-    const raw = await r.json(), out = nba ? trimEspnNba(raw) : trimEspn(raw);
-    try { out.trades = await espnTrades(base, raw, out, nba); } catch (e) { console.warn('espn trades', e && e.message); out.trades = []; }
-    hit = new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' } });
-    await cache.put(ck, hit.clone());
-  }
-  return json(req, await hit.json());
-}
-
 // ---------- MyFantasyLeague and Fleaflicker: public league data, read-only. Their APIs do not let browsers read them, ----------
-// so the server reads them and answers in the same short shape as ESPN above. No logins, no cookies, nothing stored.
+// so the server reads them and answers in one short shape. No logins, no cookies, nothing stored.
 const XTEAM = { JAC: 'JAX', KCC: 'KC', NEP: 'NE', GBP: 'GB', LVR: 'LV', OAK: 'LV', NOS: 'NO', SFO: 'SF', TBB: 'TB', LA: 'LAR', STL: 'LAR', SDC: 'LAC', SD: 'LAC', WSH: 'WAS' };
 const xt = (t) => { t = String(t || '').toUpperCase(); return XTEAM[t] || t; };
 const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
@@ -798,10 +694,8 @@ export default {
     if (await tooMany(req, env)) { console.warn('rate limited'); return json(req, { error: 'too many requests, try again in a minute' }, 429); }
 
 
-    if (url.pathname === '/espn/league' || url.pathname === '/espn/roster') {
-      try { return await espnRoute(req, env, url); }
-      catch (e) { console.warn('espn error', e && e.message); return json(req, { error: 'Could not reach ESPN right now.' }, 502); }
-    }
+    // ESPN has no way for other apps to read leagues, so this server does not read ESPN. The answer is for app versions that still ask.
+    if (url.pathname.startsWith('/espn/')) return json(req, { error: 'ESPN leagues no longer load by themselves. Reload Fair Catch and add your league from screenshots.' }, 410);
     if (url.pathname === '/fx/raw') {
       try { return await fxRoute(req, url); }
       catch (e) { console.warn('fantrax error', e && e.message); return json(req, { error: 'Could not reach Fantrax right now.' }, 502); }

@@ -13,18 +13,10 @@ jobs:
           O="Origin: https://amit20b.github.io"; S=https://fair-catch-yahoo.amitibaum.workers.dev
           echo "config: $(curl -sS -H "$O" $S/auth/config)"
           echo "me without sign-in: $(curl -sS -H "$O" $S/auth/me)"
-          echo "espn bad id: $(curl -sS -H "$O" "$S/espn/league?id=1")"
-          echo "espn from another site: $(curl -sS -H 'Origin: https://evil.example' "$S/espn/league?id=1")"
-          for id in 336358 1086064 57145 24481082 1394489; do echo "espn $id: $(curl -sS -H "$O" "$S/espn/league?id=$id" | head -c 160)"; done
+          echo "espn is off (410 expected): $(curl -sS -w ' %{http_code}' -H "$O" "$S/espn/league?id=1")"
       - name: Notifications server
         run: |
           echo "key: $(curl -sS https://fair-catch-push.amitibaum.workers.dev/push/key | head -c 40)"
-      - name: ESPN directly
-        run: |
-          UA='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
-          for u in "flb/seasons/2025/segments/0/leagues/101?view=mSettings" "ffl/seasons/2025/segments/0/leagues/101?view=mSettings" "ffl/seasons/2026?view=proTeamSchedules_wl" "ffl/seasons/2026/segments/0/leagues/336358?view=mSettings"; do
-            echo "direct $u -> $(curl -s -o /tmp/b -w '%{http_code}' -A "$UA" -H 'Accept: application/json' "https://lm-api-reads.fantasy.espn.com/apps/fantasy/$u") $(head -c 100 /tmp/b | tr '\n' ' ')"
-          done
       - name: Error report route
         run: |
           echo "err route: $(curl -sS -X POST -H 'Origin: https://amit20b.github.io' -H 'Content-Type: application/json' -d '{"m":"TEST: uptime setup check","w":"index.html:1:1","v":"test","u":"GitHub test"}' https://fair-catch-yahoo.amitibaum.workers.dev/stats/err)"

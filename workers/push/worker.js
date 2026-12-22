@@ -10,12 +10,12 @@
      GET  /push/discord      the user's Discord channels;  POST /push/discord { league_id, hook }  ;  POST /push/discord/remove { league_id }
    Every hour (cron):
      - a player on your Scouting list moved 10% or more in value this week
-     - a trade went through in one of your Sleeper, MyFantasyLeague, Fleaflicker or public ESPN leagues
+     - a trade went through in one of your Sleeper, MyFantasyLeague or Fleaflicker leagues
      - a player on your basketball watchlist moved 10% or more since the last alert, or was ruled out
-     - Discord: each trade in a league whose commissioner added a channel (Sleeper, MyFantasyLeague, Fleaflicker
-       or a public ESPN league), with Fair Catch grades, and a power ranking every Tuesday. It only ever posts to
+     - Discord: each trade in a league whose commissioner added a channel (Sleeper, MyFantasyLeague
+       or Fleaflicker), with Fair Catch grades, and a power ranking every Tuesday. It only ever posts to
        discord.com webhook addresses.
-   MyFantasyLeague, Fleaflicker and ESPN leagues are read through the main server (the MAIN service binding),
+   MyFantasyLeague and Fleaflicker leagues are read through the main server (the MAIN service binding),
    which already knows how to read them and keeps a short copy.
    It reads the same database as the main server: the sessions table to know who is signed in, and user_data
    (the settings the app syncs) to know each user's Scouting list and leagues. Its own tables start with push_. */
@@ -43,7 +43,7 @@ function ext(url, opt) {
   return fetch(url, o);
 }
 async function mainLeague(env, kind, id, season) {
-  const path = { espn: '/espn/league', mfl: '/mfl/league', ff: '/ff/league' }[kind], key = kind + '|' + id + '|' + (season || '');
+  const path = { mfl: '/mfl/league', ff: '/ff/league' }[kind], key = kind + '|' + id + '|' + (season || '');
   if (!path || !env.MAIN) return null;
   if (RUN && RUN.memo.has(key)) return RUN.memo.get(key);
   if (RUN && RUN.main >= MAIN_MAX) return null;
@@ -190,7 +190,7 @@ function powerMsg(L, V, week) {
   const col = colOf(L.fmt);
   return powerEmbed(L.lg.name, L.fmt, L.rosters.map((r) => ({ name: L.team[r.roster_id], vals: (r.players || []).map((pid) => (V.p[pid] ? +V.p[pid][col] || 0 : 0)) })), week);
 }
-/* MyFantasyLeague, Fleaflicker and ESPN leagues come from the main server in a short shape: players by name */
+/* MyFantasyLeague and Fleaflicker leagues come from the main server in a short shape: players by name */
 const nkey = (n) => String(n || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[.'’`-]/g, '').replace(/\s+(jr|sr|ii|iii|iv|v)$/, '').replace(/\s+/g, ' ').trim();
 function byName(V) {
   if (V._n) return V._n;
@@ -213,7 +213,7 @@ function xPowerMsg(L, V) {
   const fmt = xFmt(L), col = colOf(fmt), NV = byName(V);
   return powerEmbed(L.name, fmt, (L.teams || []).map((t) => ({ name: clean(t.name) || 'Team ' + t.rid, vals: (t.p || []).map((x) => { const p = NV[nkey(x[0])]; return p ? +p[col] || 0 : 0; }) })), +L.week || 1);
 }
-const XLID = /^(mfl|ff|espn)-(\d{1,12})$/;   // a league id in the app: mfl-12345, ff-12345, espn-12345
+const XLID = /^(mfl|ff)-(\d{1,12})$/;   // a league id in the app: mfl-12345, ff-12345
 async function discordHourly(env, D, week) {
   const rows = (await D.prepare('SELECT user_id, league_id, name, hook FROM push_discord').all()).results || [];
   if (!rows.length) return;
@@ -225,6 +225,7 @@ async function discordHourly(env, D, week) {
     const id = row.league_id, hk = (await sha(row.hook)).slice(0, 16);
     if (done.has(id + hk)) continue; done.add(id + hk);
     const xm = XLID.exec(id);
+    if (!xm && /^espn-/.test(id)) continue;   // saved before Fair Catch stopped reading ESPN
     if (xm) {
       const L = await mainLeague(env, xm[1], xm[2]); if (!L || !Array.isArray(L.teams)) continue;
       for (const t of (L.trades || []).filter((x) => Date.now() - (+x.ts || 0) < 6 * 3600e3)) {
@@ -233,7 +234,7 @@ async function discordHourly(env, D, week) {
         const st = await discord(row.hook, m);
         if (st === 404 || st === 401) { await D.prepare('DELETE FROM push_discord WHERE hook = ?1').bind(row.hook).run(); break; }
       }
-      // the weekly power ranking needs the rosters (ESPN's are read by the app only, so ESPN leagues get trades only)
+      // the weekly power ranking needs the rosters
       if (tuesday && L.teams.some((t) => (t.p || []).length) && (await once(D, 0, `dcp|${hk}|${id}|${wk}`))) await discord(row.hook, xPowerMsg(L, V));
       continue;
     }
@@ -315,9 +316,9 @@ async function hourlyRun(env) {
         if (await once(D, uid, 'trade|' + t.transaction_id)) msgs.push({ title: `A trade just went through in ${l.name || 'your league'}`, body: 'See who won it in Trade grades.', url: SITE + '#grades:' + l.id });
       }
     }
-    // 2b. a new trade in one of your MyFantasyLeague, Fleaflicker or public ESPN leagues (read through the main server)
-    for (const l of (Array.isArray(conn) ? conn : []).filter((x) => x && (((x.xk === 'mfl' || x.xk === 'ff') && x.xid) || (x.platform === 'ESPN' && x.pub && x.espn))).slice(0, 4)) {
-      const kind = l.xk || 'espn', xid = String(l.xid || l.espn), L = await mainLeague(env, kind, xid);
+    // 2b. a new trade in one of your MyFantasyLeague or Fleaflicker leagues (read through the main server)
+    for (const l of (Array.isArray(conn) ? conn : []).filter((x) => x && (x.xk === 'mfl' || x.xk === 'ff') && x.xid).slice(0, 4)) {
+      const kind = l.xk, xid = String(l.xid), L = await mainLeague(env, kind, xid);
       for (const t of ((L && L.trades) || []).filter((x) => Date.now() - (+x.ts || 0) < 3 * 3600e3)) {
         if (await once(D, uid, 'trade|' + kind + '|' + xid + '|' + xTradeId(t))) msgs.push({ title: `A trade just went through in ${clean(l.name || (L && L.name)) || 'your league'}`, body: 'See who won it in Trade grades.', url: SITE + '#grades:' + l.id });
       }
@@ -375,6 +376,7 @@ export default {
       }
       if (p === '/push/discord' && req.method === 'POST') {
         const raw = String(body.league_id || '').trim(), xm = XLID.exec(raw), lid = xm ? raw : raw.replace(/\D/g, '').slice(0, 24), hook = String(body.hook || '').trim();
+        if (/^espn-/.test(raw)) return json(req, { error: 'ESPN leagues cannot post to Discord.' }, 400);
         if (!lid) return json(req, { error: 'Open a league first.' }, 400);
         if (!HOOK.test(hook)) return json(req, { error: 'That is not a Discord webhook link. In Discord: Edit Channel, Integrations, Webhooks, New Webhook, then Copy Webhook URL.' }, 400);
         if (!(await once(D, uid, 'dctry|' + Math.floor(Date.now() / 20000)))) return json(req, { error: 'Wait a few seconds and try again.' }, 429);
@@ -383,7 +385,7 @@ export default {
         let name = '';
         if (xm) {
           const L = await mainLeague(env, xm[1], xm[2]);
-          if (!L || !Array.isArray(L.teams)) return json(req, { error: xm[1] === 'espn' ? 'Only public ESPN leagues can post to Discord: the commissioner can make the league viewable to the public in ESPN.' : 'Could not read that league right now. Try again in a minute.' }, 400);
+          if (!L || !Array.isArray(L.teams)) return json(req, { error: 'Could not read that league right now. Try again in a minute.' }, 400);
           name = clean(L.name);
         } else {
           const L = await leagueInfo(lid); if (!L) return json(req, { error: 'Could not find that league on Sleeper.' }, 400);
