@@ -46,7 +46,9 @@ async function run(browser) {
       }
       await page.click('#fi-save', { timeout: 5000 }); await page.waitForTimeout(600);
       if (await page.locator('#fci').count()) throw new Error('the league was not saved');
-      await page.waitForFunction(saved, null, { timeout: 8000 });
+      // asked again and again from here: the page's own security rules do not allow the test tool's in-page waiting
+      let ok = false; for (let i = 0; i < 40 && !ok; i++) { ok = await page.evaluate(saved); if (!ok) await page.waitForTimeout(200); }
+      if (!ok) throw new Error('the saved league did not show up');
     };
 
     // football
