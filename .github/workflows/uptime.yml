@@ -1,6 +1,6 @@
 name: Daily uptime check
-# Every morning: the site, the accounts server and the alerts server must answer. If one does not, this run fails
-# and GitHub emails the repository owner. Also lists new app errors from the last day (count and message only).
+# Every morning: the site, the accounts server, the alerts server and every league connection must answer. If one does
+# not, this run fails and GitHub emails the repository owner. Also lists new app errors from the last day (count and message only).
 on:
   schedule:
     - cron: '41 5 * * *'   # 07:41 Israel time (winter)
@@ -11,6 +11,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Site
         run: |
           code=$(curl -s -o /tmp/p -w '%{http_code}' https://amit20b.github.io/fair-catch/)
@@ -26,7 +27,11 @@ jobs:
           r=$(curl -s https://fair-catch-push.amitibaum.workers.dev/push/key)
           echo "alerts: ${r:0:30}"
           echo "$r" | grep -q '"key":"B'
+      - name: League connections and fresh values
+        if: always()
+        run: python3 scripts/platforms.py
       - name: App errors in the last day
+        if: always()
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
