@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-TBmOEALe3wcqgr4xH/BZGlR07OaEeQNk8GeSUqVVZd8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-G/KlSqjDlTAYqRxjr27wt0bJuX7BEzqKkEcrIIUqgv8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -34,7 +34,7 @@
 <style>
 :root{
   --bg:#070B1A; --card:#0F1630; --card-2:#151F40; --card-3:#1C2850; --line:#25305A; --bar:#0B1124;
-  --ink:#EEF2FF; --muted:#8E9BC4; --dim:#6A77A0;
+  --ink:#EEF2FF; --muted:#8E9BC4; --dim:#7D8AB5;
   --accent:#C6FF3D; --on-accent:#0A1200; --accent-soft:#222F2E; --accent-line:#55701F;
   --win:#3DDC97; --win-soft:#123326; --lose:#FF5D73; --lose-soft:#3A1622; --even:#FFC24B; --even-soft:#3A2E12;
   --pg:#5AA8FF; --sg:#2FE0C4; --sf:#FFB547; --pf:#FF6FAE; --c:#A898FF; --pk:#8E9BC4;
@@ -102,13 +102,13 @@ html.sp-leave::after{content:"";position:fixed;left:0;right:0;top:env(safe-area-
 /* bottom bar (phone), top tabs (wide screens) */
 .maintabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:rgba(11,17,36,.72);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 .maintabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;color:var(--muted);font-size:11.5px;font-weight:700;text-align:center}
-.maintabs button[aria-selected="true"]{color:var(--accent)}
+.maintabs button[aria-current="true"]{color:var(--accent)}
 @media (min-width:861px) and (hover:hover){
   body{padding-bottom:30px}
   .maintabs{position:static;display:flex;gap:26px;background:none;border:0;border-bottom:1px solid var(--line);padding:0;margin:0 0 16px}
   .maintabs button{flex-direction:row;gap:8px;min-height:44px;font:400 20px/1 var(--fd);letter-spacing:.03em;border-bottom:3px solid transparent;margin-bottom:-1px}
   .maintabs button svg{width:18px;height:18px}
-  .maintabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+  .maintabs button[aria-current="true"]{color:var(--ink);border-color:var(--accent)}
 }
 
 /* shared */
@@ -242,6 +242,7 @@ button.tr-r:active{background:var(--card-2)}
 .lg-sel svg{color:var(--muted)}
 .utabs{display:flex;gap:22px;margin:12px -16px 14px 0;padding-right:16px;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
 .utabs::-webkit-scrollbar{display:none}
+@media (min-width:861px) and (hover:hover){.utabs{flex-wrap:wrap;margin-right:0;padding-right:0;row-gap:0;overflow:visible}}
 .utabs button{flex:none;min-height:42px;font:400 18px/1 var(--fd);letter-spacing:.03em;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;text-transform:uppercase}
 .utabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
 .team{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
@@ -527,9 +528,9 @@ footer a{color:var(--muted)}
   </header>
   <nav class="sportnav" aria-label="Sport"><a href="./" aria-label="Football"><span class="si">🏈</span><span class="sl"> Football</span></a><a class="on" href="nba.html" aria-current="page" aria-label="Basketball"><span class="si">🏀</span><span class="sl"> Basketball <i>New</i></span></a></nav>
   <nav class="maintabs" aria-label="Main">
-    <button data-tab="trade" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>Trade</button>
-    <button data-tab="rank" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg>Value chart</button>
-    <button data-tab="league" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z"/></svg>My League</button>
+    <button data-tab="trade" aria-current="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>Trade</button>
+    <button data-tab="rank" aria-current="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg>Value chart</button>
+    <button data-tab="league" aria-current="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z"/></svg>My League</button>
   </nav>
   <main id="app"><p class="empty">Loading values…</p></main>
   <footer><span id="dUpd"></span>Values computed by Fair Catch from this season's stats (Sleeper public data). Not affiliated with the NBA or Sleeper. <a href="nba/players/">Every player's value</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
@@ -566,6 +567,9 @@ var saved=ls.get('state'); if(saved){['fmt','type','teams','strat'].forEach(func
 var DEF_SC={pts:1,reb:1.2,ast:1.5,stl:3,blk:3,to:-1};
 var CATS=['fg','ft','tpm','pts','reb','ast','stl','blk','to'], CATN={fg:'FG%',ft:'FT%',tpm:'3PM',pts:'PTS',reb:'REB',ast:'AST',stl:'STL',blk:'BLK',to:'TO'};
 var SCK=['pts','reb','ast','stl','blk','to','tpm','dd','td'];
+// settings some leagues add: shots made, tried and missed, and rebounds split in two (about a quarter are offensive)
+var SCX={fgm:function(p){return sv(p,'fgm')},fga:function(p){return sv(p,'fga')},fgmi:function(p){return sv(p,'fga')-sv(p,'fgm')},ftm:function(p){return sv(p,'ftm')},fta:function(p){return sv(p,'fta')},ftmi:function(p){return sv(p,'fta')-sv(p,'ftm')},oreb:function(p){return sv(p,'reb')*.25},dreb:function(p){return sv(p,'reb')*.75}};
+function scOk(sc){return !!sc&&SCK.some(function(k){return +sc[k]})}
 
 function sv(p,k){return p.s[ST[k]]||0}
 function growth(a){return a<21?1.08:a<24?1.05:a<27?1.02:a<30?1:a<32?0.95:a<35?0.9:0.85}
@@ -573,8 +577,8 @@ function soft(z){return Math.abs(z)<=3?z:(z>0?1:-1)*(3+(Math.abs(z)-3)*0.5)}
 
 // ---------- the model (same as scripts/nba/values.py, but for this league's settings) ----------
 function compute(){
-  var P=D.players, sc=S.sc||DEF_SC, T=S.teams, slots=S.starters;
-  P.forEach(function(p){var f=0;SCK.forEach(function(k){if(sc[k])f+=sv(p,k)*sc[k]});p.fp=f});
+  var P=D.players, sc=scOk(S.sc)?S.sc:DEF_SC, T=S.teams, slots=S.starters, xk=Object.keys(SCX).filter(function(k){return +sc[k]});
+  P.forEach(function(p){var f=0;SCK.forEach(function(k){if(sc[k])f+=sv(p,k)*sc[k]});xk.forEach(function(k){f+=SCX[k](p)*sc[k]});p.fp=f});
   var byfp=P.slice().sort(function(a,b){return b.fp-a.fp});
   var repl=(byfp[Math.min(byfp.length-1,T*slots)]||{fp:0}).fp;
   // categories: z-scores over the rosterable pool, FG%/FT% by attempts, soft cap on one extreme category
@@ -691,7 +695,7 @@ function jersey(p){
     (no?'<text x="32" y="'+(no.length>1?55:56)+'" text-anchor="middle" font-family="Bebas Neue,Impact,sans-serif" font-size="'+(no.length>1?23:26)+'" fill="'+c1+'" stroke="'+trim+'" stroke-width=".8" paint-order="stroke">'+esc(no)+'</text>':'')+'</svg>';
 }
 function avatar(p){var k=POSC[(p.p||[])[0]]||'c', t=TEAMC[tcode(p.t)], c=tcode(p.t);
-  return '<span class="av av-'+k+'" aria-hidden="true">'+jersey(p)+(t?'<span class="tb" style="--t1:'+t[0]+';--t2:'+(contrast(t[0],t[1])>=2.2?t[1]:'#FFFFFF')+'">'+esc(c)+'</span>':'')+'</span>'}
+  return '<span class="av av-'+k+'" aria-hidden="true">'+jersey(p)+(t?'<span class="tb" style="--t1:'+t[0]+';--t2:'+(contrast(t[0],t[1])>=4.5?t[1]:contrast(t[0],'#FFFFFF')>=contrast(t[0],'#000000')?'#FFFFFF':'#000000')+'">'+esc(c)+'</span>':'')+'</span>'}
 function badge(p){var k=POSC[(p.p||[])[0]]||'c';return '<span class="pb pb-'+k+'">'+esc(p.pr||((p.p||[])[0]||''))+'</span>'}
 function injTag(p){if(!p.i)return '';var o=/Out|IR|Sus/.test(p.i);return '<span class="inj '+(o?'out':'dtd')+'">'+esc(p.i==='GTD'?'DTD':p.i)+'</span>'}
 function age(p){return p.a?Math.floor(p.a)+'y':''}
@@ -719,7 +723,7 @@ function wToggle(id){var p=IDX[id];if(!p)return;
   if(WATCH[id]){delete WATCH[id];saveW();toast('Removed '+p.n+' from your watchlist');return false}
   var d=new Date().toISOString().slice(0,10);WATCH[id]={d:d,k:wKey(),r:p.vr,y:p.vd,lr:p.vr,ly:p.vd,li:p.i||''};saveW();buzz();toast('Watching '+p.n);return true}
 function wChange(p){var w=WATCH[p.id];if(!w||w.k!==wKey())return null;var b=S.type==='dyn'?w.y:w.r,now=wNow(p);if(!b)return null;return {pct:(now-b)/b,d:w.d}}
-function wChip(p){var c=wChange(p);if(!c)return '';var a=Math.round(Math.abs(c.pct)*100),dd=new Date(c.d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function wChip(p){var c=wChange(p);if(!c)return '';var a=Math.round(Math.abs(c.pct)*100),dd=new Date(c.d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
   return '<small class="wch '+(a<2?'':c.pct>0?'up':'dn')+'">'+(a<2?'Steady':(c.pct>0?'▲ ':'▼ ')+a+'%')+' since '+dd+'</small>'}
 function watchNews(){var ids=Object.keys(WATCH).filter(function(id){return IDX[id]});if(!ids.length)return;var k=wKey(),msgs=[];
   ids.forEach(function(id){var p=IDX[id],w=WATCH[id],last=S.type==='dyn'?w.ly:w.lr,now=wNow(p),ln=p.n.split(' ').slice(-1)[0];
@@ -731,7 +735,7 @@ function watchNews(){var ids=Object.keys(WATCH).filter(function(id){return IDX[i
 
 function render(){
   var pf=$('#plusFab');if(pf){pf.hidden=S.tab!=='trade';pf.classList.remove('open');$('#pfBtn').setAttribute('aria-expanded','false')}
-  $$('.maintabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.tab===S.tab?'true':'false')});
+  $$('.maintabs button').forEach(function(b){b.setAttribute('aria-current',b.dataset.tab===S.tab?'true':'false')});
   $('#setBtn span').textContent=fmtLabel();
   if(S.tab==='rank')renderRank();else if(S.tab==='trade')renderTrade();else renderLeague();
 }
@@ -835,7 +839,7 @@ function renderTrade(){
   if(lg){var me=myRoster();opp='<label class="with"><span>Trading with</span><select id="oppSel">'+lg.rosters.filter(function(r){return !me||r.roster_id!==me.roster_id}).map(function(r){return '<option value="'+r.roster_id+'"'+(r.roster_id===S.opp?' selected':'')+'>'+esc(r.team)+'</option>'}).join('')+'</select>'+ICON.chev+'</label>'}
   $('#app').innerHTML=opp+'<div class="desk">'+head+'<div class="sides">'+sideBlock('give','gpk','They receive','c-give')+sideBlock('get','tpk','I receive','c-get')+'</div>'+
     (empty?'':'<div class="acts"><button class="act" id="clr">'+ICON.trash+'Clear</button><button class="act" id="swp">'+ICON.swap+'Swap</button><button class="act" id="shr"><span class="lab">'+ICON.share+'Share</span><span class="ok">'+ICON.check+'Copied</span></button></div>')+'</div>'+
-    (empty?'<div class="starts"><button class="start" id="ex"><b>Try an example</b><span>See a full verdict in one tap</span></button><button class="start" id="goLg"><b>Trades in my league</b><span>Connect Sleeper to trade from real rosters</span></button></div>':'')+
+    (empty?'<div class="starts"><button class="start" id="ex"><b>Try an example</b><span>See a full verdict in one tap</span></button><button class="start" id="goLg"><b>Trades in my league</b><span>'+(S.league?'Fair offers from every team':'Connect it to trade from real rosters')+'</span></button></div>':'')+
     (!empty&&A.length&&B.length?'<p class="fine">Within 10% counts as fair. The side with the best player gets a premium, so two good players do not automatically beat one star.'+consNote(A,B)+'</p>':'')+
     (A.length&&B.length?'<div class="tt" id="tt">'+ttHtml(A,B)+'</div>':'');
   if($('#tt'))ttBind(A,B);
@@ -1228,7 +1232,7 @@ function renderLeague(){
   var me=myRoster(), owned={}; lg.rosters.forEach(function(r){r.players.forEach(function(id){owned[id]=1})});
   var power=lg.rosters.map(function(r){var vs=r.players.map(function(id){return IDX[id]}).filter(Boolean).map(val).sort(function(a,b){return b-a}).slice(0,S.starters+3);return {r:r,v:vs.reduce(function(s,x){return s+x},0)}}).sort(function(a,b){return b.v-a.v});
   var myPow=power.map(function(x){return x.r.roster_id}).indexOf(lg.my)+1, pmax=(power[0]||{v:1}).v||1;
-  var fa=lg.partial?[]:VAL.rank.filter(function(p){return !owned[p.id]&&!(p.i&&/Out|IR|Sus/.test(p.i))&&val(p)>0});
+  var fa=lg.partial?[]:VAL.rank.filter(function(p){return !owned[p.id]&&!(p.i&&/Out|IR|Sus/.test(p.i))&&(val(p)>0||p.gp>=5)}).sort(function(a,b){return val(b)-val(a)||(S.fmt==='cat'?b.z9-a.z9:b.fp-a.fp)});
   var roster=me?me.players.map(function(id){return IDX[id]}).filter(Boolean).sort(function(a,b){return val(b)-val(a)}):[];
   var tabs=[['overview','Overview']].concat(lg.pws&&lg.rec?[['odds','Title odds']]:[],[['find','Find trades'],['roster','Roster'],['fa','Waivers']],lg.man?[]:[['trades','Trades']],[['power','Power']]);
   if(LT==='trades'&&lg.man)LT='overview';
@@ -1240,12 +1244,12 @@ function renderLeague(){
      (function(){if(!lg.pws||!lg.rec||(+lg.week||1)>=lg.pws||!Array.isArray(lg.sched))return '';var P=playoffOdds();return P&&P.me?'<button class="po-line" data-lt="odds"><span>Playoffs <b>'+poPct(P.me.odds)+'</b></span><span>Title <b>'+poPct(P.me.title)+'</b></span><span class="po-go">Title odds'+ICON.chev+'</span></button>':''})()+
      manCard(lg)+deadlineHtml(lg)+(me?'<button class="start fnd" data-lt="find"><b>Find a trade</b><span>Fair trades with every team that fix what your team is missing</span></button>':'')+
      (lg.partial?'':'<h3 class="sec">Best free agents</h3>'+plist(fa.slice(0,3))+'<button class="more" data-lt="fa">See all free agents</button>')+
-     (lg.man?'':'<h3 class="sec">Latest trade</h3>'+(lg.trades.length?gradesHtml(lg,1):'<p class="empty">No trades in this league yet.</p>')+(lg.trades.length>1?'<button class="more" data-lt="trades">See all '+lg.trades.length+' trades</button>':''));
+     (lg.man?'':'<h3 class="sec">Latest trade</h3>'+(gradesHtml(lg,1)||'<p class="empty">No trades in this league yet this season.</p>')+(gradable(lg).length>1?'<button class="more" data-lt="trades">See all '+gradable(lg).length+' trades</button>':''));
   }else if(LT==='odds')body=oddsHtml();
   else if(LT==='find')body=me?findHtml(lg,me):'<p class="empty">We could not find your team in this league.</p>';
   else if(LT==='roster')body=me?plist(roster):'<p class="empty">We could not find your team in this league.</p>';
   else if(LT==='fa')body=lg.partial?'<p class="empty">Free agents show up here once all '+lg.size+' teams are in. You added '+lg.rosters.length+' so far.</p>'+manCard(lg):'<p class="fine top">Not on any roster. Injured players are left out.</p>'+plist(fa.slice(0,25));
-  else if(LT==='trades')body='<p class="fine top">Every trade this season, graded with today\'s values.</p>'+(lg.trades.length?gradesHtml(lg):'<p class="empty">No trades in this league yet.</p>');
+  else if(LT==='trades')body='<p class="fine top">Every trade this season, graded with today\'s values.</p>'+(gradesHtml(lg)||'<p class="empty">No trades in this league yet this season.</p>');
   else body='<div class="tbl">'+power.map(function(x,i){return '<div class="tr-r pw'+(x.r.roster_id===lg.my?' me':'')+'"><span class="rk">'+(i+1)+'</span><span class="pl"><span class="pc-t"><b>'+esc(x.r.team)+(x.r.roster_id===lg.my?' · you':'')+'</b><span class="pbar"><i style="width:'+Math.round(x.v/pmax*100)+'%"></i></span></span></span><span class="vl"><b>'+num(x.v)+'</b></span></div>'}).join('')+'</div><p class="fine">Sum of each team\'s top '+(S.starters+3)+' players by value.</p>';
   app.innerHTML='<button class="lg-sel" id="lgx"><span><small>'+(XLAB[lg.plat]||'Sleeper')+' · '+(lg.size||lg.rosters.length)+' teams · '+(S.type==='dyn'?'Dynasty':lg.ltype===1?'Keeper':'Redraft')+'</small>'+esc(lg.name)+'</span>'+ICON.chev+'</button>'+
     '<div class="utabs" role="tablist">'+tabs.map(function(t){return '<button role="tab" data-lt="'+t[0]+'" aria-selected="'+(t[0]===LT)+'">'+t[1]+'</button>'}).join('')+'</div><div class="lgbody">'+body+'</div>';
@@ -1309,8 +1313,12 @@ function findHtml(lg,me){
     '<p class="fine">Ideas use today\'s values'+(cat?' and each team\'s category ranks (its top '+S.starters+' players)':'')+'. Within 10% counts as fair. In a 2-for-1, your open roster spot goes to the best free agent.</p>';
 }
 function gradeLetter(d){return d>=0.25?['A+','g-a']:d>=0.1?['A','g-a']:d>-0.1?['B','g-b']:d>-0.25?['C','g-c']:['D','g-d']}
+// trades of this season only (some sites hand over every trade the league ever made), and only those where both sides got something we can value
+function gradable(lg){var t0=new Date(+D.season||new Date().getFullYear(),6,1).getTime();
+  return lg.trades.filter(function(t){var at=+(t.status_updated||t.created||0);if(at&&at<t0)return false;
+    return t.roster_ids.length===2&&t.roster_ids.every(function(rid){return Object.keys(t.adds||{}).some(function(id){return t.adds[id]===rid&&IDX[id]})||(t.draft_picks||[]).some(function(d){return d.owner_id===rid})})})}
 function gradesHtml(lg,limit){
-  var T=limit?lg.trades.slice(0,limit):lg.trades;
+  var T=gradable(lg);if(limit)T=T.slice(0,limit);
   return T.map(function(t){
     var sides=t.roster_ids.map(function(rid){
       var got=Object.keys(t.adds||{}).filter(function(id){return t.adds[id]===rid}).map(function(id){return IDX[id]}).filter(Boolean);
@@ -1320,7 +1328,7 @@ function gradesHtml(lg,limit){
     if(sides.length!==2)return '';
     var sc=tradeScore(sides[0].v,sides[1].v), g=[gradeLetter(sc.d),gradeLetter(-sc.d)];
     var team=function(rid){var r=rosterOf(rid);return r?r.team:'Team '+rid};
-    var when=new Date(t.status_updated||t.created).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    var when=new Date(t.status_updated||t.created).toLocaleDateString('en-US',{month:'short',day:'numeric'});
     return '<div class="grd"><div class="grd-d">'+esc(when)+'</div>'+sides.map(function(s,i){return '<div class="grd-s"><span class="grade '+g[i][1]+'">'+g[i][0]+'</span><div><b>'+esc(team(s.rid))+(s.rid===lg.my?' · you':'')+'</b><span>'+(s.got.map(function(p){return '<button class="lnk" data-p="'+p.id+'">'+esc(p.n)+'</button>'}).concat(s.pk.map(function(pk){return esc(pk.yr+' '+(pk.slot[0]==='1'?'1st':'2nd'))})).join(', ')||'nothing')+'</span></div><em>'+num(tradeScore(s.v,[]).a)+'</em></div>'}).join('')+'</div>';
   }).join('');
 }
@@ -1460,7 +1468,16 @@ function loadLeague(id,uid,name){
 // ---------- Fleaflicker basketball leagues (public data, read through our server; players matched by name) ----------
 var YW='https://fair-catch-yahoo.amitibaum.workers.dev', XLAB={ff:'Fleaflicker',fx:'Fantrax',man:'Added by hand'}, NKI=null;
 function nkey(n){return String(n||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[.'’`-]/g,'').replace(/\s+(jr|sr|ii|iii|iv|v)$/,'').replace(/\s+/g,' ').trim()}
-function nameId(n){if(!NKI){NKI={};D.players.forEach(function(p){var k=nkey(p.n);if(!NKI[k])NKI[k]=p.id})}return NKI[nkey(n)]}
+// other sites write some first names in full or short (Nicolas / Nic Claxton): same last name and one first name short for the other is the same player, if only one fits
+function nickOk(a,b){ // Cam / Cameron, Kenny / Kenneth, Nic / Nicolas: the short form starts the long one. James / Jameson and Jay / Jayden are different names
+  if(a===b) return true; var s=a.length<=b.length?a:b, l=s===a?b:a; if(s.length<3||s==='james'||s==='jay') return false; return l.indexOf(s)===0||(/y$/.test(s)&&s.length>=5&&l.indexOf(s.slice(0,-1))===0); }
+var NKL=null, NNICK={moewagner:'moritz wagner',moritzwagner:'moe wagner',bubcarrington:'carlton carrington',carltoncarrington:'bub carrington',mobamba:'mohamed bamba',mohamedbamba:'mo bamba'};
+function nameId(n){
+  if(!NKI){NKI={};NKL={};D.players.forEach(function(p){var k=nkey(p.n),w=k.split(' ');if(!NKI[k])NKI[k]=p.id;if(w.length>1){var l=w.slice(1).join(' ');(NKL[l]=NKL[l]||[]).push([w[0],p.id])}})}
+  var k=nkey(n);if(NKI[k])return NKI[k];var a=NNICK[k.replace(/ /g,'')];if(a&&NKI[a])return NKI[a];
+  var w=k.split(' '),f=w[0],L=w.length>1&&f.length>=3?(NKL[w.slice(1).join(' ')]||[]).filter(function(x){return nickOk(x[0],f)}):[];
+  return L.length===1?L[0][1]:undefined;
+}
 // Fantrax: its published API (read-only) through our server; names from a small daily copy of Fantrax's player list.
 // Fantrax does not share trades with other apps.
 // Since December 2026 Fantrax asks for its own API key on every call: a free key per league that each user requests from
@@ -1670,7 +1687,7 @@ try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',
 var STARTED=false, VK='fcb-vals', VTXT=null;
 function setVals(d){D=d;Object.keys(ST).forEach(function(k){delete ST[k]});d.stats.forEach(function(k,i){ST[k]=i});
   Object.keys(IDX).forEach(function(k){delete IDX[k]});d.players.forEach(function(p){p.id=String(p.id);IDX[p.id]=p});
-  $('#dUpd').textContent='Values updated '+new Date(d.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · ';}
+  $('#dUpd').textContent='Values updated '+new Date(d.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · ';}
 function start(d){setVals(d);if(STARTED){refresh();return}STARTED=true;
   var h=(location.hash||'').slice(1);if(['trade','rank','league'].indexOf(h)>=0)S.tab=h;
   compute();posRanks();if(!readTradeUrl())resumeBack();

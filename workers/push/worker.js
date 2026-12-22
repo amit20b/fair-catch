@@ -23,7 +23,7 @@
 const SITE = 'https://amit20b.github.io/fair-catch/';
 // only the real browser push services: the server never posts to any other address
 const PUSH_HOST = /^https:\/\/(fcm\.googleapis\.com|[a-z0-9.-]+\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
-const APP_ORIGINS = ['https://amit20b.github.io', 'https://faircatchapp.com', 'https://www.faircatchapp.com', 'https://faircatch.app'];
+const APP_ORIGINS = ['https://amit20b.github.io']; // only domains we own
 const enc = new TextEncoder();
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));

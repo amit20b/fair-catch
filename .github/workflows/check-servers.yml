@@ -13,6 +13,8 @@ jobs:
           O="Origin: https://amit20b.github.io"; S=https://fair-catch-yahoo.amitibaum.workers.dev
           echo "config: $(curl -sS -H "$O" $S/auth/config)"
           echo "me without sign-in: $(curl -sS -H "$O" $S/auth/me)"
+          echo "a site we do not own gets no access (0 expected): $(curl -sS -D - -o /dev/null -H "Origin: https://faircatch.com" $S/auth/config | grep -ci access-control-allow-origin)"
+          echo "sign-in never returns to it: $(curl -sS -o /dev/null -w "%{redirect_url}" "$S/auth/google?return=https%3A%2F%2Ffaircatch.com%2F" | tr "&" "\n" | sed -n "s/^state=//p" | sed "s/%3D/=/g" | tr "_-" "/+" | base64 -d 2>/dev/null | sed "s/,\"n\".*//")"
           echo "espn is off (410 expected): $(curl -sS -w ' %{http_code}' -H "$O" "$S/espn/league?id=1")"
       - name: Notifications server
         run: |

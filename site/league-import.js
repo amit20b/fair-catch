@@ -20,6 +20,9 @@
     if (sport === 'nba' && t === 'la') return t; return TEAMS[t] || t;
   }
 
+  function nickOk(a, b) { // Cam / Cameron, Kenny / Kenneth, Nic / Nicolas: the short form starts the long one. James / Jameson and Jay / Jayden are different names
+  if(a===b) return true; var s=a.length<=b.length?a:b, l=s===a?b:a; if(s.length<3||s==='james'||s==='jay') return false; return l.indexOf(s)===0||(/y$/.test(s)&&s.length>=5&&l.indexOf(s.slice(0,-1))===0); }
+
   // ---------- players -> index ----------
   function buildIndex(players, sport) {
     var X = { byLast: {}, byFirst: {}, list: [], byWord: {}, sport: sport };
@@ -42,6 +45,8 @@
   /* lines: [{text, x0, y0, x1, y1}]. Returns the players found, top to bottom: [{id, sc, chk, x, y}]; chk marks a guess the
      person should look at (two players fit the same short name). words: also accept one word alone (typed text). */
   function findPlayers(lines, X, words) {
+    // one word counts as a name only when it stands alone or next to a team or position, never inside another full name ("Marquise Brown")
+    var loneOk = function (o) { return !o || o.length <= 3 || /\d/.test(o) || teamKey(o, X.sport) !== o; };
     var hits = [];
     var toks = lines.map(function (l) { return rtok(l.text); });
     // what is printed next to a name (same line, or just under or above it): team code and position
@@ -60,6 +65,8 @@
         var w = tk.slice(i, i + len), s = w.join(' '), sC = w.join(''), lastT = w[w.length - 1];
         if (len >= 2 && w[0].length > 1) (X.byLast[lastT[0]] || []).forEach(function (e) { // full name, maybe with small misreads
           if (Math.abs(e.full.length - s.length) > 3) return; var v = simil(s, e.full); if (v >= .84) add(e, v, i, i + len); });
+        if (len >= 2 && w[0].length >= 3) (X.byLast[lastT[0]] || []).forEach(function (e) { // a short or full first name: "Kenneth Gainwell" is Kenny, "Herb Jones" is Herbert
+          if (e.first === w[0] || !nickOk(e.first, w[0])) return; if (simil(w.slice(1).join(' '), e.last) >= .93) add(e, .83, i, i + len); });
         if (len >= 2 && w[0].length === 1) (X.byFirst[w[0]] || []).forEach(function (e) { // "J. Chase", "S. Gilgeous-Alexander"
           if (e.t.length < 2) return; var v = simil(w.slice(1).join(' '), e.last); if (v >= .86 && (e.last.length > 4 || v === 1)) add(e, .8 + .1 * v, i, i + len); });
         if (sC.length >= 7 && len <= 3) (X.byFirst[sC[0]] || []).forEach(function (e) { // words run together: "JOSHDOWNS"
@@ -71,7 +78,7 @@
           var pv = simil(lastT, rest.slice(0, lastT.length)); if (pv >= (init ? .9 : .7)) add(e, (init ? .74 : .8) + .07 * pv, i, i + len); });
         if (len === 1 && isDef) X.list.forEach(function (e) { // "Texans D/ST", "HOU DEF"
           if (e.a.p !== 'DST') return; if (lastT === e.t[e.t.length - 1] || teamKey(lastT, 'nfl') === e.tm) add(e, .9, i, i + len); });
-        if (words && len === 1 && tk.length <= 2 && lastT.length > 3) (X.byWord[lastT] || []).forEach(function (e) { add(e, .7, i, i + len); });
+        if (words && len === 1 && tk.length <= 2 && lastT.length > 3 && loneOk(tk[1 - i])) (X.byWord[lastT] || []).forEach(function (e) { add(e, .7, i, i + len); });
       }
       cands.sort(function (p, q) { return q.sc - p.sc || (q.j - q.i) - (p.j - p.i); });
       var used = tk.map(function () { return false; });

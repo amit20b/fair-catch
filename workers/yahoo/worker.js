@@ -5,7 +5,7 @@
      GOOGLE_CLIENT_ID     text    (optional: turns on "Continue with Google")
      GOOGLE_CLIENT_SECRET secret  (optional, type it there yourself)
      OWNER_EMAILS         text    (optional: comma separated; always Pro, never use a free-month spot)
-     MAIL_FROM            text    (optional, e.g. "Fair Catch <hello@faircatch.com>"; turns on email: verify + password reset)
+     MAIL_FROM            text    (optional, e.g. "Fair Catch <hello@our-domain>"; turns on email: verify + password reset)
      RESEND_API_KEY       secret  (optional; or bind Cloudflare Email Service as EMAIL). Sending needs a verified domain.
    Bindings (Settings > Bindings):
      DB                   a D1 database (accounts). Tables are created on first use.
@@ -38,7 +38,7 @@
      GET  /mfl/league?id=&season=   GET  /ff/league?id=   GET  /ff/picks?id=  (draft picks each team owns)
      GET  /fx/raw?m=getLeagueInfo|getTeamRosters|getStandings|getDraftPicks&id=  (Fantrax's published API; the user's own key in X-FX-Key)
 */
-const APP_ORIGINS = ['https://amit20b.github.io', 'https://faircatch.com', 'https://www.faircatch.com'];
+const APP_ORIGINS = ['https://amit20b.github.io']; // sign-in results are sent back to these addresses, so list only domains we own
 const DEFAULT_RETURN = 'https://amit20b.github.io/fair-catch/';
 const AUTH = 'https://api.login.yahoo.com/oauth2/request_auth';
 const TOKEN = 'https://api.login.yahoo.com/oauth2/get_token';
