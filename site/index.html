@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-QzMgyYiON314TZXX5qMYJAxyXq+y0YbVYaeU636CX1o=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BtUfF3GAZRTCUuqp+Va81YND+dS4+jTO4sXk1u1rgeM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://lm-api-reads.fantasy.espn.com https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -2204,8 +2204,8 @@ function renderHome(el){
     ['scout','Scouting','Track your targets. Know when to strike','M16 16l4.5 4.5M11 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12'],
     ['waivers','Waivers','The best pickups, and what to bid','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2M19 14v6M16 17h6'],
     ['grades','Trade grades','Who won every trade in your league','M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z']];
-  el.innerHTML=`${espnStale()}${fxStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
-  <button type="button" class="hm-team" data-lsub="overview"><span><b class="hm-name">${esc(me.name)}</b><small>${esc(me.rec||'—')}${pfRk?` · Points #${pfRk}`:''} · Roster #${powerRk}</small>${(()=>{if(!isPro())return '';const O=titleOdds();if(!O||O.late)return '';const x=O.by[me.rid];return x?`<small class="hm-odds">Playoffs <b>${opct(x.po)}</b> · Title <b>${opct(x.ch)}</b></small>`:'';})()}</span>${weak.length?`<em>Needs ${weak.join(', ')}</em>`:'<em class="ok">No holes</em>'}</button>
+  el.innerHTML=`${espnStale()}${fxStale()}${manStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
+  <button type="button" class="hm-team" data-lsub="overview"><span><b class="hm-name">${esc(me.name)}</b><small>${me.rec||!LEAGUE.man?esc(me.rec||'—')+(pfRk?` · Points #${pfRk}`:'')+' · ':''}Roster #${powerRk}</small>${(()=>{if(!isPro())return '';const O=titleOdds();if(!O||O.late)return '';const x=O.by[me.rid];return x?`<small class="hm-odds">Playoffs <b>${opct(x.po)}</b> · Title <b>${opct(x.ch)}</b></small>`:'';})()}</span>${weak.length?`<em>Needs ${weak.join(', ')}</em>`:'<em class="ok">No holes</em>'}</button>
   ${pushOn()?'':pushCard()}
   ${nAl?`<button type="button" class="hm-alert" data-lsub="overview"><i>${nAl}</i> new in your league: offers and updates <span aria-hidden="true">›</span></button>`:''}
   <div class="hm-grid">${T.map(([k,n,s,d],i)=>`<button type="button" class="hm-tile${i===0?' hot':''}" data-lsub="${k}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg><b>${n}${['scout','odds','radar'].includes(k)?(isPro()?(k==='scout'&&nSc?`<i class="hm-new">${nSc} NEW</i>`:''):'<i class="hm-new">PRO</i>'):''}</b><small>${s}</small></button>`).join('')}</div>
@@ -2341,7 +2341,7 @@ function leagueData(){
   ideas.sort((a,b)=>(b.myGain+.5*Math.max(0,b.thGain))-(a.myGain+.5*Math.max(0,a.thGain)));
   // waiver plan: best add/drop move, apply it, then find the next best move on the new roster
   const rostered=new Set(teams.flatMap(t=>t.ids));
-  const faAll=POOL.filter(x=>!rostered.has(x.a.id)&&!x.a.out).slice(0,70);
+  const faAll=LEAGUE&&LEAGUE.partial?[]:POOL.filter(x=>!rostered.has(x.a.id)&&!x.a.out).slice(0,70);   // a league added by hand with teams missing: who is free is not known
   // injured reserve / out this week cannot help your lineup now, so they are never suggested as pickups
   const fas=faAll.filter(x=>!hurtNow(x.a));
   const adds=[]; let cur=myT.ids.slice(), curP=myT.prof; const usedFA=new Set();
@@ -2747,7 +2747,7 @@ function rankTag(rk,N){const c=rk<=Math.ceil(N*.3)?'good':rk>N-Math.ceil(N*.3)?'
 let MV_LIMIT=4, MV_SEEN={};
 const MVKEY=()=>'faircatch-moves-seen-'+(LEAGUE?LEAGUE.id:'');
 function movesBox(){
-  if(!LEAGUE) return '';
+  if(!LEAGUE||LEAGUE.man) return '';
   const all=(LEAGUE.moves||[]).slice().reverse();
   // what was new when you opened the app stays marked New for this visit
   if(!(LEAGUE.id in MV_SEEN)){try{MV_SEEN[LEAGUE.id]=localStorage.getItem(MVKEY())||'';}catch(e){MV_SEEN[LEAGUE.id]='';}}
@@ -2806,7 +2806,7 @@ function renderLeague(){
       <div class="idea-f"><span>Your lineup <b class="up">+${fmt(it.myGain)}</b> · Their lineup <b class="${it.thGain>=0?'up':'down'}">${it.thGain>=0?'+':'−'}${fmt(Math.abs(it.thGain))}</b></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-pitch="l${i}">Pitch</button><button class="btn" type="button" data-load="${i}">Open in Trade builder</button></span></div></li>`;};
   const sw=LEAGUES.length>1?`<div class="lg-switch" role="group" aria-label="Choose league">${LEAGUES.map((l,i)=>`<button type="button" data-lg="${i}" aria-pressed="${l===LEAGUE}"><small>${esc(l.platform||'')}</small>${esc(l.name)}</button>`).join('')}</div>`:'';
   const SEC={
-    overview:()=>`${espnStale()}${fxStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
+    overview:()=>`${espnStale()}${fxStale()}${manStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
   <div class="box lg-top">
     <div><div class="lg-name">${esc(me.name)}</div><div class="muted">${esc(LEAGUE.name)} · ${N} teams · ${esc(LEAGUE.platform||'Sleeper')}</div></div>
     <div class="lg-stats"><div><span>Record</span><b class="num">${esc(me.rec||'—')}</b></div>${pfRk?`<div><span>Points for</span><b class="num">#${pfRk}</b></div>`:`<div><span>Standing</span><b class="num">${esc(LEAGUE.standing||'—')}</b></div>`}<div><span>Roster strength</span><b class="num">#${powerRk}</b></div></div>
@@ -2849,13 +2849,13 @@ function renderLeague(){
     <div class="ros"><div><div class="ros-h">Starters</div>${sortIds(start).map(lockRow).join('')}</div><div><div class="ros-h">Bench</div>${sortIds(bench).map(lockRow).join('')||'<span class="muted">—</span>'}</div></div>
     ${myPicksHtml()}
   </div>
-  <div class="box"><h3>Waiver adds</h3>
+  ${LEAGUE.partial?`<div class="box"><h3>Waiver adds</h3><p class="muted" style="margin:0">Free agents show up here once all ${LEAGUE.size} teams are in. You added ${LEAGUE.teams.length} so far.</p></div>`:`<div class="box"><h3>Waiver adds</h3>
     <p class="muted" style="margin:0 0 10px">Your best moves in order: do #1 first, then #2 on the new roster, and so on. ${esc(LEAGUE.waiver||'')}.</p>
     ${L.adds.length?`<ul class="wl">${L.adds.map((w,i)=>`<li><span class="wl-n">${i+1}</span><div class="wl-a"><span class="lbl get">Add</span>${nameChip(w.add)}</div><div class="wl-d"><span class="lbl give">Drop</span>${nameChip(w.drop)}</div><span class="wl-g">+${fmt(w.gain)}</span></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">Nobody on waivers beats your bench right now.</p>'}
     <details class="how" style="border:0;margin-top:6px"><summary style="padding:8px 0">Top available players</summary><ul class="wl fa" style="margin-top:4px">${L.fasTop.map(x=>{const h=hurtNow(x.a);return `<li><div class="wl-a">${nameChip(x.a.id)}${h?` <span class="inj" title="${esc(h.t)}">${h.k==='ir'?'IR':h.k==='season'?'Out for season':'Out'}</span>`:''}</div></li>`;}).join('')}</ul></details>
-  </div>
+  </div>`}
 `};
-  el.innerHTML=(SEC[LSUB]||SEC.overview)()+(LSUB==='overview'?discordCard():'')+`  <p class="note">League data from ${esc(LEAGUE.platform||'Sleeper')}, ${LEAGUE.synced?'synced '+esc(LEAGUE.synced)+' (Israel time)':esc(LEAGUE.fetched)} (Week ${LEAGUE.week}). ${LEAGUE.live?'Rosters and records load live from Sleeper every time you open the app; stats and values refresh every 6 hours.':(LEAGUE.platform||'Sleeper')==='Sleeper'?'Rosters, records, stats and values refresh automatically every 6 hours (every 3 hours on game days).':'Rosters and standings refresh every 6 hours while your computer is on with the Claude desktop app open.'}</p>`;
+  el.innerHTML=(SEC[LSUB]||SEC.overview)()+(LSUB==='overview'?discordCard():'')+`  <p class="note">${LEAGUE.man?'Rosters added by hand':'League data from '+esc(LEAGUE.platform||'Sleeper')}, ${LEAGUE.synced?(LEAGUE.man?'last update ':'synced ')+esc(LEAGUE.synced)+' (Israel time)':esc(LEAGUE.fetched)} (Week ${LEAGUE.week}). ${LEAGUE.man?'You added these rosters yourself; stats and values refresh every 6 hours.':LEAGUE.live?`Rosters and records load from ${esc(LEAGUE.platform||'Sleeper')} every time you open the app; stats and values refresh every 6 hours.`:(LEAGUE.platform||'Sleeper')==='Sleeper'?'Rosters, records, stats and values refresh automatically every 6 hours (every 3 hours on game days).':'Rosters and standings refresh every 6 hours while your computer is on with the Claude desktop app open.'}</p>`;
   renderFinder(); renderShop();
 }
 
@@ -2963,11 +2963,12 @@ function moversHtml(){
   return `<div class="movers"><div><h4>Rising this week</h4><ul>${up.map(li).join('')||'<li class="muted">Nobody yet</li>'}</ul></div><div><h4>Falling this week</h4><ul>${dn.map(li).join('')||'<li class="muted">Nobody yet</li>'}</ul></div></div>`;
 }
 /* ---------- fantasy playoffs: who your players face in the playoff weeks, and each team's chance to get in ---------- */
-function poWeeks(){const st=LEAGUE&&LEAGUE.pws?LEAGUE.pws:15;return [st,st+1,st+2].filter(w=>w<=18);}
+function poWeeks(){const st=LEAGUE&&LEAGUE.pws?LEAGUE.pws:15;return [st,st+1,st+2].filter(w=>w<=18&&!(STATS&&w<=STATS.week));} // only weeks still to be played
 function poSched(a){
   if(!STATS||!STATS.rest||!a||!a.t||!['QB','RB','WR','TE'].includes(a.p)) return null;
   const r=STATS.rest[a.t]; if(!r) return null; const dvp=STATS.dvp||{};
   const g=poWeeks().map(w=>{const o=r[String(w)];if(!o)return {w,bye:true,m:1};const away=o[0]==='@',opp=away?o.slice(1):o;return {w,opp,away,m:(dvp[opp]||{})[a.p]||1};});
+  if(!g.length) return null;
   const pl=g.filter(x=>!x.bye), avg=pl.length?pl.reduce((t,x)=>t+x.m,0)/pl.length:1;
   return {g,avg,lbl:avg>=1.08?'Easy':avg<=.93?'Hard':'Average',cls:avg>=1.08?'up':avg<=.93?'down':'',bye:g.some(x=>x.bye)};
 }
@@ -3025,7 +3026,7 @@ function playoffBox(){
   }
   const st=L.myT.prof.startIds.map(id=>byId[id]).filter(Boolean).map(a=>({a,s:poSched(a)})).filter(x=>x.s);
   if(st.length){const wk=poWeeks();
-    h+=`<h4 class="of-h">Your starters in weeks ${wk[0]}–${wk[wk.length-1]}</h4><ul class="of-list">${st.sort((x,y)=>x.s.avg-y.s.avg).map(x=>`<li class="of-add"><div><b class="pp" data-pp="${x.a.id}">${esc(x.a.n)}</b> <span class="muted">${x.a.p}</span><div class="of-why">${esc(poLine(x.s))}</div></div><b class="po-l ${x.s.cls}">${x.s.lbl}${x.s.bye?' · bye':''}</b></li>`).join('')}</ul>
+    h+=`<h4 class="of-h">Your starters in week${wk.length>1?`s ${wk[0]}–${wk[wk.length-1]}`:' '+wk[0]}</h4><ul class="of-list">${st.sort((x,y)=>x.s.avg-y.s.avg).map(x=>`<li class="of-add"><div><b class="pp" data-pp="${x.a.id}">${esc(x.a.n)}</b> <span class="muted">${x.a.p}</span><div class="of-why">${esc(poLine(x.s))}</div></div><b class="po-l ${x.s.cls}">${x.s.lbl}${x.s.bye?' · bye':''}</b></li>`).join('')}</ul>
       <p class="note" style="text-align:left">Easy or hard by how many fantasy points each opponent gives up to that position this season.</p>`;}
   return h?`<div class="box"><h3>Playoff race</h3>${h}</div>`:'';
 }
@@ -3312,7 +3313,7 @@ function renderStartSit(el){
   if(R.curTotal!=null){
     h+=R.swaps.length?`<div class="ss-moves"><div class="ss-mh">Make ${R.swaps.length===1?'this change':'these '+R.swaps.length+' changes'} in ${esc(LEAGUE.platform||'Sleeper')}</div>${R.swaps.map(([i,o])=>`<div class="ss-move"><span class="lbl get">Start</span>${nameChip(i).replace(/<i class="num">.*?<\/i>/,'')}<b class="num">${f1(R.P[i].pts)}</b><span class="lbl give">Bench</span>${nameChip(o).replace(/<i class="num">.*?<\/i>/,'')}<b class="num">${f1(R.P[o].pts)}</b></div>`).join('')}</div>`
       :`<p class="ss-ok">Your current lineup is already the best one. Nothing to change.</p>`;
-  }else h+=`<p class="note" style="text-align:left">${esc(LEAGUE.platform||'')} doesn't share your current lineup with the app, so compare this with yours.</p>`;
+  }else h+=`<p class="note" style="text-align:left">${LEAGUE.man?'Compare this with the lineup you set now.':esc(LEAGUE.platform||'')+" doesn't share your current lineup with the app, so compare this with yours."}</p>`;
   h+=`<ul class="ssl">${R.best.map(s=>s.id!=null?ssRow(lbl(s.k),s.id,R.P):`<li class="ssr"><span class="ss-slot">${lbl(s.k)}</span><div class="ss-p muted">Nobody available: pick up a player</div></li>`).join('')}</ul></div>`;
   if(R.close.length) h+=`<div class="box"><h3>Close calls</h3><p class="muted" style="margin:0 0 8px">Less than 1.5 points apart. Take the safer player if you expect to win this week, the one with more upside if you need a big week.</p>${R.close.map(([s,b])=>{const x=R.P[s],y=R.P[b],safe=x.fl>=y.fl?s:b,up=x.cl>=y.cl?s:b;
     return `<div class="ss-close">${nameChip(s).replace(/<i class="num">.*?<\/i>/,'')}<span class="vs">or</span>${nameChip(b).replace(/<i class="num">.*?<\/i>/,'')}<p>${safe===up?(safe===s?`Keep ${esc(byId[s].n)}: he projects higher, is safer and has more upside.`:`A coin flip: ${esc(byId[s].n)} projects a bit higher, but ${esc(byId[b].n)} is safer and has more upside. Either is fine.`):`Safer: <b>${esc(byId[safe].n)}</b> (bad week ${Math.round(R.P[safe].fl)} pts). More upside: <b>${esc(byId[up].n)}</b> (great week ${Math.round(R.P[up].cl)} pts).`}</p></div>`;}).join('')}</div>`;
@@ -4146,7 +4147,7 @@ let ODDS_IDEAS=[];
 function renderOdds(el){
   if(!isPro()){el.innerHTML=`<div class="box"><h3>Title odds</h3><p class="muted" style="margin:0 0 10px">We play out the rest of your season and the playoff bracket thousands of times, with every team's real roster. You see your chance to make the playoffs and to win it all, and which trades raise it the most.</p>${proLock('Title odds are Pro','Your real shot at the title, and the trades that raise it.')}</div>`;return;}
   const O=titleOdds();
-  if(!O){el.innerHTML=`<div class="box"><h3>Title odds</h3><p class="muted" style="margin:0">We need your league's schedule for this. Connect your league (Sleeper, ESPN, Fleaflicker, MFL or Fantrax) to see your odds.</p></div>`;return;}
+  if(!O){el.innerHTML=`<div class="box"><h3>Title odds</h3><p class="muted" style="margin:0">${LEAGUE.man?'Title odds need the league\'s schedule and results, which a league added by hand does not have.':'We need your league\'s schedule for this. Connect your league (Sleeper, ESPN, Fleaflicker, MFL or Fantrax) to see your odds.'}</p></div>`;return;}
   if(O.late){el.innerHTML=`<div class="box"><h3>Title odds</h3><p class="muted" style="margin:0">Your playoffs are already under way, so the regular-season odds are done. Good luck!</p></div>`;return;}
   const L=leagueData(), me=O.by[L.myT.rid], rows=Object.values(O.by).sort((a,b)=>b.ch-a.ch||b.po-a.po), rk=rows.findIndex(x=>x.t.me)+1;
   const say=me.ch>=.3?'You are the team to beat.':me.ch>=.15?'You are a real contender.':me.ch>=.06?'You have a shot, but you need some luck or a move.':me.po>=.4?'You can get in, but winning it all is a long shot right now.':'This season is slipping away. Think about selling for next year.';
@@ -4304,7 +4305,7 @@ function renderGrades(el){
     <select id="grTeam" aria-label="${GR_F==='mine'?'Your trades with one team':'Trades of one team'}"><option value="">${GR_F==='mine'?'Any team':'All teams'}</option>${LEAGUE.teams.filter(t=>inv.has(t.rid)).map(t=>`<option value="${t.rid}"${t.rid===GR_T?' selected':''}>${esc(cleanName(t.name)||t.name)} (${inv.get(t.rid)})</option>`).join('')}</select></label></div>`:'';
   const INTRO=`<p class="muted gr-intro">Graded by what each side got. <b>Now</b> = today's values, <b>Then</b> = the week it happened.</p>`;
   if(ALL.length&&!L.length){el.innerHTML=`${INTRO}${filt}<div class="box"><p class="muted" style="margin:0">${GR_F==='mine'&&GR_T==null?'You have not made a trade this season yet. When you do, it gets graded here.':'No trades here yet.'}</p></div>`;return;}
-  if(!L.length){el.innerHTML=`<div class="box"><h3>Trade grades</h3><p class="muted" style="margin:0">${LEAGUE.platform==='Fantrax'&&!Array.isArray(LEAGUE.trades)?'Fantrax does not share trade history with other apps, so trades in this league are not graded here. You can still grade any trade in the trade calculator.':LEAGUE.platform==='Yahoo'&&!Array.isArray(LEAGUE.trades)?'Trade history for Yahoo leagues is not available yet. It arrives once Yahoo approves Fair Catch. Your Sleeper leagues already show every trade here.':LEAGUE.live?'No trades in your league yet this season. When someone makes one, it gets graded here.':'Connect your Sleeper league to grade every trade in it.'}</p></div>`;return;}
+  if(!L.length){el.innerHTML=`<div class="box"><h3>Trade grades</h3><p class="muted" style="margin:0">${LEAGUE.man?'Past trades are not read for a league you added by hand. You can grade any trade in the trade calculator.':LEAGUE.platform==='Fantrax'&&!Array.isArray(LEAGUE.trades)?'Fantrax does not share trade history with other apps, so trades in this league are not graded here. You can still grade any trade in the trade calculator.':LEAGUE.platform==='Yahoo'&&!Array.isArray(LEAGUE.trades)?'Trade history for Yahoo leagues is not available yet. It arrives once Yahoo approves Fair Catch. Your Sleeper leagues already show every trade here.':LEAGUE.live?'No trades in your league yet this season. When someone makes one, it gets graded here.':'Connect your Sleeper league to grade every trade in it.'}</p></div>`;return;}
   const side=(s,m)=>{const g=gradeOf(m);return `<div class="gr-s${s.me?' me':''}"><div class="gr-h"><b class="gr-g ${gradeCls(g)}">${g}</b><span>${esc(s.name)}${s.me?' (you)':''}<small>got</small></span></div>${s.ids.map(id=>{const a=byId[id];return `<div class="gr-p">${posChip(a)}<button type="button" class="pp gr-n" data-pp="${a.id}">${esc(a.n)}</button><i class="num">${fmt(val(a))}</i></div>`;}).join('')}</div>`;};
   el.innerHTML=`${INTRO}${filt}
     <ul class="gr-list">${L.map((t,i)=>{const lead=Math.abs(t.now)<.08?'Even so far':(t.now>0?t.a.name:t.b.name)+' is winning';
@@ -4340,6 +4341,7 @@ async function shareGrade(t){
 function renderWaivers(el){
   const key=lkey();
   if(!(LCACHE&&LKEY===key)){el.innerHTML=`<div class="box">${fcLoader('Checking the waiver wire…','Comparing every free agent with your bench',null,'league')}</div>`;setTimeout(()=>{leagueData();fpFinish('league','Waivers ready',()=>renderLeague());},60);return;}
+  if(LEAGUE.partial){el.innerHTML=`<div class="box"><h3>Waivers</h3><p class="muted" style="margin:0">Free agents show up here once all ${LEAGUE.size} teams are in. You added ${LEAGUE.teams.length} so far.</p><div class="sh-act"><button type="button" class="btn primary" data-manedit="${esc(LEAGUE.id)}">Add teams</button></div></div>`;return;}
   const L=LCACHE, M=mgrModel(), budget=+LEAGUE.faab||0, rows=L.adds;
   const demand=p=>M?Object.values(M.by).filter(m=>!m.me&&m.need[p]>=.45).length:0;
   const bid=w=>{const a=byId[w.add],d=demand(a.p),frac=Math.max(.01,Math.min(.45,w.gain/2200))*(1+.12*Math.min(4,d));return [Math.max(1,Math.round(frac*.7*budget)),Math.max(1,Math.round(Math.min(.6,frac*1.15)*budget)),d];};
@@ -5190,6 +5192,8 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-bmcopy]')){const b=espnBmHref();(navigator.clipboard?navigator.clipboard.writeText(b):Promise.reject()).then(()=>toast('Copied. Now save it as a bookmark (see the steps).')).catch(()=>{window.prompt('Copy this, then save it as a bookmark:',b);});return;}
   if(t.closest('[data-eupd]')&&LEAGUE&&LEAGUE.espn){const c=CONN.find(x=>x.platform==='ESPN'&&String(x.espn)===String(LEAGUE.espn));CN.eL={id:String(LEAGUE.espn),season:String((c&&c.season)||LEAGUE.season||espnSeason())};CN.eq='leagueId='+LEAGUE.espn;CN.eerr='';CN.eleague=null;LGMENU=false;CN.open=true;LSUB='overview';renderLeague();setTimeout(()=>{const b=document.getElementById('espnBox');if(b)b.scrollIntoView({block:'start',behavior:'smooth'});},60);return;}
   const ea=t.closest('[data-eadd]'); if(ea){espnAdd(ea.dataset.eadd);return;}
+  if(t.closest('[data-manadd]')){manOpen();return;}
+  const mne=t.closest('[data-manedit]'); if(mne){manOpen(mne.dataset.manedit);return;}
   const fxf=t.closest('[data-fxfix]'); if(fxf){CN.xfx={q:fxf.dataset.fxfix,id:fxf.dataset.fxfix,nk:true};LGMENU=false;CN.open=true;LSUB='overview';renderLeague();setTimeout(()=>{const b=document.getElementById('xBox-fx');if(b)b.scrollIntoView({block:'start',behavior:'smooth'});},60);return;}
   if(t.closest('[data-fxcopy]')){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(FX_ASK).then(()=>toast('Copied')).catch(()=>toast('Copy not available here'));else toast('Copy not available here');return;}
   const xf=t.closest('[data-xfind]'); if(xf){xFind(xf.dataset.xfind);return;}
@@ -6029,9 +6033,58 @@ async function refreshConnected(){ // fresh rosters every time the app opens
     }catch(e){}
   }
 }
+/* ---------- a league added by hand: teams from screenshots, pasted text or typed names (league-import.js, on this device only).
+   Its rosters live in the list of connected leagues itself (c.man), so they follow the account and never depend on another site. ---------- */
+const MAN_LABEL='Added by hand';
+function manLeague(c){
+  const m=c.man, g=m.cfg||{}, sl=m.slots||{}, n=k=>+sl[k]||0, slots={QB:n('QB'),RB:n('RB'),WR:n('WR'),TE:n('TE'),FLEX:n('FLEX'),K:n('K'),DST:n('DST'),BN:n('BN'),IR:0}; if(g.qb==='sf') slots.SF=1;
+  const teams=m.teams.map((t,i)=>({rid:i+1,name:cleanName(t[0])||('Team '+(i+1)),rec:'',p:t[1].filter(x=>byName[x]),st:[]}));
+  const size=Math.max(teams.length,+g.teams||12);
+  return modeOv({id:c.id,name:cleanName(m.name)||'My league',platform:MAN_LABEL,live:true,man:true,priv:true,partial:teams.length<size,size,week:STATS&&STATS.week?STATS.week+1:1,fetched:String(c.at||'').slice(0,10),synced:c.at||'',
+    s:{mode:g.mode==='dynasty'?'dynasty':'redraft',qb:g.qb==='sf'?'sf':'1qb',teams:String(nearest(size,[8,10,12,14,16])),scoring:['ppr','half','std'].includes(g.scoring)?g.scoring:'ppr',tep:'0'},
+    slots,me:1,median:false,teams,waiver:'',moves:[],hist:[],trades:null,season:STATS?String(STATS.season):'',sched:[],pws:15,pteams:6});
+}
+function manRefresh(){ // rebuilt from the saved rosters, so new values and names always apply (also on a second device)
+  for(const c of CONN){ if(!c.man) continue;
+    try{const l=manLeague(c), ex=LEAGUES.find(x=>x.live&&String(x.id)===c.id); if(ex) Object.assign(ex,l); else LEAGUES.unshift(l); lgCacheSet(l);
+      if(LEAGUE&&String(LEAGUE.id)===c.id){LCACHE=null;PO=null;if(mtab==='league'&&LSUB!=='builder'&&!CN.open)renderLeague();}}catch(e){}
+  }
+}
+const loadImporter=()=>window.FCImport?Promise.resolve():loadScript(absUrl('league-import.js?v='+encodeURIComponent((document.querySelector('meta[name="fc-build"]')||{}).content||'dev')));
+async function manOpen(id){
+  const c=id?CONN.find(x=>x.id===id&&x.man):null;
+  if(!c&&!isPro()&&CONN.length>=1){openPro();return;}
+  try{await loadImporter();}catch(e){toast('Could not load this screen. Check your connection and try again.');return;}
+  const ORD={QB:0,RB:1,WR:2,TE:3,K:4,DST:5}, VAR={QB:'--qb',RB:'--rb',WR:'--wr',TE:'--te',K:'--kd',DST:'--dst'};
+  FCImport.open({sport:'nfl',draftKey:'faircatch-mandraft',toast,
+    players:ALL.filter(a=>a.p!=='PICK').map(a=>({id:a.n,n:a.n,p:a.p,t:a.t,v:Math.max(+a.r1||0,+a.d1||0)})),
+    rank:p=>ORD[p.p]==null?9:ORD[p.p], color:p=>`var(${VAR[p.p]||'--muted'})`,
+    cfg:[{key:'scoring',label:'Scoring',opts:[['ppr','PPR'],['half','Half'],['std','Standard']],def:S.scoring||'ppr'},{key:'qb',label:'Quarterbacks',opts:[['1qb','1 QB'],['sf','Superflex']],def:S.qb||'1qb'},
+      {key:'mode',label:'League type',opts:[['redraft','Redraft'],['dynasty','Dynasty']],def:S.mode==='redraft'?'redraft':'dynasty'},{key:'teams',label:'Teams in the league',opts:[['8','8'],['10','10'],['12','12'],['14','14'],['16','16']],def:'12'}],
+    slots:[['QB','QB',1],['RB','RB',2],['WR','WR',2],['TE','TE',1],['FLEX','Flex',1],['K','K',1],['DST','D/ST',1],['BN','Bench',6]],
+    draft:c?{name:c.man.name,cfg:{...c.man.cfg},slots:{...c.man.slots},teams:c.man.teams.map(t=>({name:t[0],ps:t[1].map(n=>({id:n}))}))}:null,
+    onSave(o){
+      const now=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Jerusalem'}).slice(0,16), e=c||{platform:MAN_LABEL,id:'man-'+Date.now().toString(36)};
+      e.man={name:o.name,cfg:o.cfg,slots:o.slots,teams:o.teams.map(t=>[t.name,t.ids])}; e.at=now; e.uname=o.teams.length+' teams'; e.name=o.name; if(c) delete e.mode;
+      if(!c){if(!CONN.length&&!SHOWDEMO) BUILTIN.forEach(b=>{const i=LEAGUES.indexOf(b);if(i>=0)LEAGUES.splice(i,1);});CONN.push(e);}
+      saveConn(); const l=manLeague(e), old=LEAGUES.find(x=>String(x.id)===l.id&&x.live);
+      if(old) Object.assign(old,l); else LEAGUES.unshift(l);
+      lgCacheSet(l);CN.open=false;LSUB=isPhone()?'home':'overview';useLeague(old||l);if(mtab!=='league')setMain('league');toast((c?'Updated ':'Added ')+l.name);
+    }});
+}
+function manBox(){
+  return `<div class="cn-y" id="manBox"><div class="sh-lbl">Any other site</div>
+    <p class="muted" style="margin:0 0 10px"><b>Add your league from screenshots.</b> Works with any site or app: screenshot each team's roster and we read the names on your device. Nothing is uploaded and no password is needed. You can also paste or type the names.</p>
+    <button type="button" class="btn primary" data-manadd="1">Add my league from screenshots</button></div>`;
+}
+function manStale(){
+  if(!LEAGUE||!LEAGUE.man) return '';
+  const t=Date.parse(String(LEAGUE.synced||'').replace(' ','T')+':00+02:00'), days=isNaN(t)?0:Math.floor((Date.now()-t)/864e5), old=days>=7;
+  return `<div class="box cn-banner es-stale${old?' old':''}"><div><b>${LEAGUE.partial?`${LEAGUE.teams.length} of ${LEAGUE.size} teams added.`:days>=1?`Rosters from ${days} day${days>1?'s':''} ago.`:'Your league is ready.'}</b><span class="muted"> ${LEAGUE.partial?'Add the rest to see free agents and better trades.':'After trades and pickups, update the rosters here.'}</span></div><button type="button" class="btn${old||LEAGUE.partial?' primary':''}" data-manedit="${esc(LEAGUE.id)}">${LEAGUE.partial?'Add teams':'Update'}</button></div>`;
+}
 function connectBox(){
   const conn=CONN.map(c=>{const l=LEAGUES.find(x=>x.live&&String(x.id)===c.id)||lgCacheGet(c.id)||{};
-    return `<li class="cn-l"><span><b>${esc(l.name||c.id)}</b><small>${esc(c.platform||'Sleeper')}${c.platform==='Yahoo'?'':' · '+esc(c.uname||'')}</small></span><button type="button" class="btn" data-cnrm="${esc(c.id)}" data-hold="Hold to remove"><span class="hl">Hold to remove</span></button></li>`;}).join('');
+    return `<li class="cn-l"><span><b>${esc(l.name||c.id)}</b><small>${esc(c.platform||'Sleeper')}${c.platform==='Yahoo'?'':' · '+esc(c.uname||'')}</small></span>${c.man?`<button type="button" class="btn" data-manedit="${esc(c.id)}">Edit</button>`:''}<button type="button" class="btn" data-cnrm="${esc(c.id)}" data-hold="Hold to remove"><span class="hl">Hold to remove</span></button></li>`;}).join('');
   const found=(CN.leagues||[]).map(l=>{const on=CONN.some(c=>c.id===l.id);
     return `<li class="cn-l"><span><b>${esc(l.name)}</b><small>${l.teams} teams · ${esc(l.season)}</small></span>${on?'<span class="tag win">Connected</span>':`<button type="button" class="btn primary" data-cnadd="${esc(l.id)}" ${CN.adding?'disabled':''}>${CN.adding===l.id?'Connecting…':'Connect'}</button>`}</li>`;}).join('');
   return `<div class="box cn"><h3>Connect your league</h3>
@@ -6039,6 +6092,7 @@ function connectBox(){
     <div class="cn-row"><label class="sr" for="cnUser">Sleeper username</label><input id="cnUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Sleeper username" value="${esc(CN.q)}"><button type="button" class="btn primary" data-cnfind="1" ${CN.busy?'disabled':''}>${CN.busy?'<span class="fc-spin" aria-hidden="true"></span>Looking…':'Find my leagues'}</button></div>
     ${CN.err==='OFFSITE'?`<p class="o-err" style="margin:10px 0 0">This preview can't reach Sleeper. Connecting a league works on the Fair Catch website.</p><a class="btn primary" style="margin-top:10px;display:inline-flex" href="https://amit20b.github.io/fair-catch/" target="_blank" rel="noopener">Open Fair Catch</a>`:CN.err?`<p class="o-err" style="margin:10px 0 0">${esc(CN.err)}</p>`:''}
     ${found?`<div class="sh-lbl">Your leagues${CN.user?` <small>(${esc(CN.user.name)})</small>`:''}</div><ul class="cn-list">${found}</ul>`:''}
+    ${manBox()}
     ${espnBox()}
     ${xBox('mfl')}
     ${xBox('ff')}
@@ -6444,7 +6498,7 @@ function isOwner(){try{return !!(ACC&&ACC.user&&ACC.user.owner);}catch(e){return
 try{if(location.hash==='#yahootest'){localStorage.setItem('faircatch-ytest','1');history.replaceState(null,'',location.pathname+location.search);}}catch(e){}
 function yahooBox(){
   if(!YAHOO_READY&&!isOwner()&&!(()=>{try{return localStorage.getItem('faircatch-ytest')==='1';}catch(e){return false;}})())
-    return `<div class="cn-y"><div class="sh-lbl">Yahoo</div><p class="muted" style="margin:0">Yahoo leagues are coming soon. For now, connect a Sleeper league, or add players by hand in the trade calculator.</p></div>`;
+    return `<div class="cn-y"><div class="sh-lbl">Yahoo</div><p class="muted" style="margin:0">Yahoo leagues are coming soon. For now, add your Yahoo league from screenshots, with the button above.</p></div>`;
   if(!FC_SITE) return `<div class="cn-y"><b>Yahoo</b><p class="muted">Connecting Yahoo works on the Fair Catch website.</p></div>`;
   const signed=!!YT.get();
   const found=(CN.yleagues||[]).map(l=>{const on=CONN.some(c=>c.key===l.key||c.id===l.id&&c.platform==='Yahoo');
@@ -6487,7 +6541,7 @@ fullRender();
 refreshConnected();
 refreshYahoo();
 refreshEspn();
-refreshX();
+refreshX(); manRefresh();
 // anonymous visit counter: a random id kept on this device, one ping a minute while the app is on screen (no names, no addresses)
 (function visitPing(){
   if(OWNER_BUILD) return;
