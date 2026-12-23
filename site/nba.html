@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qE+jaDsaSdVB9NRX/HOIG1dwbG1bM2o07bXHJZQTAGo=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sp2ATSWqjD1Vwp89S7jZqZrPamyOa9CS8snW5zPWzD4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -690,6 +690,8 @@ footer a{color:var(--muted)}
 .tpc .cr{width:44px;height:26px;display:block;margin:0 auto -5px;position:relative;z-index:1}
 .tpc .nm{max-width:100%;box-sizing:border-box;margin-top:4px;padding:5px 9px 6px;border-radius:10px;background:var(--bg)}
 .tpc .nm b{display:block;font-size:14px;line-height:1.2;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpc .nm.ln{padding-inline:5px}
+.tpc .nm.ln b{font-size:12.5px;letter-spacing:-.01em}
 .tpc .nm small{display:block;font:800 14px/1.25 var(--f);color:var(--pd)}
 .tpc .bk{display:grid;place-items:center;width:100%;height:var(--h);margin-top:8px;border-radius:10px 10px 0 0;background:linear-gradient(var(--pd),color-mix(in srgb,var(--pd) 62%,#070B1A));color:#0B1124;font:400 32px/1 var(--fd)}
 .tpc.p1{--pd:#FFC83D;--h:62px}
@@ -796,7 +798,7 @@ footer a{color:var(--muted)}
 .stg-p.two{grid-template-columns:1fr 1fr;gap:7px 14px}.stg-p div{grid-template-columns:auto minmax(20px,1fr) 28px}.stg-p span{color:var(--ink)}.stg-p i i{background:var(--accent)}.stg-p div.wk i i{background:var(--lose)}.stg-p.two span{width:42px}.stg-p:not(.two) span{width:66px}
 .bch{background:linear-gradient(#263FB0 0 38px,#F3F6FF 38px 41px,#1B2E86 41px)}.bch .ad{box-shadow:0 0 0 2px #1B2E86}.bch .in::before{top:66px}.bch .in::after{top:81px}.bch .jp .sp-n{margin-top:8px}
 .tpd{margin:0 0 12px;background:#1B2E86;--sc:var(--accent)}.tpd>svg{position:absolute;left:50%;top:0;width:min(100%,460px);height:auto;transform:translateX(-50%)}.tpd-r{padding-top:30px}.tpc .sp-w svg{width:80px;height:95px}.tpc.p1 .sp-w svg{width:98px;height:116px}.tpc .cr{width:44px;height:26px}
-.tpd .ct-l{z-index:3}.tpc .nm{padding:5px 6px 6px}.tpc .nm b{font-size:13.5px}
+.tpd .ct-l{z-index:3}.tpc .nm{padding:5px 6px 6px}.tpc .nm b{font-size:13.5px}.tpc .nm.ln{padding-inline:4px}.tpc .nm.ln b{font-size:12.5px}
 .vcr{grid-template-columns:24px minmax(0,1fr) auto;padding-right:14px;width:100%;text-align:left}.vcr .v{width:74px}.vcr .v .wch{white-space:nowrap}.vcr.pg{--pc:var(--pg)}.vcr.sg{--pc:var(--sg)}.vcr.sf{--pc:var(--sf)}.vcr.pf{--pc:var(--pf)}.vcr.c{--pc:var(--c)}.lkr .pg{--pc:var(--pg)}.lkr .sg{--pc:var(--sg)}.lkr .sf{--pc:var(--sf)}.lkr .pf{--pc:var(--pf)}.lkr .c{--pc:var(--c)}
 .vcr .who small{gap:0}.vcl .tier{width:100%;box-sizing:border-box}.vcr .v small{font-size:11.5px;color:var(--muted);margin-top:-3px}
 .vch{margin:2px 0 0}.vch+.srch{margin-top:12px}#posF{flex-wrap:nowrap;gap:5px}#posF button{flex:1 1 0;min-width:0;padding:0;min-height:42px;font-size:14px;text-align:center}#posF button.w{flex:0 0 46px;font-size:17px}
@@ -1286,7 +1288,7 @@ function renderRank(){
   var draw=function(){var n=norm(RQ), L=VAL.rank.filter(function(p){return (!n||norm(p.n+' '+(p.t||'')).indexOf(n)>=0)&&(RPOS==='All'||(RPOS==='W'?!!WATCH[p.id]:(p.p||[]).indexOf(RPOS)>=0))}).slice(0,200), pod=!n&&RPOS!=='W'&&L.length>4?L.slice(0,3):[], last=-1;
     $('.srch').classList.toggle('has',!!RQ);$('#wInfo').innerHTML=RPOS==='W'?wInfo():'';
     // the first three stand on the podium, the list goes on from the fourth
-    $('#rtop').innerHTML=pod.length?'<section class="tpd" aria-label="Top '+TL[RPOS]+'">'+FLOOR+'<h3 class="ct-l">Top '+TL[RPOS]+'</h3><div class="tpd-r">'+[1,0,2].map(function(i){var p=pod[i];return '<button class="tpc p'+(i+1)+'" data-p="'+p.id+'" aria-label="#'+(i+1)+' '+esc(p.n)+', '+num(val(p))+'">'+(i?'':CROWN)+floorJersey(p)+'<span class="nm"><b>'+esc(shortName(p.n,12))+'</b><small>'+num(val(p))+'</small></span><span class="bk">'+(i+1)+'</span></button>'}).join('')+'</div></section>':'';
+    $('#rtop').innerHTML=pod.length?'<section class="tpd" aria-label="Top '+TL[RPOS]+'">'+FLOOR+'<h3 class="ct-l">Top '+TL[RPOS]+'</h3><div class="tpd-r">'+[1,0,2].map(function(i){var p=pod[i];return '<button class="tpc p'+(i+1)+'" data-p="'+p.id+'" aria-label="#'+(i+1)+' '+esc(p.n)+', '+num(val(p))+'">'+(i?'':CROWN)+floorJersey(p)+'<span class="nm'+(shortName(p.n,12).length>9?' ln':'')+'"><b>'+esc(shortName(p.n,12))+'</b><small>'+num(val(p))+'</small></span><span class="bk">'+(i+1)+'</span></button>'}).join('')+'</div></section>':'';
     $('#rl').innerHTML=L.length?L.slice(pod.length).map(function(p,i){var k=tierOf(val(p)), h=!n&&RPOS!=='W'&&k!==last?'<div class="tier"><span>'+TIERS[k][0]+'</span><small>'+(k===0?num(TIERS[0][1])+'+':k===TIERS.length-1?'under '+num(TIERS[k-1][1]):num(TIERS[k][1])+' to '+num(TIERS[k-1][1]))+'</small></div>':'';last=k;
       return h+vRow(p,RPOS==='All'||RPOS==='W'||n?p.rk:pod.length+i+1,max,RPOS==='W'?wChip(p):'')}).join(''):(RPOS==='W'?'<p class="empty">Nobody yet. Open any player and tap ☆ Watch to follow his value.</p>':'<p class="empty">No players found.</p>')};
   var q=$('#rq');q.oninput=function(){RQ=q.value;draw()};$('.srch-x').onclick=function(){RQ='';q.value='';draw()};

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-frWPn6Wm0Ho5c7ouomjFkWq07G8gK0sEHDZdO+2g6L0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jsX0pgspBYTP1yt/C8ljmSKPPQzgXuZcPoI4Uv1beSM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1653,7 +1653,7 @@ html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3
 .tpc{position:relative;min-width:0;padding:0;border:0;background:none;color:var(--ink);font-family:var(--f);text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center}
 .tpc .sp-w svg{width:88px;height:84px}.tpc.p1 .sp-w svg{width:112px;height:107px}.tpc .sp-w .sp-k{width:60px;height:74px;font-size:25px}
 .tpc .cr{width:44px;height:26px;display:block;margin:0 auto -5px;position:relative;z-index:1}
-.tpc .nm{max-width:100%;box-sizing:border-box;margin-top:4px;padding:5px 9px 6px;border-radius:10px;background:var(--bg)}.tpc .nm b{display:block;font-size:14px;line-height:1.2;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpc .nm small{display:block;font:800 14px/1.25 var(--f-num);color:var(--pd)}
+.tpc .nm{max-width:100%;box-sizing:border-box;margin-top:4px;padding:5px 9px 6px;border-radius:10px;background:var(--bg)}.tpc .nm b{display:block;font-size:14px;line-height:1.2;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpc .nm.ln{padding-inline:5px}.tpc .nm.ln b{font-size:12.5px;letter-spacing:-.01em}.tpc .nm small{display:block;font:800 14px/1.25 var(--f-num);color:var(--pd)}
 .tpc .bk{display:grid;place-items:center;width:100%;height:var(--h);margin-top:8px;border-radius:10px 10px 0 0;background:linear-gradient(var(--pd),color-mix(in srgb,var(--pd) 62%,#070B1A));color:#0B1124;font:400 32px/1 var(--f-display)}
 .tpc.p1{--pd:#FFC83D;--h:62px}.tpc.p2{--pd:#C9D2E8;--h:44px}.tpc.p3{--pd:#E3A067;--h:32px}
 .mvx{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:12px 0 12px}.mvx-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px 0 14px}.mvx-h h3{margin:0;font:400 21px/1 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
@@ -2487,7 +2487,7 @@ function renderChart(){
   // the first three stand on the podium (not while searching), the list goes on from the fourth
   const pod=!q&&rows.length>4?rows.slice(0,3):[], tl={ALL:'players',QB:'quarterbacks',RB:'running backs',WR:'wide receivers',TE:'tight ends',K:'kickers',DST:'defenses',PICK:'picks'}[chartPos];
   document.getElementById('vcTop').innerHTML=pod.length?`<section class="tpd" aria-label="Top ${tl}"><div class="frm-z"><span>Top ${tl}</span></div><div class="tpd-r">${[1,0,2].map(i=>{const x=pod[i],a=x.a,m=a.p==='PICK'?a.n.match(/^(\d{4}) (?:(Early|Mid|Late) )?(\S+)/)||[]:null;
-    return `<button type="button" class="tpc p${i+1}" data-pp="${a.id}" aria-label="#${i+1} ${esc(a.n)}, ${fmt(x.v)}">${i===0?CROWN:''}${m?`<span class="sp-w"><span class="sp-k">${esc(m[3]||'Pick')}<small>${esc(m[1]||'')}</small></span></span>`:floorJersey(a)}<span class="nm"><b>${esc(m?(m[2]?m[2]+' pick':'Pick'):shortName(a,13))}</b><small>${fmt(x.v)}</small></span><span class="bk">${i+1}</span></button>`;}).join('')}</div></section>`:'';
+    return `<button type="button" class="tpc p${i+1}" data-pp="${a.id}" aria-label="#${i+1} ${esc(a.n)}, ${fmt(x.v)}">${i===0?CROWN:''}${m?`<span class="sp-w"><span class="sp-k">${esc(m[3]||'Pick')}<small>${esc(m[1]||'')}</small></span></span>`:floorJersey(a)}<span class="nm${!m&&shortName(a,13).length>9?' ln':''}"><b>${esc(m?(m[2]?m[2]+' pick':'Pick'):shortName(a,13))}</b><small>${fmt(x.v)}</small></span><span class="bk">${i+1}</span></button>`;}).join('')}</div></section>`:'';
   document.getElementById('moversBox').hidden=!!q||chartPos==='PICK';
   const total=rows.length; rows=rows.slice(0,chartLimit);
   const used=new Set([...T.A,...T.B]), tier=v=>TIERS.findIndex(t=>v>=t[1]); let last=-1;
