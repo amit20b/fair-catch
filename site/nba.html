@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JhLnrQHVvKcIAv7BdVnDnLcmmRRVywmdmfarCrIMXYM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Yinvx/ffo5UzsAFyzCWMzxE3TqNB29nDYhR9TrqlTYU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -600,8 +600,8 @@ function compute(){
     var base=S.fmt==='cat'?repl+(p.z9-zrep)*ratio:p.fp;
     p.ros=Math.max(0,base-repl)*p.eg;
     // dynasty: this season and the next five, each with the points and games our engine expects of him, 15% less a year
-    var tot=over(base,repl,3.5)*p.eg, low=Math.max(base,8);
-    (p.f||[]).forEach(function(x,h){tot+=Math.pow(.85,h+1)*over(low*x[0],repl,.9*((D.sig||[])[h]||7))*x[1]});
+    var tot=over(base,repl,3.5)*p.eg, low=Math.max(base,8), up=p.y===0?1.15:p.y<=2?1.05:(p.a||26)<30?1:.95;   // young players miss a forecast by more, so their upside counts more
+    (p.f||[]).forEach(function(x,h){tot+=Math.pow(.85,h+1)*over(low*x[0],repl,.9*up*((D.sig||[])[h]||7))*x[1]});
     p.dyn=tot;
   });
   // display scale 0..10000 per mode
