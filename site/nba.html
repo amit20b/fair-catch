@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HIgD8/PU4D1p2H1gnDaqJ5/cPJu12dlZLzJ88zGlAQE=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UVDEOebX1B1h+CKWHWyn9fSM/Au2xvIo/jylVVPxSzM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -627,10 +627,12 @@ var PFLOOR={'1E':.30,'1M':.16,'1L':.10,'2E':.05,'2M':.035,'2L':.025};
 function pickVal(pk){var b=VAL.dsSorted, r=PICKS[pk.slot]||74, v=(b[Math.min(b.length-1,r-1)]||{vd:0}).vd; v=Math.max(v,(PFLOOR[pk.slot]||.05)*10000); return Math.round(v*Math.pow(0.88,pk.yr-2027)*stratMult())}
 function pickName(pk){return pk.yr+' '+(pk.slot[0]==='1'?'1st':'2nd')+' ('+({E:'early',M:'mid',L:'late'})[pk.slot[1]]+')'}
 
-// ---------- trade math: no plain sums, the best player gets a premium; within 10% is even ----------
+// ---------- trade math: within 10% is even ----------
+// Values already start at a free pickup, so they simply add up. An extra premium for the best player was tried and dropped: in
+// trades it called even (about 17,000 made-up ones on the real 2016-2026 seasons), the side that got the star lost points
 function tradeScore(a,b){
   var all=a.concat(b), top=Math.max.apply(null,all.concat([1]));
-  var f=function(vs){return vs.reduce(function(s,v){return s+top*Math.pow(Math.max(0,v)/top,1.3)},0)};
+  var f=function(vs){return vs.reduce(function(s,v){return s+Math.max(0,v)},0)};
   var sa=f(a), sb=f(b), mxs=Math.max(sa,sb,1), d=(sa-sb)/mxs;
   return {a:sa,b:sb,d:d};
 }
@@ -804,7 +806,7 @@ function ttExplain(t,A,B){
   var pct=Math.round(Math.abs(t.d)*100), cls=Math.abs(t.d)<0.1?'even':t.d>0?'win':'lose', L=[];
   L.push([cls==='win'?'up':cls==='lose'?'dn':'',cls==='even'?'The two sides are '+pct+'% apart. Within 10% counts as fair.':(cls==='win'?'You':'They')+' come out ahead by '+num(Math.abs(t.a-t.b))+' ('+pct+'% of the bigger side).']);
   var all=gi.concat(ge).sort(function(a,b){return val(b)-val(a)}), best=all[0];
-  if(best&&all.length>2)L.push([ge.indexOf(best)>=0?'up':'dn',best.n+' is the best player in the deal (#'+best.rk+'). One star beats two good players, because he fills one lineup spot, so '+(ge.indexOf(best)>=0?'your':'their')+' side gets a premium.']);
+  if(best&&all.length>2)L.push(['',best.n+' is the best player in the deal (#'+best.rk+'). A star fills one lineup spot and leaves room for a free agent, and his value already counts that.']);
   var cn=consNote(A,B).trim();if(cn)L.push(['wa',cn]);
   if(S.fmt==='cat'){var d=CATS.filter(function(c){return !S.punt[c]}).map(function(c){return {c:c,v:zSum(ge,c)-zSum(gi,c)}});
     var up=d.filter(function(x){return x.v>0.4}).sort(function(a,b){return b.v-a.v}).slice(0,3), dn=d.filter(function(x){return x.v<-0.4}).sort(function(a,b){return a.v-b.v}).slice(0,3), j=function(a){return a.map(function(x){return CATN[x.c]}).join(', ')};
@@ -842,7 +844,7 @@ function renderTrade(){
   $('#app').innerHTML=opp+'<div class="desk">'+head+'<div class="sides">'+sideBlock('give','gpk','They receive','c-give')+sideBlock('get','tpk','I receive','c-get')+'</div>'+
     (empty?'':'<div class="acts"><button class="act" id="clr">'+ICON.trash+'Clear</button><button class="act" id="swp">'+ICON.swap+'Swap</button><button class="act" id="shr"><span class="lab">'+ICON.share+'Share</span><span class="ok">'+ICON.check+'Copied</span></button></div>')+'</div>'+
     (empty?'<div class="starts"><button class="start" id="ex"><b>Try an example</b><span>See a full verdict in one tap</span></button><button class="start" id="goLg"><b>Trades in my league</b><span>'+(S.league?'Fair offers from every team':'Connect it to trade from real rosters')+'</span></button></div>':'')+
-    (!empty&&A.length&&B.length?'<p class="fine">Within 10% counts as fair. The side with the best player gets a premium, so two good players do not automatically beat one star.'+consNote(A,B)+'</p>':'')+
+    (!empty&&A.length&&B.length?'<p class="fine">Within 10% counts as fair. Values show what a player adds over a free agent, so they add up.'+consNote(A,B)+'</p>':'')+
     (A.length&&B.length?'<div class="tt" id="tt">'+ttHtml(A,B)+'</div>':'');
   if($('#tt'))ttBind(A,B);
   if(lg)$('#oppSel').onchange=function(){S.opp=+this.value;S.get=[];S.tpk=[];renderTrade()};
@@ -1322,24 +1324,32 @@ function catWeights(lg,rid){ // weak categories count more, strong ones less, pu
     w[c]=S.punt[c]?0:i>n*2/3?1.6:i<=n/3?.5:1});return {w:w,rk:rk,n:n}}
 function zSum(ps,c){return ps.reduce(function(s,p){return s+(p.z[c]||0)},0)}
 function ord(n){return n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th')}
+// points a team's players bring per game day: the best starters count in full, the bench a third (it plays on days off)
+function lineupPts(ps){var m=1;VAL.rank.slice(0,150).forEach(function(p){m=Math.max(m,p.eg||0)});
+  return ps.map(function(p){return p.lv*Math.min(1,(p.eg||0)/m)}).sort(function(a,b){return b-a}).reduce(function(s,v,i){return s+(i<S.starters?v:.35*v)},0)}
 function findTrades(lg,me){
   var cat=S.fmt==='cat', out=[], hurt=function(p){return p.i&&/Out|IR|Sus/.test(p.i)};
   var mine=me.players.map(function(id){return IDX[id]}).filter(function(p){return p&&val(p)>0}).sort(function(a,b){return val(b)-val(a)}).slice(0,13);
   var owned={};lg.rosters.forEach(function(r){r.players.forEach(function(id){owned[id]=1})});
   var fa=lg.partial?null:VAL.rank.filter(function(p){return !owned[p.id]&&!hurt(p)})[0];
+  var byLine=!cat&&!(S.type==='dyn'&&S.strat==='reb'), all=function(r){return r.players.map(function(id){return IDX[id]}).filter(Boolean)}, meP=all(me), me0=byLine?lineupPts(meP):0;
   var W=cat?catWeights(lg,me.roster_id):null, gives=mine.map(function(p){return [p]});
   for(var i=0;i<mine.length;i++)for(var j=i+1;j<Math.min(mine.length,10);j++)gives.push([mine[i],mine[j]]);
   lg.rosters.forEach(function(r){if(r.roster_id===me.roster_id)return;
-    var TW=cat?catWeights(lg,r.roster_id):null;
+    var TW=cat?catWeights(lg,r.roster_id):null, thP=all(r), th0=byLine?lineupPts(thP):0;
     var theirs=r.players.map(function(id){return IDX[id]}).filter(function(p){return p&&val(p)>0&&!hurt(p)}).sort(function(a,b){return val(b)-val(a)}).slice(0,13);
     theirs.forEach(function(t){gives.forEach(function(g){
-      var sc=tradeScore([val(t)],g.map(val)); if(sc.d<-0.02||sc.d>0.1)return;           // fair, or a little in your favor
+      var sc=tradeScore([val(t)],g.map(val)); if(sc.d<(byLine?-0.05:-0.02)||sc.d>0.1)return;           // fair, or a little in your favor
       var got=[t].concat(g.length>1&&fa?[fa]:[]), mineG=0, theirG=0, best=[], need=[];
       if(cat){CATS.forEach(function(c){var dm=zSum(got,c)-zSum(g,c), dt=zSum(g,c)-t.z[c];mineG+=W.w[c]*dm;theirG+=TW.w[c]*dt;
           if(dm>0.4&&W.w[c]>1)best.push([dm,c]);if(TW.w[c]>1&&dt>0.4)need.push([dt,c])});
         if(mineG<0.8)return;}
+      else if(byLine){ // tested on past seasons: ideas picked by what both lineups gain brought about 70% more points than ideas picked by price alone
+        mineG=lineupPts(meP.filter(function(p){return g.indexOf(p)<0}).concat(got))-me0;if(mineG<.5)return;
+        var th1=thP.filter(function(p){return p!==t}).concat(g);if(g.length>1){var lo=th1.reduce(function(a,b){return b.lv*(b.eg||0)<a.lv*(a.eg||0)?b:a});th1=th1.filter(function(p){return p!==lo})}
+        theirG=lineupPts(th1)-th0;if(theirG<-.5)return;}
       else{var up=g.length>1?val(t)/Math.max.apply(null,g.map(val))-1:0;mineG=2*Math.min(up,.6)+5*sc.d;theirG=(g.length>1?1:0)+(0.1-sc.d)*10;if(mineG<=0.05)return;}
-      out.push({rid:r.roster_id,team:r.team,give:g,get:[t],d:sc.d,score:mineG+0.35*Math.max(-3,theirG),
+      out.push({rid:r.roster_id,team:r.team,give:g,get:[t],d:sc.d,score:byLine?mineG+.7*Math.min(theirG,4):mineG+0.35*Math.max(-3,theirG),gain:byLine?mineG:0,
         best:best.sort(function(a,b){return b[0]-a[0]}).slice(0,2).map(function(x){return x[1]}),need:need.sort(function(a,b){return b[0]-a[0]}).slice(0,1).map(function(x){return x[1]})});
     })});
   });
@@ -1360,7 +1370,7 @@ function findHtml(lg,me){
   var names=function(ps){return ps.map(function(p){return '<button class="lnk" data-p="'+p.id+'">'+esc(p.n)+'</button>'}).join(' + ')};
   return head+IDEAS.map(function(x,i){
     var why=cat?(x.best.length?'Helps your '+x.best.map(function(c){return CATN[c]}).join(' and '):'Adds value across your categories')+(x.need.length?'. They need '+CATN[x.need[0]]+', which you send.':'.')
-      :(x.give.length>1?'Two of yours for one better player: your lineup gets stronger and a roster spot opens.':x.d>0.02?'A fair swap that leaves you a little ahead.':'An even swap: about the same value both ways.');
+      :(x.give.length>1?(x.gain?'Two of yours for one better player: he fills one spot, and the open one goes to a free agent. Both lineups should gain.':'Two of yours for one better player: your lineup gets stronger and a roster spot opens.'):x.d>0.02?'A fair swap that leaves you a little ahead.':'An even swap: about the same value both ways.');
     var pct=Math.round(Math.abs(x.d)*100);
     return '<div class="idea"><div class="idea-h"><b>'+esc(x.team)+'</b><span class="'+(x.d>0.02?'up':'')+'">'+(x.d>0.02?'You +'+pct+'%':'Even')+'</span></div>'+
       '<div class="idea-r"><small class="c-give">You give</small><span>'+names(x.give)+'</span></div><div class="idea-r"><small class="c-get">You get</small><span>'+names(x.get)+'</span></div>'+

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3SinoAUzKD1t+g0LTrG81vW+GlV4DEf+u4V8pwILCqA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ylsFDWBG48CwtDOgKRD+M5JC8G2bhl9HFBz4EEk9AJU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1978,6 +1978,17 @@ if(PENDING_ROSTER) ROSTER=ids(PENDING_ROSTER);
 if(!ROSTER.length&&LEAGUE){const me=LEAGUE.teams.find(t=>t.rid===LEAGUE.me);if(me) ROSTER=idsOf(me.p);}
 const saveRoster=()=>save();
 const SLOT_POS=['QB','RB','WR','TE'];
+// points a week our model expects from the best lineup these players make (p.e: his points a game times how often he plays, for the rest of the season)
+const HAS_E=ALL.some(a=>a.e>0);
+let E_FREE=null;
+function expPts(ids){
+  if(!E_FREE){E_FREE={};const n={QB:18,RB:55,WR:62,TE:18};for(const p in n){const v=ALL.filter(a=>a.p===p&&a.e>0).map(a=>a.e).sort((x,y)=>y-x);E_FREE[p]=v[Math.min(n[p],v.length-1)]||0;}}
+  const s=(LEAGUE&&LEAGUE.slots)||{QB:1,RB:2,WR:2,TE:1,FLEX:2}, pl=ids.map(id=>byId[id]).filter(a=>a&&E_FREE[a.p]!=null).map(a=>[a.p,Math.max(a.out?0:a.e||0,0)]).sort((x,y)=>y[1]-x[1]), used=new Set(); let t=0;
+  const take=(n,ok,fr)=>{for(let k=0;k<n;k++){let i=pl.findIndex((x,j)=>!used.has(j)&&ok(x[0]));if(i>=0&&pl[i][1]>fr){used.add(i);t+=pl[i][1];}else t+=fr;}};
+  ['QB','RB','WR','TE'].forEach(p=>take(s[p]==null?{QB:1,RB:2,WR:2,TE:1}[p]:s[p],q=>q===p,E_FREE[p]));
+  take(s.FLEX==null?2:s.FLEX,q=>q!=='QB',Math.max(E_FREE.RB,E_FREE.WR,E_FREE.TE)); if(S.qb==='sf') take(1,()=>true,E_FREE.QB);
+  return t;
+}
 function teamProfile(ids,mode){ // mode: rate the roster as in this kind of league (default: yours)
   mode=mode||S.mode;
   const pl=ids.map(id=>byId[id]).filter(a=>a&&SLOT_POS.includes(a.p)).map(a=>({a,v:val(a,mode)})).sort((x,y)=>y.v-x.v);
@@ -2331,12 +2342,18 @@ function leagueData(){
       if(myGain<60||thGain<0) continue;               // must help both lineups, so the other manager has a reason to say yes
       found.push({team:t,give,get,r,myGain,thGain});
     }
-    found.sort((a,b)=>(b.myGain+.5*Math.max(0,b.thGain))-(a.myGain+.5*Math.max(0,a.thGain)));
+    let list=found;
+    if(HAS_E&&S.mode==='redraft'){const m0=expPts(myT.ids), t0=expPts(t.ids);
+      found.sort((a,b)=>(b.myGain+.5*Math.max(0,b.thGain))-(a.myGain+.5*Math.max(0,a.thGain)));
+      list=found.slice(0,400).filter(f=>{f.mp=expPts([...myT.ids.filter(id=>!f.give.includes(id)),...f.get])-m0;f.tp=expPts([...t.ids.filter(id=>!f.get.includes(id)),...f.give])-t0;return f.mp>=0&&f.tp>=-.3;});}
+    const rk=f=>f.mp!=null?f.mp*900+450*Math.max(0,f.tp)+f.myGain+.5*Math.max(0,f.thGain):f.myGain+.5*Math.max(0,f.thGain);
+    list.sort((a,b)=>rk(b)-rk(a));
     // keep the two best, avoiding near-duplicates
-    const kept=[];for(const f of found){if(kept.length>=8)break;if(kept.some(k=>k.get.join()===f.get.join()||k.give.join()===f.give.join()))continue;kept.push(f);}
+    const kept=[];for(const f of list){if(kept.length>=8)break;if(kept.some(k=>k.get.join()===f.get.join()||k.give.join()===f.give.join()))continue;kept.push(f);}
     ideas.push(...kept);
   }
-  ideas.sort((a,b)=>(b.myGain+.5*Math.max(0,b.thGain))-(a.myGain+.5*Math.max(0,a.thGain)));
+  const rk=f=>f.mp!=null?f.mp*900+450*Math.max(0,f.tp)+f.myGain+.5*Math.max(0,f.thGain):f.myGain+.5*Math.max(0,f.thGain);
+  ideas.sort((a,b)=>rk(b)-rk(a));
   // waiver plan: best add/drop move, apply it, then find the next best move on the new roster
   const rostered=new Set(teams.flatMap(t=>t.ids));
   const faAll=LEAGUE&&LEAGUE.partial?[]:POOL.filter(x=>x.a.p!=='PICK'&&!rostered.has(x.a.id)&&!x.a.out).slice(0,70);   // a league added by hand with teams missing: who is free is not known
@@ -2353,7 +2370,7 @@ function leagueData(){
   }
   LCACHE={teams,myT,power,pfRank,posRank,ideas:ideas.slice(0,90),adds:adds.slice(0,8),fasTop:faAll.slice(0,12)};
   LKEY=key;
-  try{LCACHE.ideas.forEach(it=>{it.acc=acceptScore(it);});const sc=it=>it.myGain+.5*Math.max(0,it.thGain)+120*(it.fit?it.fit.my:0)+6*(it.fit?it.fit.acc:0);LCACHE.ideas.sort((a,b)=>sc(b)-sc(a));}catch(e){}
+  try{LCACHE.ideas.forEach(it=>{it.acc=acceptScore(it);});const sc=it=>rk(it)+120*(it.fit?it.fit.my:0)+6*(it.fit?it.fit.acc:0);LCACHE.ideas.sort((a,b)=>sc(b)-sc(a));}catch(e){}
   return LCACHE;
 }
 /* ---------- manager model: what each team is missing, and how its manager has moved this season ---------- */
@@ -3701,11 +3718,11 @@ function ourSellItems(items){
     const a=byId[id]; if(!a||seen.has(id)||!BOOM[a.p]||a.p==='K'||a.p==='DST'||gone(a)) return;
     const st=statOf(id), rp=recPts(a), g=(st&&st.g||[]).map(x=>x[2]+x[3]*rp); if(g.length<4) return;
     const ppg=g.reduce((t,v)=>t+v,0)/g.length, l3=g.slice(-3).reduce((t,v)=>t+v,0)/3, prk=ppgRank(a), vrk=POSRANK[id]||null, P=a.p;
-    const hot=l3>=ppg*1.25&&l3>=BOOM[P]*.75, cold=l3<=ppg*.75, producing=prk&&vrk&&prk<=vrk*.6&&prk<=24, lagging=prk&&vrk&&prk>=vrk*1.5;
+    const hot=l3>=ppg*1.25&&l3>=BOOM[P]*.75&&prk&&vrk&&vrk>=prk, cold=l3<=ppg*.75, producing=prk&&vrk&&prk<=vrk*.6&&prk<=24, lagging=prk&&vrk&&prk>=vrk*1.5;
     let cat=null, why='';
-    if(hot||producing){ cat='sh'; why=hot?`Hot streak: ${f1(l3)} points a game over his last 3, up from ${f1(ppg)} for the season. Streaks usually cool off, so his price may never be higher.`
+    if(hot||producing){ cat='sh'; why=hot?`Hot streak: ${f1(l3)} points a game over his last 3, up from ${f1(ppg)} for the season. Our model rates him ${P}${vrk}, lower than his ${P}${prk} by points, and in past seasons players like him dropped back.`
       :`Scoring like ${P}${prk} (${f1(ppg)} points a game) while his trade value ranks ${P}${vrk}. Managers who chase points will pay for that now.`; }
-    else if(cold&&lagging){ cat='sl'; why=`Down to ${f1(l3)} points a game over his last 3 (${f1(ppg)} for the season) and scoring like ${P}${prk} while still valued as ${P}${vrk}. Trade him while his name still carries value.`; }
+    else if(cold&&lagging){ cat='hold'; why=`Cold: ${f1(l3)} points a game over his last 3 (${f1(ppg)} for the season). Our model still rates him ${P}${vrk}, and in past seasons players like him usually came back. Don't sell him low.`; }
     if(!cat) return;
     out.push({a,calls:[],why,c:{},buy:0,sell:0,hold:0,cat,ppg,l3,prk,vrk,hot,cold,ours:'',n:0,mine:true,hurt:hurtNow(a)});
   });
@@ -3740,9 +3757,9 @@ function renderMarket(el){
   const votes=x=>x.cat==='bl'||x.cat==='bh'?x.buy:x.cat==='sh'||x.cat==='sl'?x.sell:x.cat==='hold'?x.hold:x.n;
   const chips=L=>L.length?L.map(x=>`<span class="mk-chip">${nameChip(x.a.id).replace(/<i class="num">.*?<\/i>/,'')}${MK_OLD?'':`<small>${votes(x)}</small>`}</span>`).join(''):'<span class="muted">None this week</span>';
   const dates=MARKET.sources.map(s=>s.date).sort(), d=s=>s.slice(5).replace('-','/');
-  let h=MK_OLD?`<div class="box"><h3>Buy &amp; sell</h3>
+  let h=deadlineNote()+(MK_OLD?`<div class="box"><h3>Buy &amp; sell</h3>
     <p class="muted" style="margin:0 0 10px">Picked by our own numbers: where a player's points so far and what our model expects from him do not match.</p>`:`<div class="box"><h3>Buy &amp; sell: what the experts say</h3>
-    <p class="muted" style="margin:0 0 10px">Calls from ${MARKET.sources.length} expert articles (${[...new Set(MARKET.sources.map(s=>s.site))].join(', ')}), published ${d(dates[0])}–${d(dates[dates.length-1])}, checked against our own numbers. Updated every week.</p>`;
+    <p class="muted" style="margin:0 0 10px">Calls from ${MARKET.sources.length} expert articles (${[...new Set(MARKET.sources.map(s=>s.site))].join(', ')}), published ${d(dates[0])}–${d(dates[dates.length-1])}, checked against our own numbers. Updated every week.</p>`);
   if(LEAGUE) h+=`<div class="mk-sum">
       <div><b class="mk-lbl">Sell from your team</b>${chips(sellMine)}</div>
       ${MK_OLD?'':`<div><b class="mk-lbl">Experts back your guys</b>${chips(keepMine.slice(0,6))}</div>`}
@@ -3751,12 +3768,12 @@ function renderMarket(el){
     </div>${MK_OLD?'':'<p class="note" style="text-align:left;margin:4px 0 0">The small number is how many experts made that call (sell, buy or hold).</p>'}`;
   if(hurtBuys.length) h+=`<div class="mk-hurt"><b>Injured, so off the buy lists</b>${hurtBuys.map(x=>`<span class="lp">${posChip(x.a)}<b class="pp" data-pp="${x.a.id}">${esc(x.a.n)}</b><span class="inj">${esc(x.hurt.t)}</span></span>`).join('')}<small>Some expert calls were written before the injury. An injured player can still be a buy-low if you can wait, but check the news first: how long he is out matters. Our injury data updates every morning, and players go back on the lists once they are healthy.</small></div>`;
   h+=`</div>`;
-  const cats=MK_OLD?['sh','bl','sl']:['sh','bl','bh','sl','split','hold'], cnt=k=>items.filter(x=>x.cat===k&&pass(x)).length;
+  const cats=MK_OLD?['sh','bl','hold']:['sh','bl','bh','sl','split','hold'], cnt=k=>items.filter(x=>x.cat===k&&pass(x)).length;
   if(!cnt(MKT_CAT)&&!MKT_PICKED) MKT_CAT=cats.find(k=>cnt(k))||'sh';
   const L=items.filter(x=>x.cat===MKT_CAT&&pass(x)).sort(byV), shown=L.slice(0,MKT_LIMIT);
   h+=`<div class="box" id="mkList"><div class="mk-cats" role="tablist" aria-label="Expert call">${cats.map(k=>`<button type="button" role="tab" class="mk-cat ${k}" data-mkcat="${k}" aria-selected="${k===MKT_CAT}"><b>${MCAT[k][0]}</b><small>${cnt(k)}</small></button>`).join('')}</div>
     <div class="posf mk-f" role="group" aria-label="Show">${[['all','Everyone'],['mine','My team'],['other','Other teams'],['fa','Free agents']].map(([k,l])=>`<button type="button" data-mktf="${k}" aria-pressed="${k===MKT_F}">${l}</button>`).join('')}</div>
-    <p class="muted" style="margin:10px 0 8px">${MK_OLD?{sh:'Scoring above their price: a good time to cash them in.',bl:'Our model rates them higher than their points so far, so they may come cheap.',sl:'Scoring is down and the name still carries value.'}[MKT_CAT]||'':MCAT[MKT_CAT][1]}${(MKT_CAT==='sh'||MKT_CAT==='sl')&&LEAGUE?` Only your players in ${esc(LEAGUE.name)}${MK_OLD?'.':': expert calls first, then ones from our own numbers.'}`:''}</p>
+    <p class="muted" style="margin:10px 0 8px">${MK_OLD?{sh:'Scoring above their price: a good time to cash them in.',bl:'Our model rates them higher than their points so far, so they may come cheap.',hold:'Cold right now, but our model still likes them. Players like these usually came back.'}[MKT_CAT]||'':MCAT[MKT_CAT][1]}${(MKT_CAT==='sh'||MKT_CAT==='sl')&&LEAGUE?` Only your players in ${esc(LEAGUE.name)}${MK_OLD?'.':': expert calls first, then ones from our own numbers.'}`:''}</p>
     ${shown.length?`<ul class="mkl">${shown.map(mktCard).join('')}</ul>`:`<p class="muted">${(MKT_CAT==='bl'||MKT_CAT==='bh')&&MKT_F==='mine'?'Buy lists skip your own players. Try Other teams or Free agents.':(MKT_CAT==='sh'||MKT_CAT==='sl')&&LEAGUE?(MKT_F==='mine'||MKT_F==='all'?'None of your players fit this call right now.':'Sell lists only show your own players. Tap My team or Everyone.'):'Nobody here with this filter.'}</p>`}
     ${L.length>MKT_LIMIT?`<div style="text-align:center;margin-top:10px"><button class="btn" type="button" data-mkmore="1">Show more (${L.length-MKT_LIMIT} more)</button></div>`:''}</div>`;
   if(!MK_OLD) h+=`<div class="box"><h3>Sources</h3><ul class="mk-srcs">${MARKET.sources.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.site)}: ${esc(s.title)}</a> <span class="muted">${esc(s.author)}, ${esc(s.date)}</span></li>`).join('')}</ul>
@@ -4413,6 +4430,23 @@ async function shareGrade(t){
   if(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='trade-grade.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast('Image saved');}
 }
 
+/* ---------- free agents who would start for you this week, by the weekly projections ---------- */
+function weekAdds(){
+  if(!LEAGUE||LEAGUE.partial||!SCHED||STATS.pjw!==SCHED.week||(+LEAGUE.week&&+LEAGUE.week!==SCHED.week)) return [];
+  const L=leagueData(), on=new Set(L.teams.flatMap(t=>t.ids)), ids=myIdsNow(), slots=lineupSlots(), P={};
+  ids.forEach(id=>{const a=byId[id];if(a&&a.p!=='PICK')P[id]=weekProj(a);});
+  const me=myTeam(), cur=me&&me.st&&me.st.length?idsOf(me.st.filter(Boolean)).filter(id=>P[id]):null, mine=ids.filter(id=>P[id]);
+  const sum=l=>l.reduce((t,s)=>t+(s.id!=null?P[s.id].pts:0),0), base=bestLineup(mine,cur,slots,P), b0=sum(base), st0=new Set(base.map(s=>s.id)), by={};
+  ALL.forEach(a=>{if(on.has(a.id)||!PJ(a)||!slots.some(s=>s.pos.includes(a.p)))return;const w=weekProj(a);if(w.status==='ok'&&w.pts>3)(by[a.p]=by[a.p]||[]).push([a,w]);});
+  const out=[];for(const k in by) by[k].sort((x,y)=>y[1].pts-x[1].pts).slice(0,2).forEach(([a,w])=>{P[a.id]=w;const l=bestLineup([...mine,a.id],cur,slots,P), g=sum(l)-b0, st=new Set(l.map(s=>s.id));
+    const o=[...st0].find(id=>id!=null&&!st.has(id));if(st.has(a.id)&&g>=1)out.push({a,w,g,o:o==null?null:o});delete P[a.id];});
+  return out.sort((x,y)=>y.g-x.g).slice(0,4);
+}
+function weekAddsBox(){
+  const R=weekAdds(); if(!SCHED||STATS.pjw!==SCHED.week||(+LEAGUE.week&&+LEAGUE.week!==SCHED.week)) return '';
+  const bare=id=>nameChip(id).replace(/<i class="num">.*?<\/i>/,'');
+  return `<div class="box"><h3>Help for week ${SCHED.week}</h3>${R.length?`<p class="muted" style="margin:0 0 8px">Free agents who would start for you this week, by our projections.</p><ul class="wv-list">${R.map(x=>`<li class="wv"><div class="wv-p"><span class="lbl get">Start</span>${bare(x.a.id)}<b class="num" style="margin-left:auto">${f1(x.w.pts)}</b></div>${x.o!=null?`<div class="wv-p"><span class="lbl give">Over</span>${bare(x.o)}</div>`:''}<div class="wv-f"><span>Your lineup <b class="up">+${f1(x.g)} pts</b> this week</span><span class="muted">${x.w.game?`${x.w.game.home?'vs':'@'} ${esc(x.w.game.opp)} · ${kickTxt(x.w.game)}`:''}</span></div></li>`).join('')}</ul>`:'<p class="muted" style="margin:0">No free agent projects to beat your starters this week.</p>'}</div>`;
+}
 /* ---------- waiver assistant: best pickups, who to drop, and what to bid ---------- */
 function renderWaivers(el){
   const key=lkey();
@@ -4420,8 +4454,8 @@ function renderWaivers(el){
   if(LEAGUE.partial){el.innerHTML=`<div class="box"><h3>Waivers</h3><p class="muted" style="margin:0">Free agents show up here once all ${LEAGUE.size} teams are in. You added ${LEAGUE.teams.length} so far.</p><div class="sh-act"><button type="button" class="btn primary" data-manedit="${esc(LEAGUE.id)}">Add teams</button></div></div>`;return;}
   const L=LCACHE, M=mgrModel(), budget=+LEAGUE.faab||0, rows=L.adds;
   const demand=p=>M?Object.values(M.by).filter(m=>!m.me&&m.need[p]>=.45).length:0;
-  const bid=w=>{const a=byId[w.add],d=demand(a.p),frac=Math.max(.01,Math.min(.45,w.gain/2200))*(1+.12*Math.min(4,d));return [Math.max(1,Math.round(frac*.7*budget)),Math.max(1,Math.round(Math.min(.6,frac*1.15)*budget)),d];};
-  el.innerHTML=`<div class="box"><p class="muted" style="margin:0 0 10px">Your best pickups in order: do #1 first, then #2 on the new roster, and so on. ${esc(LEAGUE.waiver||'')}.</p>
+  const bid=w=>{const a=byId[w.add],d=demand(a.p),frac=a.p==='K'?.015:a.p==='DST'?Math.min(.04,.01+w.gain/15000):Math.max(.01,Math.min(.45,w.gain/2200))*(1+.12*Math.min(4,d));return [Math.max(1,Math.round(frac*.7*budget)),Math.max(1,Math.round(Math.min(.6,frac*1.15)*budget)),d];};
+  el.innerHTML=weekAddsBox()+`<div class="box"><h3>For the rest of the season</h3><p class="muted" style="margin:0 0 10px">Your best pickups in order: do #1 first, then #2 on the new roster, and so on. ${esc(LEAGUE.waiver||'')}.</p>
     ${rows.length?`<ul class="wv-list">${rows.map((w,i)=>{const a=byId[w.add],b=budget?bid(w):null,dm=demand(a.p);
       return `<li class="wv"><div class="wv-h"><span class="wl-n">${i+1}</span><div class="wv-p"><span class="lbl get">Add</span>${nameChip(w.add)}</div></div>
         <div class="wv-p"><span class="lbl give">Drop</span>${nameChip(w.drop)}</div>

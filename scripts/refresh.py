@@ -86,6 +86,8 @@ if eng:
             p["r1"] = p["r2"] = p["d1"] = p["d2"] = 0; continue
         used.add(q["id"]); gsid[q["id"]] = p["id"]; p["r1"], p["r2"], p["d1"], p["d2"] = q["v"]
         if q["a"] == q["a"]: p["a"] = round(q["a"], 1)
+        x = q["fc"][0]; p.pop("e", None)
+        if x[0] * x[1] >= 1 and not p.get("out"): p["e"] = round(x[0] * x[1], 1)      # points a week he should bring from here on, for the trade ideas
         if q["dr"]: p["dr"] = q["dr"]                         # his place at his position on draft day, for the player card
         # out for the season: on injured reserve with too few weeks left to come back (a player on reserve misses four games
         # at least), or already marked so and still there
