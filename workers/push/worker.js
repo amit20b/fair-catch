@@ -9,6 +9,7 @@
      POST /push/watch        { sport: 'nba', k, list: [{id, n}] }  the basketball page's watchlist (k: 0 points, 1 dynasty, 2 9-cat)
      GET  /push/discord      the user's Discord channels;  POST /push/discord { league_id, hook }  ;  POST /push/discord/remove { league_id }
    Every hour (cron):
+     - starts the site's data refresh on GitHub (see freshen)
      - a player on your Scouting list moved 10% or more in value this week
      - a trade went through in one of your Sleeper, MyFantasyLeague or Fleaflicker leagues
      - a player on your basketball watchlist moved 10% or more since the last alert, or was ruled out
@@ -329,6 +330,20 @@ async function hourlyRun(env) {
   }
 }
 
+/* ---------- keep the site fresh ----------
+   GitHub's own hourly timer often runs hours late, so this server starts the data refresh every hour. The secret
+   GH_REFRESH_TOKEN (set by the owner in Cloudflare) may only start workflows of this one repository. Without it, or if
+   GitHub says no, nothing breaks: GitHub's own timer still runs. */
+async function freshen(env, now = Date.now()) {
+  if (!env.GH_REFRESH_TOKEN) return 'no key yet';
+  const wf = 'https://api.github.com/repos/amit20b/fair-catch/actions/workflows/refresh.yml';
+  const headers = { Authorization: 'Bearer ' + env.GH_REFRESH_TOKEN.trim(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': UA };
+  const l = await fetch(wf + '/runs?per_page=1', { headers });
+  if (l.ok) { const r = ((await l.json()).workflow_runs || [])[0]; if (r && now - new Date(r.created_at) < 40 * 60e3) return 'one ran a short while ago'; }
+  const d = await fetch(wf + '/dispatches', { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{"ref":"main"}' });
+  return d.ok ? 'started' : 'GitHub answered ' + d.status;
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
@@ -404,5 +419,5 @@ export default {
       return json(req, { error: 'Not found' }, 404);
     } catch (e) { return json(req, { error: 'Server error' }, 500); }
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(hourly(env)); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(freshen(env).then((r) => console.log('refresh: ' + r)).catch((e) => console.log('refresh failed: ' + e.message))); ctx.waitUntil(hourly(env)); },
 };
