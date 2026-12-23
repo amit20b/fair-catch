@@ -210,7 +210,7 @@ if B and B.get("players") and B["players"][0].get("v"):
         sub = " · ".join(x for x in (pos, p.get("t") or "Free agent", f'{int(p["a"])} years old' if p.get("a") else "", p.get("i") or "") if x)
         text = (f"{E(p['n'])} averages {line} per game this season ({p.get('gp') or 0} games). "
                 f"His dynasty trade value is {fmt(v[1])} (#{brank[1][p['id']]}), and for the rest of this season he is worth {fmt(v[0])} in points leagues "
-                f"and {fmt(v[2])} in 9-category leagues (12 teams). Values run from 0 to 10,000, count expected games and injuries, and update every hour.")
+                f"and {fmt(v[2])} in 9-category leagues (12 teams). Values run from 0 to 10,000, come from Fair Catch's own model, count expected games and injuries, and update every day.")
         near = sorted((q for q in bkeep if q is not p), key=lambda q: abs(q["v"][1] - v[1]))[:8]
         near_html = "".join(f'<li><a href="../{bslug[q["id"]]}/">{E(q["n"])} <span>{fmt(q["v"][1])}</span></a></li>' for q in sorted(near, key=lambda q: -q["v"][1]))
         body = (f'<h1>{E(p["n"])} trade value</h1><p class="sub">{E(sub)} · Updated {E(bupd)}</p><div class="hero">{hero}</div>'

@@ -51,20 +51,23 @@ jobs:
           python scripts/check.py work/out.html work/app.js site/index.html
           node --check work/app.js
 
-      - name: Basketball values (Sleeper public data)
+      - name: Basketball values (our engine, SportsDataverse open data)
         continue-on-error: true
         run: |
           set -e
           mkdir -p work/nba && cd work/nba
-          A=https://api.sleeper.app/v1
-          curl -fsS $A/state/nba -o state.json
-          S=$(jq -r .season state.json); P=$(jq -r .previous_season state.json)
-          curl -fsS $A/players/nba | jq -c 'with_entries(.value |= {n:(.full_name // ((.first_name // "")+" "+(.last_name // ""))),t:.team,p:.fantasy_positions,a:.age,b:.birth_date,y:.years_exp,i:.injury_status,s:.status,ac:.active,r:.search_rank,nu:.number})' > players.json
-          curl -fsS $A/stats/nba/regular/$S -o season.json
-          curl -fsS $A/stats/nba/regular/$P -o prev.json
-          curl -fsS $A/projections/nba/regular/$S -o proj.json
+          Y=$(( $(date -u +%Y) + ( $(date -u +%-m) >= 9 ? 1 : 0 ) ))       # the 2026-27 season is called 2027
+          B=https://github.com/sportsdataverse/sportsdataverse-data/releases/download
+          curl -fsSL "$B/espn_nba_player_boxscores/player_box_$Y.csv" -o player_box.csv
+          curl -fsSL "$B/espn_nba_rosters/rosters_$Y.csv" -o rosters.csv
+          curl -fsSL "$B/espn_nba_player_core/player_core_$Y.csv" -o core.csv
+          { pip install -q pyarrow && curl -fsSL "$B/espn_nba_injuries/injuries_$Y.parquet" -o injuries.parquet; } || echo "no injury list this run"
+          # Sleeper's player list, at most once a day as they ask: only links players to people's Sleeper leagues
+          if [ "$(jq -r '.links // ""' ../../site/nba/values.json)" != "$(date -u +%F)" ]; then
+            curl -fsS https://api.sleeper.app/v1/players/nba | jq -c 'with_entries(.value |= {n:(.full_name // ((.first_name // "")+" "+(.last_name // ""))),t:.team,p:.fantasy_positions,ac:.active,nu:.number})' > players.json || rm -f players.json
+          fi
           cd ../..
-          python scripts/nba/values.py work/nba work/nba-values.json
+          python scripts/nba/build.py work/nba site/nba/values.json work/nba-values.json
 
       - name: Fantrax player names (Fantrax's published API)
         # Fantrax asks for an API key since December 2026 (a free single-league key covers this list). Without the

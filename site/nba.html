@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9MT8y3vwnbKyioLz5PE9fs+2UyOV1pPAauldDtDQ5Kg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JhLnrQHVvKcIAv7BdVnDnLcmmRRVywmdmfarCrIMXYM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -530,7 +530,7 @@ footer a{color:var(--muted)}
     <button data-tab="league" aria-current="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v6c0 4-3.5 7-8 8-4.5-1-8-4-8-8V7z"/></svg>My League</button>
   </nav>
   <main id="app"><p class="empty">Loading values…</p></main>
-  <footer><span id="dUpd"></span>Values computed by Fair Catch from this season's stats (Sleeper public data). Not affiliated with the NBA or Sleeper. <a href="nba/players/">Every player's value</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
+  <footer><span id="dUpd"></span>Values by Fair Catch's own model, learned from 20 NBA seasons. Statistics, rosters and injuries: <a href="https://github.com/sportsdataverse/hoopR-nba-data" target="_blank" rel="noopener">SportsDataverse</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), turned into values by us. Not affiliated with the NBA or Sleeper. <a href="nba/players/">Every player's value</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
 </div>
 <div class="scrim" id="scrim" hidden></div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
@@ -569,10 +569,12 @@ var SCX={fgm:function(p){return sv(p,'fgm')},fga:function(p){return sv(p,'fga')}
 function scOk(sc){return !!sc&&SCK.some(function(k){return +sc[k]})}
 
 function sv(p,k){return p.s[ST[k]]||0}
-function growth(a){return a<21?1.08:a<24?1.05:a<27?1.02:a<30?1:a<32?0.95:a<35?0.9:0.85}
+// what a forecast is worth over a free pickup: a player who may turn out better than it still has some value below the line
+function phi(z){var t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function over(q,base,sig){var z=(q-base)/sig;return sig*.3989423*Math.exp(-z*z/2)+(q-base)*phi(z)}
 function soft(z){return Math.abs(z)<=3?z:(z>0?1:-1)*(3+(Math.abs(z)-3)*0.5)}
 
-// ---------- the model (same as scripts/nba/values.py, but for this league's settings) ----------
+// ---------- the model (same as scripts/nba/build.py, but for this league's settings) ----------
 function compute(){
   var P=D.players, sc=scOk(S.sc)?S.sc:DEF_SC, T=S.teams, slots=S.starters, xk=Object.keys(SCX).filter(function(k){return +sc[k]});
   P.forEach(function(p){var f=0;SCK.forEach(function(k){if(sc[k])f+=sv(p,k)*sc[k]});xk.forEach(function(k){f+=SCX[k](p)*sc[k]});p.fp=f});
@@ -597,13 +599,10 @@ function compute(){
   P.forEach(function(p){
     var base=S.fmt==='cat'?repl+(p.z9-zrep)*ratio:p.fp;
     p.ros=Math.max(0,base-repl)*p.eg;
-    var a=p.a||26, f=base, tot=0;
-    for(var y=0;y<5;y++){tot+=Math.max(0,f-repl)*70*Math.pow(0.85,y);f*=growth(a+y)}
-    p.dstat=tot;
-  });
-  var ds=P.map(function(p){return p.dstat}).sort(function(a,b){return b-a});
-  P.forEach(function(p){
-    if(p.ad){var m=ds[Math.min(ds.length-1,Math.max(0,Math.round(p.ad)-1))], w=p.y<=2?0.6:0.4; p.dyn=(1-w)*p.dstat+w*m}else p.dyn=p.dstat;
+    // dynasty: this season and the next five, each with the points and games our engine expects of him, 15% less a year
+    var tot=over(base,repl,3.5)*p.eg, low=Math.max(base,8);
+    (p.f||[]).forEach(function(x,h){tot+=Math.pow(.85,h+1)*over(low*x[0],repl,.9*((D.sig||[])[h]||7))*x[1]});
+    p.dyn=tot;
   });
   // display scale 0..10000 per mode
   var mx={ros:1,dyn:1}; P.forEach(function(p){mx.ros=Math.max(mx.ros,p.ros);mx.dyn=Math.max(mx.dyn,p.dyn)});
@@ -886,7 +885,7 @@ function renderRank(){
     '<div class="srch big">'+ICON.search+'<input id="rq" type="search" placeholder="Filter by name or team" autocomplete="off" enterkeyhint="search" value="'+esc(RQ)+'"><button class="srch-x" aria-label="Clear search">'+ICON.x+'</button></div>'+
     '<div class="pills" id="posF">'+['All','PG','SG','SF','PF','C','W'].map(function(x){return '<button data-v="'+x+'"'+(x===RPOS?' class="on"':'')+'>'+(x==='W'?'★ Watching'+(Object.keys(WATCH).length?' '+Object.keys(WATCH).length:''):x)+'</button>'}).join('')+'</div>'+
     '<div id="wInfo"></div><div class="tbl"><div class="th"><span>#</span><span>Player</span><span>Value</span></div><div id="rl"></div></div>'+
-    '<p class="fine">'+(S.type==='dyn'?'Dynasty: the next five seasons with an age curve, blended with the dynasty draft market.':'Rest of season: value above a replacement starter, times the games he is expected to play. Injuries count.')+' Values are computed by Fair Catch from this season\'s stats.</p>';
+    '<p class="fine">'+(S.type==='dyn'?'Dynasty: what our model expects of him this season and in the next five, later years count less.':'Rest of season: value above a replacement starter, times the games he is expected to play. Injuries count.')+' Values are computed by Fair Catch from this season\'s stats.</p>';
   var max=(VAL.rank[0]?val(VAL.rank[0]):1)||1;
   var draw=function(){var n=norm(RQ), L=VAL.rank.filter(function(p){return (!n||norm(p.n+' '+(p.t||'')).indexOf(n)>=0)&&(RPOS==='All'||(RPOS==='W'?!!WATCH[p.id]:(p.p||[]).indexOf(RPOS)>=0))}).slice(0,200);
     $('.srch').classList.toggle('has',!!RQ);$('#wInfo').innerHTML=RPOS==='W'?wInfo():'';
@@ -1632,7 +1631,7 @@ function openPlayer(id,from){
   openSheet('<div class="ps-h">'+avatar(p)+'<div><h2 class="sh-h">'+esc(p.n)+'</h2><p class="sh-sub">'+badge(p)+esc(p.t||'Free agent')+(p.a?' · age '+Math.floor(p.a):'')+injTag(p)+'</p></div></div>'+
     '<div class="vals"><div><b>'+num(p.vr)+'</b><small>Rest of season</small></div><div><b>'+num(S.type==='dyn'?val(p):p.vd)+'</b><small>'+(S.type==='dyn'&&S.strat!=='bal'?'Dynasty · '+PLAN[S.strat]:'Dynasty')+'</small></div><div><b>#'+p.rk+'</b><small>Rank now</small></div></div>'+
     '<h3 class="sec">Per game this season</h3><div class="sgrid">'+[['pts','PTS'],['reb','REB'],['ast','AST'],['tpm','3PM'],['stl','STL'],['blk','BLK'],['to','TO']].map(function(x){return '<div><b>'+g(x[0]).toFixed(1)+'</b><small>'+x[1]+'</small></div>'}).join('')+'<div><b>'+fg+'</b><small>FG%</small></div></div>'+
-    '<p class="fine">'+p.gp+' games played'+(p.eg?', about '+Math.round(p.eg)+' more expected':'')+'. FT% '+ft+'.'+(p.gp<15?' Few games so far, so his value leans on last season and his preseason outlook.':'')+'</p>'+
+    '<p class="fine">'+p.gp+' games played'+(p.eg?', about '+Math.round(p.eg)+' more expected':'')+'. FT% '+ft+'.'+(p.gp<15?' Few games so far, so his value leans on his last seasons.':'')+'</p>'+
     '<h3 class="sec">9-Cat profile</h3><div class="sgrid z">'+zc+'</div><p class="fine">Compared with the players rostered in a '+S.teams+'-team league. Above zero helps you.</p>'+
     (WATCH[id]&&wChange(p)?'<p class="fine">On your watchlist: '+wChip(p).replace(/<[^>]+>/g,'')+'.</p>':'')+
     '<div class="sh-acts">'+(inTrade?'':'<button class="btn" id="tAdd">Add to trade</button>')+'<button class="btn ghost'+(WATCH[id]?' on':'')+'" id="wBtn" aria-pressed="'+!!WATCH[id]+'">'+(WATCH[id]?'★ Watching':'☆ Watch')+'</button></div>',from);
