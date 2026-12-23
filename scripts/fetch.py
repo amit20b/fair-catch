@@ -1,6 +1,6 @@
 """Download everything the refresh needs into a work folder.
 
-  python scripts/fetch.py data  <work folder>    stats, snap counts, schedule, injuries, expert rankings, Sleeper league
+  python scripts/fetch.py data  <work folder>    stats, snap counts, schedule, injuries, Sleeper league
   python scripts/fetch.py names <work folder>    names for Sleeper ids the page does not know yet (reads unmatched.txt)
 
 Optional files that fail to download are skipped and noted in notes.txt; refresh.py works without them.
@@ -24,7 +24,6 @@ FILES = [  # (file name, url, required)
     ("rw2025.csv", NFL + "weekly_rosters/roster_weekly_%s.csv" % PREV, False),
     ("team2026.csv", NFL + "stats_team/stats_team_week_%s.csv" % SEASON, False),
     ("team2025.csv", NFL + "stats_team/stats_team_week_%s.csv" % PREV, False),
-    ("fpecr.csv", DP + "db_fpecr_latest.csv", False),
 ]
 UA = {"User-Agent": "FairCatch/1.0 (personal fantasy trade calculator)"}
 

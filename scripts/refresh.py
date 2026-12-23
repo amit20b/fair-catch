@@ -13,8 +13,8 @@ WORKDIR must hold:
   idmap.txt              optional "sleeper_id|Full Name" lines for ids the other sources do not know (kept in the page)
   team2026.csv, team2025.csv  nflverse weekly team stats (defense/special teams fantasy points)      (optional)
   snap2026.csv           nflverse snap counts                                  (optional, for the value engine)
-  fpecr.csv              DynastyProcess db_fpecr_latest.csv (FantasyPros expert rankings)        (optional: only a rank to compare our values with)
-The values themselves come from our own engine (scripts/engine), which reads only the nflverse files above.
+The values themselves come from our own engine (scripts/engine), which reads only the nflverse files above and scripts/engine/adp.json
+(where managers drafted each player before the season).
 Exits non-zero, writing nothing, if any sanity check fails."""
 import csv, datetime, json, os, re, sys, unicodedata
 
@@ -55,7 +55,7 @@ except Exception:
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3)))
 report = []
 
-# ---------- values: our own engine (scripts/engine), from open nflverse data only ----------
+# ---------- values: our own engine (scripts/engine), from open data only ----------
 ALIAS = {"chigoziemokonkwo": "chigokonkwo", "kennethgainwell": "kennygainwell", "joshpalmer": "joshuapalmer", "marquisebrown": "hollywoodbrown", "matthewhibner": "matthibner"}
 SKILL = ("QB", "RB", "WR", "TE")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine"))
@@ -78,7 +78,7 @@ if eng:
         best.setdefault((k, q["p"]), q); best.setdefault((k, None), q)
     used, unknown = set(), []
     for p in data["players"]:
-        for k in ("f1", "f2", "m", "m1", "x", "e1"): p.pop(k, None)      # fields of the old market and expert blend
+        for k in ("f1", "f2", "m", "m1", "x", "e1", "xr", "xd", "xs", "dr"): p.pop(k, None)      # fields of the old market and expert blend
         if p["p"] not in SKILL: continue
         k = norm(p["n"]); q = best.get((ALIAS.get(k, k), p["p"])) or best.get((ALIAS.get(k, k), None))
         if not q or q["id"] in used:
@@ -86,6 +86,7 @@ if eng:
             p["r1"] = p["r2"] = p["d1"] = p["d2"] = 0; continue
         used.add(q["id"]); p["r1"], p["r2"], p["d1"], p["d2"] = q["v"]
         if q["a"] == q["a"]: p["a"] = round(q["a"], 1)
+        if q["dr"]: p["dr"] = q["dr"]                         # his place at his position on draft day, for the player card
         # out for the season: on injured reserve with too few weeks left to come back (a player on reserve misses four games
         # at least), or already marked so and still there
         if q["ir"] and eng["left"] > 0 and (p.get("out") or max(4 - q["irw"], 1) >= eng["left"]): p["out"] = 1
@@ -105,30 +106,12 @@ if eng:
     top = sorted((p for p in data["players"] if p["p"] in SKILL and before.get(p["id"], 0) > 300), key=lambda p: -before[p["id"]])[:150]
     rel = sorted(abs(p["r1"] - before[p["id"]]) / before[p["id"]] for p in top); med = rel[len(rel) // 2] if rel else 0
     if same and med > 0.3: sys.exit("values step: median change %.0f%% looks wrong, nothing written" % (med * 100))
-    data["engine"] = eng["version"]; data["valuesWeek"] = eng["week"]; data["updated"] = now.strftime("%Y-%m-%d")
+    data["engine"] = eng["version"]; data.pop("expertsScraped", None); data["valuesWeek"] = eng["week"]; data["updated"] = now.strftime("%Y-%m-%d")
     report.append("values: our engine, after week %d, %d players rated, median change %.1f%%%s%s" % (eng["week"], len(used), med * 100, "; new: " + ", ".join(fresh[:12]) if fresh else "", "; no longer rated: " + ", ".join(unknown[:12]) if unknown else ""))
 else:
     report.append("values: kept from last time (%s)" % why)
     # a day or two without fresh values is fine; longer means something broke, and stopping here opens an issue for the owner
     if (now.date() - datetime.date.fromisoformat(data["updated"][:10])).days > 6: sys.exit("values step: no new values since %s (%s)" % (data["updated"], why))
-
-# ---------- expert rankings: only each player's place at his position, shown next to ours (never part of a value) ----------
-for p in data["players"]: p.pop("xr", None); p.pop("xd", None); p.pop("xs", None)
-ecr_p = os.path.join(wd, "fpecr.csv"); data.pop("expertsScraped", None)
-if os.path.exists(ecr_p):
-    lists = {"xr": {}, "xd": {}, "xs": {}}; pages = (("ros-ppr-overall.php", "xr"), ("dynasty-overall.php", "xd"), ("dynasty-superflex.php", "xs"))
-    for r in csv.DictReader(open(ecr_p, encoding="utf-8")):
-        if r["pos"] not in SKILL: continue
-        for end, k in pages:
-            if r["fp_page"].endswith(end): lists[k].setdefault((norm(r["player"]), r["pos"]), float(r["ecr"])); data["expertsScraped"] = r.get("scrape_date") or data.get("expertsScraped")
-    for k, l in lists.items():
-        if len(l) < 100: continue
-        for ps in SKILL:
-            for n, (nm, _) in enumerate(sorted((x for x in l if x[1] == ps), key=lambda x: l[x]), 1): l[(nm, ps)] = n
-        for p in data["players"]:
-            v = l.get((norm(p["n"]), p["p"])) or l.get((ALIAS.get(norm(p["n"]), ""), p["p"]))
-            if v: p[k] = v
-    report.append("expert rankings of %s: %s" % (data.get("expertsScraped"), {k: sum(1 for p in data["players"] if k in p) for k in lists}))
 
 # ---------- stats ----------
 ours = {}
