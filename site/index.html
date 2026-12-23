@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-WvoopjZlpJ77lEgvk97ZblwzbnkmV+Aq+F1S5sCQxwI=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jsX0pgspBYTP1yt/C8ljmSKPPQzgXuZcPoI4Uv1beSM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1644,6 +1644,45 @@ html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3
 .pod .p1{--pd:#FFC83D;--h:74px}.pod .p2{--pd:#C9D2E8;--h:54px}.pod .p3{--pd:#D9975A;--h:40px}.pod .me b{color:var(--accent)}
 @media (min-width:601px){.lkr{grid-template-columns:repeat(7,minmax(0,1fr))}.pks{margin-inline:0;padding-inline:0}.pod{max-width:520px;margin-inline:auto}.rki{width:112px}.mvf{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:350px){.lkr{grid-template-columns:repeat(3,minmax(0,1fr))}.stg{gap:12px;padding:12px}.stg-r b{font-size:44px}.sc-t3 b{font-size:21px}.g2 .dlz{width:36px}.g2 .dlz b{font-size:32px}.sct .sp-w svg{width:76px;height:73px}}
+/* value chart: the top three stand on the podium, everyone else is a row below */
+.vch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 -2px}.vch h2{margin:0;font:400 32px/1 var(--f-display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+.vch button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--muted);font:600 13px/1 var(--f);white-space:nowrap;cursor:pointer}
+.chartsec .chart-tools{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:none;gap:11px;margin:0}.chartsec .chart-tools .ft-big,.chartsec .chart-tools .ft-in{width:100%;max-width:none;min-width:0}.chartsec #posFilter{display:flex;flex-wrap:nowrap;gap:5px;margin:0}.chartsec #posFilter button{flex:1 1 0;min-width:0;padding:6px 0;min-height:42px;font-size:14px}
+.tpd{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(rgba(243,246,255,.5) 2px,transparent 2px) 0 40px/100% 56px,repeating-linear-gradient(#1A7142 0 56px,#145C35 56px 112px) 0 40px}
+.tpd-r{position:relative;display:grid;grid-template-columns:1fr 1.16fr 1fr;align-items:end;gap:6px;padding:18px 10px 0}
+.tpc{position:relative;min-width:0;padding:0;border:0;background:none;color:var(--ink);font-family:var(--f);text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.tpc .sp-w svg{width:88px;height:84px}.tpc.p1 .sp-w svg{width:112px;height:107px}.tpc .sp-w .sp-k{width:60px;height:74px;font-size:25px}
+.tpc .cr{width:44px;height:26px;display:block;margin:0 auto -5px;position:relative;z-index:1}
+.tpc .nm{max-width:100%;box-sizing:border-box;margin-top:4px;padding:5px 9px 6px;border-radius:10px;background:var(--bg)}.tpc .nm b{display:block;font-size:14px;line-height:1.2;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpc .nm.ln{padding-inline:5px}.tpc .nm.ln b{font-size:12.5px;letter-spacing:-.01em}.tpc .nm small{display:block;font:800 14px/1.25 var(--f-num);color:var(--pd)}
+.tpc .bk{display:grid;place-items:center;width:100%;height:var(--h);margin-top:8px;border-radius:10px 10px 0 0;background:linear-gradient(var(--pd),color-mix(in srgb,var(--pd) 62%,#070B1A));color:#0B1124;font:400 32px/1 var(--f-display)}
+.tpc.p1{--pd:#FFC83D;--h:62px}.tpc.p2{--pd:#C9D2E8;--h:44px}.tpc.p3{--pd:#E3A067;--h:32px}
+.mvx{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:12px 0 12px}.mvx-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px 0 14px}.mvx-h h3{margin:0;font:400 21px/1 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
+.mvx-h div{display:flex;gap:3px;padding:3px;border-radius:11px;background:var(--card-3)}.mvx-h button{min-height:36px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--muted);font:700 13px/1 var(--f);cursor:pointer}.mvx-h button[aria-pressed="true"]{background:var(--win);color:#06130C}.mvx-h button.d[aria-pressed="true"]{background:var(--lose);color:#1D0406}
+.mvx-r{display:flex;gap:7px;overflow-x:auto;padding:13px 12px 0;scrollbar-width:none}.mvx-r::-webkit-scrollbar{display:none}.mvx-r .star{width:70px}.mvx-r .star b{max-width:70px}.mvx-r .star em{font:800 14px/1 var(--f-num);font-style:normal;color:var(--win)}.mvx-r .star em.d{color:var(--lose)}
+.vcl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.vcl .tier{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 13px;background:repeating-linear-gradient(-45deg,rgba(7,16,31,.10) 0 7px,transparent 7px 14px),#17683C;color:#F3F6FF;font:400 18px/1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;border-top:2px solid rgba(243,246,255,.55)}.vcl .tier:first-child{border-top:0}.vcl .tier small{margin-left:auto;font:700 12.5px/1 var(--f-num);letter-spacing:0;text-transform:none;color:#CFE6D8}
+.vcr{display:grid;grid-template-columns:24px minmax(0,1fr) auto 40px;align-items:center;gap:9px;padding:10px 9px 10px 11px;border-top:1px solid var(--line)}.vcl .tier+.vcr,.vcr:first-child{border-top:0}
+.vcr .rk{font:700 13.5px/1 var(--f-num);color:var(--muted);text-align:center}
+.vcr .who{display:flex;align-items:center;gap:11px;min-width:0;padding:0;border:0;background:none;color:var(--ink);font-family:var(--f);text-align:left;cursor:pointer}.vcr .who .av{width:46px;height:46px;box-sizing:border-box}.vcr .who>span:last-child{min-width:0}.vcr .who b{display:block;font-size:15.5px;line-height:1.25;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vcr .who small{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.vcr .v{display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:66px}.vcr .v b{font:800 17px/1 var(--f-num)}.vcr .v i{display:block;width:100%;height:5px;border-radius:5px;background:var(--card-3);overflow:hidden}.vcr .v i i{height:100%;background:var(--pc,var(--win))}
+.vcr .pls{width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--card-3);color:var(--accent);cursor:pointer;transition:transform .2s}.vcr.open .pls{transform:rotate(45deg);background:var(--accent);color:var(--on-accent)}
+.vcr .ab{display:none;grid-column:1/-1;grid-template-columns:1fr 1fr;gap:8px}.vcr.open .ab{display:grid}.vcr .ab button{min-height:44px;border:1.5px solid var(--accent-line);border-radius:12px;background:var(--card-2);color:var(--accent);font:700 14px/1 var(--f);cursor:pointer}.vcr .ab button.a{border-color:var(--win);color:var(--win)}.vcr .ab button:disabled{opacity:.4;cursor:default}
+.vcr.QB{--pc:var(--qb)}.vcr.RB{--pc:var(--rb)}.vcr.WR{--pc:var(--wr)}.vcr.TE{--pc:var(--te)}.vcr.K{--pc:var(--kd)}.vcr.DST{--pc:var(--dst)}
+.vcl .none{padding:24px 14px;text-align:center;color:var(--muted)}
+@media (min-width:861px){.vcr{grid-template-columns:34px minmax(0,1fr) 220px auto;padding:10px 16px}.vcr .v{width:220px}.vcr .pls{display:none}.vcr .ab{display:flex;grid-column:auto}.vcr .ab button{padding:0 14px;min-height:38px;font-size:13px}.tpd-r{max-width:560px;margin:0 auto}.chartsec #posFilter button{flex:none;min-width:64px}.vch button{display:none}}
+@media (max-width:350px){.vch h2{font-size:27px}.vch button{padding:0 9px;font-size:12px}.vcr .who small{gap:0;font-size:0}.vcr .who small *{font-size:11.5px}.tpc .sp-w svg{width:72px;height:69px}.tpc.p1 .sp-w svg{width:92px;height:88px}.chartsec #posFilter{gap:3px}.chartsec #posFilter button{font-size:13px}.vcr{gap:7px;padding-inline:8px}.vcr .who .av{width:40px;height:40px}.vcr .v{width:56px}.vcr .v b{font-size:15.5px}}
+/* team overview */
+.ovf{position:relative;margin:0 0 12px;border-radius:18px;overflow:hidden;background:linear-gradient(rgba(243,246,255,.5) 2px,transparent 2px) 0 44px/100% 52px,repeating-linear-gradient(#1A7142 0 52px,#145C35 52px 104px) 0 44px}
+.ovf .frm-z{height:44px;gap:12px}.ovf .frm-z span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;letter-spacing:.01em;text-transform:none}.ovf .frm-z b{flex:none}.ovf .frm-z small{font:700 12.5px/1 var(--f)}
+.ovf .frm-r{padding:16px 4px 16px;justify-content:center;gap:2px}.ovf .jp{flex:0 1 84px;max-width:84px;min-width:0}
+.sb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}.sb3>div{padding:12px 6px 13px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:center}.sb3 b{display:block;font:400 32px/1 var(--f-display);color:var(--accent)}.sb3 small{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.ovp{margin:0 0 24px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.ovp p{margin:0 0 12px;font-size:14.5px;line-height:1.45}.ovp .stg-p em{width:auto}
+.awd{list-style:none;display:flex;gap:9px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}.awd::-webkit-scrollbar{display:none}.awd li{flex:none;width:148px;box-sizing:border-box;padding:14px 12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-align:center}.awd svg{width:44px;height:44px;display:block;margin:0 auto 9px}.awd b{display:block;font:400 18px/1.1 var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}.awd span{display:block;margin-top:5px;font-size:13px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.lhd.wb{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.psl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}.psl li{display:flex;align-items:center;gap:10px;padding:9px 13px 9px 11px}.psl li+li{border-top:1px solid var(--line)}.psl .mvp{flex:1}.psl .mvp>span:last-child{min-width:0}.psl .mvp small{display:block;max-width:none;margin:2px 0 0;font-size:12.5px}.psl .mvp b{display:block}
+.psl em{flex:none;font:700 12.5px/1 var(--f);font-style:normal;padding:6px 10px;border-radius:99px;background:var(--card-3);color:var(--ink)}.psl em.up{background:var(--win-soft);color:var(--win)}.psl em.down{background:var(--lose-soft);color:var(--lose)}
+@media (min-width:601px){.awd{margin:0;padding-inline:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.awd li{width:auto}.psl{display:grid;grid-template-columns:1fr 1fr}.psl li+li{border-top:0}.psl li{border-bottom:1px solid var(--line)}}
 /* title odds */
 .trp{position:relative;display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:18px 16px 18px 8px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(230px 190px at 74px 46%,rgba(255,196,64,.26),transparent 72%),var(--card)}
 .trp svg{flex:none;width:122px;height:auto}.trp>div{min-width:0}.trp .n{display:block;font:400 82px/.86 var(--f-display);letter-spacing:.01em;color:var(--accent)}.trp .l{display:block;margin:8px 0 0;font-size:15px;font-weight:700;color:var(--ink)}.trp .m{display:block;margin-top:2px;font-size:14px;color:var(--muted)}.trp .m b{color:var(--ink)}
@@ -1654,7 +1693,7 @@ html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3
 .rcx .t>i{position:absolute;left:0;top:50%;height:6px;margin-top:-3px;width:var(--p);border-radius:0 6px 6px 0;background:rgba(243,246,255,.4)}
 .rcx .t>u{position:absolute;left:var(--p);top:50%;width:30px;height:30px;margin:-15px 0 0 -13px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;text-decoration:none;background:var(--bg);border:2px solid #F3F6FF;color:#F3F6FF}.rcx .t>u svg{width:22px;height:22px}
 .rcx .t>em{position:absolute;left:calc(var(--p) + 23px);top:50%;transform:translateY(-50%);font:800 15px/1 var(--f-num);font-style:normal;color:#F3F6FF;white-space:nowrap}
-.rcx .me>span{background:var(--accent-soft)}.rcx .me b{color:var(--accent)}.rcx .me .t>u{border-color:var(--accent);color:var(--accent)}.rcx .me .t>i{background:var(--accent)}.rcx .me .t>em{color:var(--accent)}
+.rcx li.cut>*{border-top:2px dashed var(--accent)}.rcx .me>span{background:var(--accent-soft)}.rcx .me b{color:var(--accent)}.rcx .me .t>u{border-color:var(--accent);color:var(--accent)}.rcx .me .t>i{background:var(--accent)}.rcx .me .t>em{color:var(--accent)}
 .rcx .y{min-height:24px}.rcx .y>span{border:0}.rcx .y div{position:relative;height:24px}.rcx .y s{position:absolute;top:6px;transform:translateX(-50%);text-decoration:none;font:700 11.5px/1 var(--f-num);color:var(--muted)}
 .rcx .t>i,.rcx .t>u,.rcx .t>em{transition:left .9s cubic-bezier(.3,1.1,.5,1),width .9s cubic-bezier(.3,1.1,.5,1)}
 @media (min-width:601px){.rcx li{grid-template-columns:210px 1fr}.frm-r .jp{flex-basis:104px;max-width:104px}.deals{margin-inline:0;padding-inline:0}.box .stars>div{margin:0;padding-inline:0}}
@@ -1766,13 +1805,15 @@ html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3
   </div>
 
   <section id="chart" class="chartsec" hidden>
-    <div id="moversBox"></div>
+    <div class="vch"><h2>Value chart</h2><button type="button" data-act="settings" id="vcSet"></button></div>
     <div class="chart-tools">
       <label class="sr" for="chartSearch">Filter players</label>
-      <input id="chartSearch" type="search" placeholder="Filter by name or team" autocomplete="off">
+      <div class="ft-big"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="chartSearch" class="ft-in" type="search" placeholder="Search a player or team" autocomplete="off"></div>
       <div class="posf" id="posFilter"></div>
     </div>
-    <div class="table-wrap"><table class="vc"><thead><tr><th>#</th><th>Player</th><th>Age</th><th class="r">Value</th><th style="width:20%"></th><th class="r">Add to</th></tr></thead><tbody id="vcBody"></tbody></table></div>
+    <div id="vcTop"></div>
+    <div id="moversBox"></div>
+    <ol id="vcBody" class="vcl"></ol>
     <div style="text-align:center"><button class="btn" id="more" type="button">Show more</button></div>
   </section>
 
@@ -2430,19 +2471,29 @@ function renderSettings(){
 }
 
 /* ---------- value chart tab ---------- */
+const TIERS=[['Elite',7000],['Stars',5000],['Starters',2500],['Depth',1000],['Bench',0]];
+const CROWN='<svg class="cr" viewBox="0 0 44 26" aria-hidden="true"><path d="M4 23L2 6l10 7L22 2l10 11 10-7-2 17z" fill="#FFC83D"/><path d="M4 23h36v-5H4.5z" fill="#E8A41E"/></svg>';
 function renderChart(){
   {const mv=document.getElementById('moversBox'); if(mv){ if(HIST) mv.innerHTML=moversHtml(); else loadHist().then(()=>{const m=document.getElementById('moversBox');if(m)m.innerHTML=moversHtml();}); }}
   const opts=S.mode==='redraft'?['ALL','QB','RB','WR','TE','K','DST']:['ALL','QB','RB','WR','TE','PICK'];
   if(!opts.includes(chartPos)) chartPos='ALL';
   document.getElementById('posFilter').innerHTML=opts.map(o=>`<button type="button" data-cpos="${o}" aria-pressed="${o===chartPos}">${o==='PICK'?'Picks':o==='ALL'?'All':o==='DST'?'D/ST':o}</button>`).join('');
   const q=normalize(document.getElementById('chartSearch').value||''), top=POOL[0]?POOL[0].v:1;
+  {const b=document.getElementById('vcSet');if(b){const m={dynasty:'Dynasty',contender:'Contend',rebuild:'Rebuild',redraft:'Redraft'}[S.mode];b.innerHTML=`${m} · ${S.qb==='sf'?'SF':'1QB'} · ${{ppr:'PPR',half:'Half',std:'Std'}[S.scoring]||'PPR'} <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;b.setAttribute('aria-label','Change league settings');}}
   let rows=POOL.filter(x=>{
     if(chartPos!=='ALL'&&x.a.p!==chartPos) return false;
     if(q&&!normalize(x.a.n+' '+(x.a.t||'')).includes(q)) return false;
     return true;});
+  // the first three stand on the podium (not while searching), the list goes on from the fourth
+  const pod=!q&&rows.length>4?rows.slice(0,3):[], tl={ALL:'players',QB:'quarterbacks',RB:'running backs',WR:'wide receivers',TE:'tight ends',K:'kickers',DST:'defenses',PICK:'picks'}[chartPos];
+  document.getElementById('vcTop').innerHTML=pod.length?`<section class="tpd" aria-label="Top ${tl}"><div class="frm-z"><span>Top ${tl}</span></div><div class="tpd-r">${[1,0,2].map(i=>{const x=pod[i],a=x.a,m=a.p==='PICK'?a.n.match(/^(\d{4}) (?:(Early|Mid|Late) )?(\S+)/)||[]:null;
+    return `<button type="button" class="tpc p${i+1}" data-pp="${a.id}" aria-label="#${i+1} ${esc(a.n)}, ${fmt(x.v)}">${i===0?CROWN:''}${m?`<span class="sp-w"><span class="sp-k">${esc(m[3]||'Pick')}<small>${esc(m[1]||'')}</small></span></span>`:floorJersey(a)}<span class="nm${!m&&shortName(a,13).length>9?' ln':''}"><b>${esc(m?(m[2]?m[2]+' pick':'Pick'):shortName(a,13))}</b><small>${fmt(x.v)}</small></span><span class="bk">${i+1}</span></button>`;}).join('')}</div></section>`:'';
+  document.getElementById('moversBox').hidden=!!q||chartPos==='PICK';
   const total=rows.length; rows=rows.slice(0,chartLimit);
-  const used=new Set([...T.A,...T.B]);
-  document.getElementById('vcBody').innerHTML=rows.map(x=>`<tr><td class="num">${RANK[x.a.id]}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="av ${x.a.p}" style="width:40px;height:40px;font-size:13px">${avFace(x.a)}${teamTag(x.a)}</div><div style="min-width:0"><button type="button" class="nm pp" data-pp="${x.a.id}">${esc(x.a.n)}</button><div class="prow" style="margin-top:2px">${posChip(x.a)}<span class="team-code">${esc(x.a.p==='PICK'?'Rookie pick':(x.a.t||'FA'))}</span></div></div></div></td><td class="num">${x.a.a!=null?x.a.a.toFixed(1):'–'}</td><td class="r num" style="font-weight:700">${fmt(x.v)}</td><td><div class="vbar"><i style="width:${Math.max(2,x.v/top*100)}%"></i></div></td><td><div class="addbtns"><button type="button" class="b" data-add="B:${x.a.id}" ${used.has(x.a.id)?'disabled':''}>+ Theirs</button><button type="button" class="a" data-add="A:${x.a.id}" ${used.has(x.a.id)?'disabled':''}>+ Mine</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="muted">No players match.</td></tr>';
+  const used=new Set([...T.A,...T.B]), tier=v=>TIERS.findIndex(t=>v>=t[1]); let last=-1;
+  document.getElementById('vcBody').innerHTML=rows.slice(pod.length).map((x,i)=>{const a=x.a, k=tier(x.v), hd=!q&&k!==last?`<li class="tier"><span>${TIERS[k][0]}</span><small>${k===0?fmt(TIERS[0][1])+'+':k===TIERS.length-1?'under '+fmt(TIERS[k-1][1]):fmt(TIERS[k][1])+' to '+fmt(TIERS[k-1][1])}</small></li>`:''; last=k; const d=used.has(a.id)?' disabled':'';
+    return hd+`<li class="vcr ${a.p}"><span class="rk num">${chartPos==='ALL'?RANK[a.id]:q?RANK[a.id]:pod.length+i+1}</span><button type="button" class="who" data-pp="${a.id}"><span class="av ${a.p}">${avFace(a)}${teamTag(a)}</span><span><b>${esc(a.n)}</b><small>${posChip(a)}${a.p==='PICK'?'Rookie pick':a.a!=null?'age '+Math.floor(a.a):esc(a.t||'FA')}${(()=>{const h=hurtNow(a);return h?`<span class="inj">${h.k==='ir'?'IR':h.k==='q'?'Q':'Out'}</span>`:'';})()}</small></span></button><span class="v"><b class="num">${fmt(x.v)}</b><i><i style="width:${Math.max(3,x.v/top*100)}%"></i></i></span>
+      <button type="button" class="pls" data-vcadd aria-expanded="false" aria-label="Add ${esc(a.n)} to a trade"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><span class="ab"><button type="button" class="b" data-add="B:${a.id}"${d}>They get him</button><button type="button" class="a" data-add="A:${a.id}"${d}>I get him</button></span></li>`;}).join('')||'<li class="none">No players match.</li>';
   document.getElementById('more').hidden=total<=chartLimit;
 }
 function setMain(m){
@@ -3100,20 +3151,17 @@ function renderLeague(){
   const sw=LEAGUES.length>1?`<div class="lg-switch" role="group" aria-label="Choose league">${LEAGUES.map((l,i)=>`<button type="button" data-lg="${i}" aria-pressed="${l===LEAGUE}"><small>${esc(l.platform||'')}</small>${esc(l.name)}</button>`).join('')}</div>`:'';
   const SEC={
     overview:()=>`${espnStale()}${fxStale()}${manStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
-  <div class="box lg-top">
-    <div><div class="lg-name">${esc(me.name)}</div><div class="muted">${esc(LEAGUE.name)} · ${N} teams · ${esc(LEAGUE.platform||'Sleeper')}</div></div>
-    <div class="lg-stats"><div><span>Record</span><b class="num">${esc(me.rec||'—')}</b></div>${pfRk?`<div><span>Points for</span><b class="num">#${pfRk}</b></div>`:`<div><span>Standing</span><b class="num">${esc(LEAGUE.standing||'—')}</b></div>`}<div><span>Roster strength</span><b class="num">#${powerRk}</b></div></div>
-    <p class="lg-sum">${powerRk<=3?'You have one of the best rosters in the league.':powerRk<=Math.ceil(N/2)?'Your roster is in the top half.':'Your roster is in the bottom half.'} ${strong.length?`Strong at ${strong.join(', ')}.`:''} ${weak.length?`Weak at ${weak.join(', ')}: that's where to trade.`:'No big holes.'}</p>
-    <div class="pos-grid">${['QB','RB','WR','TE'].map(p=>`<div class="pg"><span class="pos pos-${p}">${p}</span>${rankTag(L.posRank[p],N)}<small>${verdict(L.posRank[p])}</small></div>`).join('')}</div>
-  </div>
+  <section class="ovf" aria-label="Your best players"><div class="frm-z"><span>${esc(me.name)}</span><b class="num">#${powerRk} <small>of ${N}</small></b></div><div class="frm-r">${me.ids.filter(id=>byId[id]&&byId[id].p!=='PICK').sort((a,b)=>val(byId[b])-val(byId[a])).slice(0,4).map(id=>jpSpot(id)).join('')}</div></section>
+  <div class="sb3"><div><b class="num">${esc(me.rec||'—')}</b><small>Record</small></div><div><b class="num">${pfRk?'#'+pfRk:esc(LEAGUE.standing||'—')}</b><small>${pfRk?'Points scored':'Standing'}</small></div><div><b class="num">#${powerRk}</b><small>Roster</small></div></div>
+  <div class="ovp"><p>${powerRk<=3?'You have one of the best rosters in the league.':powerRk<=Math.ceil(N/2)?'Your roster is in the top half.':'Your roster is in the bottom half.'} ${strong.length?`Strong at ${strong.join(', ')}.`:''} ${weak.length?`Weak at ${weak.join(', ')}: that's where to trade.`:'No big holes.'}</p>
+    <div class="stg-p">${['QB','RB','WR','TE'].map(p=>`<div class="${p}"><span>${p}</span><i><i style="width:${Math.round((N-L.posRank[p]+1)/N*100)}%"></i></i><em class="num">#${L.posRank[p]}</em></div>`).join('')}</div></div>
   ${alertsBox()}
   ${offersBox()}
   ${recapBox()}
   ${playoffBox()}
-  <div class="box"><h3>Power rankings</h3>
-    <ol class="pr">${L.power.map((t,i)=>`<li class="${t.me?'me':''}"><span class="pr-r">${i+1}</span><span class="pr-n">${esc(t.name)}</span><span class="pr-rec num">${esc(t.rec||t.place||'')}</span><span class="pr-bar"><i style="width:${Math.round(t.prof.total/L.power[0].prof.total*100)}%"></i></span></li>`).join('')}</ol>
-    <p class="note" style="text-align:left">Ranked by the rest-of-season value of each team's best starting lineup, plus some credit for bench depth.</p>
-  </div>
+  <section class="lsec"><div class="lhd"><h3>Power rankings</h3><p>By each team's best starting lineup, plus some credit for the bench.</p></div>
+    ${L.power.length>3?`<div class="pod">${[1,0,2].map(i=>{const t=L.power[i];return `<div class="p${i+1}${t.me?' me':''}"><i>${esc(teamIni(t.name))}</i><b>${t.me?'You':esc(t.name)}</b><small class="num">${esc(t.rec||'')}</small><span>${i+1}</span></div>`;}).join('')}</div>`:''}
+    ${lanes(L.power.slice(L.power.length>3?3:0).map((t,i)=>({me:t.me,name:t.name,sub:esc(t.rec||t.place||''),p:t.prof.total/L.power[0].prof.total,label:'#'+(i+(L.power.length>3?4:1))})))}</section>
 `,
     trades:()=>`${deadlineNote()}<section class="lsec"><div class="lhd"><h3>Best deals right now</h3><p>Fair on value, and both lineups get better.${UNTOUCH.size?` Your ${UNTOUCH.size} untouchable${UNTOUCH.size>1?'s are':' is'} never offered.`:''}</p></div>
     <div class="dl-flt"><div class="posf" role="group" aria-label="Position you want">${['ANY','QB','RB','WR','TE'].map(p=>`<button type="button" data-ipos="${p}" aria-label="${p==='ANY'?'Any position':'Get '+p}" aria-pressed="${p===IDEA_POS}">${p==='ANY'?'All':p}</button>`).join('')}</div>
@@ -3236,13 +3284,14 @@ function histHtml(a){
     <div class="hist-bot"><span>${fmt(vs[0])}</span><span>high ${fmt(mx)} · low ${fmt(mn)}</span><span>${fmt(vs[vs.length-1])}</span></div></div>`;
 }
 // biggest moves this week, for the Value chart tab
+let MV_DIR='up';
 function moversHtml(){
   if(!HIST) return '';
   const lst=POOL.slice(0,160).filter(x=>x.a.p!=='PICK').map(x=>({a:x.a,c:histChange(x.a,7)})).filter(x=>x.c&&x.c.days>=3&&Math.abs(x.c.pct)>=.05);
   if(lst.length<3) return '';
-  const up=lst.filter(x=>x.c.pct>0).sort((a,b)=>b.c.pct-a.c.pct).slice(0,5), dn=lst.filter(x=>x.c.pct<0).sort((a,b)=>a.c.pct-b.c.pct).slice(0,5);
-  const li=x=>`<li><button type="button" class="linkbtn" data-pp="${x.a.id}" title="${esc(x.a.n)}">${esc(x.a.n.replace(/^(\S)\S*\s+/,'$1. '))}</button> <span class="muted">${x.a.p}</span><b class="${x.c.pct>0?'up':'down'}">${x.c.pct>0?'▲':'▼'}${Math.round(Math.abs(x.c.pct)*100)}%</b></li>`;
-  return `<div class="movers"><div><h4>Rising this week</h4><ul>${up.map(li).join('')||'<li class="muted">Nobody yet</li>'}</ul></div><div><h4>Falling this week</h4><ul>${dn.map(li).join('')||'<li class="muted">Nobody yet</li>'}</ul></div></div>`;
+  const up=MV_DIR==='up', L=lst.filter(x=>up?x.c.pct>0:x.c.pct<0).sort((a,b)=>up?b.c.pct-a.c.pct:a.c.pct-b.c.pct).slice(0,10);
+  return `<section class="mvx"><div class="mvx-h"><h3>This week</h3><div role="group" aria-label="Which way"><button type="button" data-mvdir="up" aria-pressed="${up}">▲ Rising</button><button type="button" class="d" data-mvdir="down" aria-pressed="${!up}">▼ Falling</button></div></div>
+    ${L.length?`<div class="mvx-r">${L.map(x=>`<button type="button" class="star" data-pp="${x.a.id}" aria-label="${esc(x.a.n)}, ${up?'up':'down'} ${Math.round(Math.abs(x.c.pct)*100)}%"><span class="av ${x.a.p}">${avFace(x.a)}${teamTag(x.a)}</span><b>${esc(shortName(x.a,9))}</b><em class="${up?'':'d'}">${up?'▲':'▼'}${Math.round(Math.abs(x.c.pct)*100)}%</em></button>`).join('')}</div>`:'<p class="muted" style="margin:12px 14px 2px">Nobody moved that way.</p>'}</section>`;
 }
 /* ---------- fantasy playoffs: who your players face in the playoff weeks, and each team's chance to get in ---------- */
 // the server stamps its files in Israel time; every user sees them in their own
@@ -3343,19 +3392,19 @@ function playoffBox(){
   let h='';
   const B=LEAGUE.wb&&LEAGUE.wb.length&&(+LEAGUE.week||1)>=(+LEAGUE.pws||15)?titleOdds():null;
   if(B&&B.bracket){const me=B.by[L.myT.rid], top=Object.values(B.by).filter(x=>x.ch>0).sort((a,b)=>b.ch-a.ch);
-    h+=`<p class="lg-sum" style="margin:0 0 10px">${B.done?esc(top[0]&&top[0].t.me?'You won the title!':(top[0]?top[0].t.name+' won the title.':'')):me&&me.ch>0?`You are in the playoffs, with a <b>${pct(me.ch)}</b> shot at the title.${B.next&&B.next.t?` Next up: <b>${esc(B.next.t.name)}</b>.`:''}`:'You are out of the title race this season.'}</p>${B.done?'':`<ol class="pr po">${top.slice(0,8).map(x=>`<li class="${x.t.me?'me':''}"><span class="pr-n">${esc(x.t.name)}</span><span class="pr-rec num">${x.w%1?x.w.toFixed(1):x.w}-${x.l}</span><span class="pr-bar"><i style="width:${Math.round(x.ch*100)}%"></i></span><b class="num po-v">${pct(x.ch)}</b></li>`).join('')}</ol><p class="note" style="text-align:left">Chance to win the title, from your league's own playoff bracket.</p>`}`;
+    h+=`<p class="lg-sum" style="margin:0 0 10px">${B.done?esc(top[0]&&top[0].t.me?'You won the title!':(top[0]?top[0].t.name+' won the title.':'')):me&&me.ch>0?`You are in the playoffs, with a <b>${pct(me.ch)}</b> shot at the title.${B.next&&B.next.t?` Next up: <b>${esc(B.next.t.name)}</b>.`:''}`:'You are out of the title race this season.'}</p>${B.done?'':`${titleRace(top.slice(0,8),x=>wl(x))}<p class="note" style="text-align:left">Chance to win the title, from your league's own playoff bracket.</p>`}`;
   }else if(P&&!P.left){const i=P.teams.findIndex(x=>x.t.me), me=P.teams[i];
     if(me) h+=`<p class="lg-sum" style="margin:0 0 10px">The regular season is over. ${me.odds>=.5?'You made the playoffs. Good luck!':'You finished outside the playoff spots.'}</p>`;
   }else if(P){const me=P.teams.find(x=>x.t.me);
     const say=!me?'':me.odds>=.9?`You're almost in: ${pct(me.odds)} to make the playoffs.`:me.odds>=.55?`You're likely in: ${pct(me.odds)} to make the playoffs.`:me.odds>=.25?`You're on the bubble: ${pct(me.odds)}.${tradesClosed()?'':' A trade for this year could swing it.'}`:`It's a long shot: ${pct(me.odds)}. ${tradesClosed()||S.mode==='redraft'?'Set your best lineup and hope for some luck.':'Think about selling for next year.'}`;
-    h+=`<p class="lg-sum" style="margin:0 0 10px">${esc(say)}</p><ol class="pr po">${P.teams.map(x=>`<li class="${x.t.me?'me':''}"><span class="pr-n">${esc(x.t.name)}</span><span class="pr-rec num">${x.w%1?x.w.toFixed(1):x.w}-${x.l}</span><span class="pr-bar"><i style="width:${Math.round(x.odds*100)}%"></i></span><b class="num po-v">${pct(x.odds)}</b></li>`).join('')}</ol>
+    h+=`<p class="lg-sum" style="margin:0 0 10px">${esc(say)}</p>${lanes(P.teams.map((x,i)=>({me:x.t.me,name:x.t.name,sub:wl(x),p:x.odds,label:pct(x.odds),cut:i===P.spots})),1)}
       <p class="note" style="text-align:left">Top ${P.spots} make it. We play out the ${P.left} games left thousands of times, using points so far and each team's roster now.</p>`;
   }
   const st=L.myT.prof.startIds.map(id=>byId[id]).filter(Boolean).map(a=>({a,s:poSched(a)})).filter(x=>x.s);
   if(st.length){const wk=poWeeks();
-    h+=`<h4 class="of-h">Your starters in week${wk.length>1?`s ${wk[0]}–${wk[wk.length-1]}`:' '+wk[0]}</h4><ul class="of-list">${st.sort((x,y)=>x.s.avg-y.s.avg).map(x=>`<li class="of-add"><div><b class="pp" data-pp="${x.a.id}">${esc(x.a.n)}</b> <span class="muted">${x.a.p}</span><div class="of-why">${esc(poLine(x.s))}</div></div><b class="po-l ${x.s.cls}">${x.s.lbl}${x.s.bye?' · bye':''}</b></li>`).join('')}</ul>
+    h+=`<div class="lhd" style="margin-top:20px"><h3>Your playoff schedule</h3><p>Your starters in week${wk.length>1?`s ${wk[0]} to ${wk[wk.length-1]}`:' '+wk[0]}, hardest first.</p></div><ul class="psl">${st.sort((x,y)=>x.s.avg-y.s.avg).map(x=>`<li><button type="button" class="mvp" data-pp="${x.a.id}"><span class="av ${x.a.p}">${avFace(x.a)}${teamTag(x.a)}</span><span><b>${esc(x.a.n)}</b><small>${esc(poLine(x.s))}</small></span></button><em class="${x.s.cls}">${x.s.lbl}${x.s.bye?' · bye':''}</em></li>`).join('')}</ul>
       <p class="note" style="text-align:left">Easy or hard by how many fantasy points each opponent gives up to that position this season.</p>`;}
-  return h?`<div class="box"><h3>Playoff race</h3>${h}</div>`:'';
+  return h?`<section class="lsec"><div class="lhd"><h3>Playoff race</h3></div>${h}</section>`:'';
 }
 /* ---------- weekly recap: the awards from the last finished week, as a list and as a picture to share ---------- */
 function recapData(){
@@ -3380,8 +3429,10 @@ function recapData(){
 }
 function recapBox(){
   const R=recapData(); if(!R) return '';
-  return `<div class="box"><div class="mo-h"><h3 style="margin:0">Week ${R.wk} recap</h3><button type="button" class="btn sm" id="recapShare">Share</button></div>
-    <ul class="recap">${R.aw.map(([i,t,x])=>`<li><span class="rc-i" aria-hidden="true">${i}</span><div><b>${esc(t)}</b><span>${esc(x)}</span></div></li>`).join('')}</ul></div>`;
+  const g=(d,c)=>`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="${c}" fill-opacity=".16"/><g fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
+  const ic=t=>/top/i.test(t)?g('<path d="M17 12h14v9a7 7 0 0 1-14 0zM17 15h-5c0 5 2 7 6 8M31 15h5c0 5-2 7-6 8M24 28v5M18 36h12"/>','#FFC83D'):/blowout/i.test(t)?g('<path d="M24 9l3.5 9.5L37 15l-5 8.5 8 5-9.5 1.5L31 39l-7-6-7 6 .5-9L8 28.5l8-5L11 15l9.5 3.5z"/>','#FF7A59'):/closest/i.test(t)?g('<path d="M13 17v14M35 17v14M18 24h12M18 24l4-4M18 24l4 4M30 24l-4-4M30 24l-4 4"/>','#5AA8FF'):/lowest/i.test(t)?g('<path d="M24 11v22M15 25l9 9 9-9M14 38h20"/>','#FF5D73'):/unluck/i.test(t)?g('<rect x="13" y="13" width="22" height="22" rx="5"/><path d="M19 19h.01M29 19h.01M24 24h.01M19 29h.01M29 29h.01"/>','#A898FF'):g('<path d="M12 18h20l-5-5M36 30H16l5 5"/>','#C6FF3D');
+  return `<section class="lsec"><div class="lhd wb"><h3>Week ${R.wk} recap</h3><button type="button" class="btn sm" id="recapShare">Share</button></div>
+    <ul class="awd">${R.aw.map(([i,t,x])=>`<li>${ic(t)}<b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ul></section>`;
 }
 async function recapCard(){
   const R=recapData(); if(!R) return null;
@@ -4509,6 +4560,10 @@ const TROPHY='<svg viewBox="0 0 132 150" aria-hidden="true"><path d="M30 26H10c0
 function titleRace(rows,sub){
   const top=Math.max(...rows.map(x=>x.ch)), g=Math.max(1,Math.min(10,Math.ceil(top*10+.9))), pos=v=>(v*10/g*100).toFixed(1)+'%';
   return `<ol class="rcx" style="--g:${g}">${rows.map(x=>`<li class="${x.t.me?'me':''}"><span><b>${x.t.me?'You':esc(x.t.name)}</b><small class="num">${sub(x)}</small></span><div class="t" style="--p:${pos(x.ch)}"><i></i><u aria-hidden="true"><svg viewBox="-54 -54 108 108">${BALL}</svg></u><em>${opct(x.ch)}</em></div></li>`).join('')}<li class="y" aria-hidden="true"><span></span><div>${Array.from({length:g-1},(_,i)=>`<s style="left:${((i+1)/g*100).toFixed(1)}%">${(i+1)*10}%</s>`).join('')}</div></li></ol>`;
+}
+function lanes(rows,ticks){
+  const n=rows.length?Math.max(...rows.map(x=>String(x.label).length)):4, w=n>5?60:n>3?66:74;
+  return `<ol class="rcx" style="--g:${ticks?(400/w).toFixed(3):8}">${rows.map(x=>`<li class="${x.me?'me':''}${x.cut?' cut':''}"><span><b>${x.me?'You':esc(x.name)}</b>${x.sub?`<small class="num">${x.sub}</small>`:''}</span><div class="t" style="--p:${(Math.max(0,Math.min(1,x.p))*w).toFixed(1)}%"><i></i><u aria-hidden="true">${BALLS}</u><em>${x.label}</em></div></li>`).join('')}${ticks?`<li class="y" aria-hidden="true"><span></span><div>${[25,50,75,100].map(v=>`<s style="left:${(v*w/100).toFixed(1)}%">${v}%</s>`).join('')}</div></li>`:''}</ol>`;
 }
 const wl=x=>`${x.w%1?x.w.toFixed(1):x.w}-${x.l}`;
 function renderOdds(el){
@@ -5687,6 +5742,8 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-kshare]')){const x=document.getElementById('kText');if(navigator.share){navigator.share({text:x.value}).catch(()=>{});}else{try{navigator.clipboard.writeText(x.value).catch(()=>{});toast('Copied');}catch(e){}}return;}
   const ls=t.closest('[data-lsub]'); if(ls){setLeagueSub(ls.dataset.lsub);return;}
   const cp=t.closest('[data-cpos]'); if(cp){chartPos=cp.dataset.cpos;chartLimit=120;renderChart();return;}
+  const va=t.closest('[data-vcadd]'); if(va){const li=va.closest('.vcr'),o=!li.classList.contains('open');document.querySelectorAll('.vcr.open').forEach(x=>{x.classList.remove('open');x.querySelector('.pls').setAttribute('aria-expanded','false');});li.classList.toggle('open',o);va.setAttribute('aria-expanded',o);return;}
+  const mvd=t.closest('[data-mvdir]'); if(mvd){MV_DIR=mvd.dataset.mvdir;const b=document.getElementById('moversBox');if(b)b.innerHTML=moversHtml();return;}
   const ad=t.closest('[data-add]'); if(ad){const [s,id]=ad.dataset.add.split(':');addAsset(s,id);toast(`Added to ${s==='A'?myName():theirName()}`);return;}
   if(t.id==='more'){chartLimit+=150;renderChart();return;}
   const sb=t.closest('.seg button'); if(sb){const k=sb.parentElement.dataset.key;S[k]=sb.dataset.v;SIM=null;
