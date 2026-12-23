@@ -28,7 +28,7 @@ async function run(browser) {
     };
     const wide = async name => {
       if (dev !== 'phone') return;
-      const w = await page.evaluate(() => [document.scrollingElement.scrollWidth, innerWidth]);
+      const w = [await page.evaluate(() => document.scrollingElement.scrollWidth), PHONE.viewport.width];
       if (w[0] > w[1] + 1) fails.push(`${dev} · ${name}: the page is wider than the screen (${w[0]} > ${w[1]})`);
     };
 

@@ -178,8 +178,8 @@ h2{font:400 30px/1 var(--fd);letter-spacing:.02em;margin:0;text-transform:upperc
 .start b{font-size:16px}.start span{color:var(--muted);font-size:13px}
 
 /* the court: both sides of the trade stand on it, and the ball rolls to the side that wins */
-.ct-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:38px;margin:0 auto 10px;max-width:560px}
-.ct-h h2{font-size:36px;white-space:nowrap;color:var(--ct)}.ct-h span{font-size:14px;font-weight:700;color:var(--ct);text-align:right;padding-bottom:1px;white-space:nowrap}@media (max-width:350px){.ct-h h2{font-size:30px}}
+.ct-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:2px 12px;min-height:38px;margin:0 auto 10px;max-width:560px}
+.ct-h h2{font-size:36px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--ct)}.ct-h span{font-size:14px;font-weight:700;color:var(--ct);text-align:right;padding-bottom:1px;white-space:nowrap}@media (max-width:350px){.ct-h h2{font-size:30px}}
 .v-wait{--ct:var(--ink)}.v-even{--ct:var(--even)}.v-win{--ct:var(--win)}.v-lose{--ct:var(--lose)}
 .court{position:relative;max-width:560px;margin:0 auto;border-radius:20px;overflow:hidden;background:#1B2E86}
 .half{position:relative;min-height:calc(219px*var(--k,1));display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:8px 4px;padding:calc(42px*var(--k,1)) 8px calc(52px*var(--k,1));transition:background .3s}
@@ -678,7 +678,7 @@ footer a{color:var(--muted)}
 .pod .me b{color:var(--accent)}
 @media (min-width:601px){.lkr{grid-template-columns:repeat(7,minmax(0,1fr))}.pod{max-width:520px;margin-inline:auto}}
 @media (max-width:350px){.lkr{grid-template-columns:repeat(3,minmax(0,1fr))}.stg{gap:12px;padding:12px}.stg-r b{font-size:44px}.g2 .dlz{width:36px}.g2 .dlz b{font-size:32px}}
-.vch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 -2px}
+.vch{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 0 -2px}
 .vch h2{margin:0;font:400 32px/1 var(--fd);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
 .vch button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--muted);font:600 13px/1 var(--f);white-space:nowrap;cursor:pointer}
 .tpd{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(rgba(243,246,255,.5) 2px,transparent 2px) 0 40px/100% 56px,repeating-linear-gradient(#263FB0 0 56px,#1B2E86 56px 112px) 0 40px}
