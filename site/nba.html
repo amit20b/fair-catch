@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VsnhBd8zh5mw36i19vI1pVHdvfcuQ2bbvmeoX1Vb5a4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YxLlsHjZRxnoaF0KT6bdujD1lFWcsgCLOq5sW/UFjVw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -182,9 +182,10 @@ h2{font:400 30px/1 var(--fd);letter-spacing:.02em;margin:0;text-transform:upperc
 .ct-h h2{font-size:36px;white-space:nowrap;color:var(--ct)}.ct-h span{font-size:14px;font-weight:700;color:var(--ct);text-align:right;padding-bottom:1px}
 .v-wait{--ct:var(--ink)}.v-even{--ct:var(--even)}.v-win{--ct:var(--win)}.v-lose{--ct:var(--lose)}
 .court{position:relative;max-width:560px;margin:0 auto;border-radius:20px;overflow:hidden;background:#1B2E86}
-.half{position:relative;min-height:219px;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:8px 4px;padding:42px 8px 52px;transition:background .3s}
-.half.bot{padding:54px 8px 42px;align-content:flex-end}
-.half>svg{position:absolute;left:50%;top:0;width:min(100%,400px);height:auto;transform:translateX(-50%)}
+.half{position:relative;min-height:calc(219px*var(--k,1));display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:8px 4px;padding:calc(42px*var(--k,1)) 8px calc(52px*var(--k,1));transition:background .3s}
+.half.bot{padding:calc(54px*var(--k,1)) 8px calc(42px*var(--k,1));align-content:flex-end}
+.half.one{padding-left:calc(8px + 80px*(1 - var(--k,1)))}.half.top.has:not(.one){padding-top:max(39px,42px*var(--k,1))}.half.bot.has:not(.one){padding-bottom:max(39px,42px*var(--k,1))}
+.half>svg{position:absolute;left:50%;top:0;width:calc(min(100%,400px)*var(--k,1));height:auto;transform:translateX(-50%)}
 .half.bot>svg{top:auto;bottom:0;transform:translateX(-50%) scaleY(-1)}
 .half.dim::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(7,11,26,.55)}
 .ct-l,.ct-t{position:absolute;z-index:2;margin:0;border-radius:9px;background:var(--bg)}
@@ -192,21 +193,21 @@ h2{font:400 30px/1 var(--fd);letter-spacing:.02em;margin:0;text-transform:upperc
 .ct-t{right:10px;top:10px;padding:3px 9px 1px;font:400 24px/1 var(--fd)}
 .bot .ct-l,.bot .ct-t{top:auto;bottom:10px}
 .ct-m{position:relative;z-index:3;height:0}.ct-m::before{content:"";position:absolute;left:0;right:0;top:-1.25px;height:2.5px;background:#F3F6FF}
-.ct-c{position:absolute;left:50%;top:-44px;width:88px;height:88px;margin-left:-44px;border-radius:50%;background:var(--bg);border:4px solid var(--ct);display:grid;place-items:center;color:var(--ct)}
-.ct-c svg{width:54px;height:54px;transition:transform .7s cubic-bezier(.34,1.56,.64,1)}
+.ct-c{position:absolute;left:50%;top:calc(-44px*var(--k,1));width:calc(88px*var(--k,1));height:calc(88px*var(--k,1));margin-left:calc(-44px*var(--k,1));border-radius:50%;background:var(--bg);border:4px solid var(--ct);display:grid;place-items:center;color:var(--ct)}
+.ct-c svg{width:calc(54px*var(--k,1));height:calc(54px*var(--k,1));transition:transform .7s cubic-bezier(.34,1.56,.64,1)}
 .v-wait .ct-c{border-color:#F3F6FF;color:#F3F6FF}
 .sp{position:relative;z-index:2;width:106px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .sp-j{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%;text-align:center}
-.sp-j>svg{width:74px;height:80px;display:block}
+.sp-j>svg{width:calc(74px*var(--k,1));height:calc(80px*var(--k,1));display:block}
 .sp-n{max-width:100%;padding:4px 9px 5px;border-radius:10px;background:var(--bg);font-size:13.5px;line-height:1.2;font-weight:700}
 .sp-n b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-n small{font-size:12.5px;color:#C3CCEA;white-space:nowrap}.sp-n i{font-style:normal;font-weight:800;color:var(--even)}.sp-n i.o{color:var(--lose)}
 .sp-x{position:absolute;right:8px;top:-3px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--ink)}.sp-x::after{content:"";position:absolute;inset:-9px}
-.sp-a{color:var(--sc)}.sp-a i{display:grid;place-items:center;width:70px;height:70px;border-radius:50%;background:var(--bg)}.sp-a i svg{width:24px;height:24px}
+.sp-a{color:var(--sc)}.sp-a i{display:grid;place-items:center;width:calc(70px*var(--k,1));height:calc(70px*var(--k,1));border-radius:50%;background:var(--bg)}.sp-a i svg{width:24px;height:24px}
 .sp-a .sp-n{color:var(--sc)}.sp-a:active i{background:var(--card-3)}
-.has .sp-a{padding-top:12px}.has .sp-a i{width:54px;height:54px}.has .sp-a i svg{width:20px;height:20px}
+.has .sp-a{padding-top:calc(12px*var(--k,1))}.has .sp-a i{width:max(44px,54px*var(--k,1));height:max(44px,54px*var(--k,1))}.has .sp-a i svg{width:20px;height:20px}
 .half.top{--sc:var(--accent)}.half.bot{--sc:var(--win)}
 .sp-k{display:grid;place-items:center;align-content:center;gap:2px;width:66px;height:80px;border-radius:12px;background:#F3F6FF;color:#0B1124;font:400 26px/1 var(--fd)}.sp-k small{font:800 11px/1 var(--f)}
-.many .sp{width:80px}.many .sp-j>svg{width:58px;height:63px}.many .sp-n{font-size:12.5px;padding:3px 7px 4px}.many .sp-n small{font-size:12px}.many .sp-k{width:52px;height:63px;font-size:21px}.many .sp-x{right:2px}.many .sp-a{padding-top:4px}
+.many .sp{width:80px}.many .sp-j>svg{width:58px;height:63px}.many .sp-n{font-size:12.5px;padding:3px 7px 4px}.many .sp-n small{font-size:12px}.many .sp-k{width:52px;height:63px;font-size:21px}.many .sp-x{right:2px;top:1px}.many .sp-a{padding-top:4px}
 .sp.out{opacity:0;transform:scale(.7);transition:.16s}
 .stars{max-width:560px;margin:12px auto 0}.stars h3{margin:0 0 8px;font:700 13.5px/1.2 var(--f);color:var(--muted)}
 .stars>div{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:7px 16px 2px;scrollbar-width:none}.stars>div::-webkit-scrollbar{display:none}
@@ -800,7 +801,7 @@ function spot(p,rm){return '<div class="sp'+(p.id===JUST?' pop':'')+'"><button c
 function pickSpot(k,rm){return '<div class="sp"><span class="sp-j"><span class="sp-k">'+(k.slot[0]==='1'?'1st':'2nd')+'<small>'+k.yr+'</small></span><span class="sp-n"><b>'+({E:'Early',M:'Mid',L:'Late'})[k.slot[1]]+' pick</b><small>'+num(pickVal(k))+'</small></span></span><button class="sp-x" data-rmp="'+rm+'" aria-label="Remove '+esc(pickName(k))+'">'+ICON.x+'</button></div>'}
 function sideBlock(key,pk,label,cls,dim){
   var ids=S[key].filter(function(id){return IDX[id]}), pks=S[pk], n=ids.length+pks.length, tot=tradeScore(sideVals(ids,pks),[]).a;
-  return '<section class="half '+(key==='give'?'top':'bot')+(n?' has':'')+(n>2?' many':'')+(dim?' dim':'')+'" aria-label="'+label+'">'+FLOOR+'<h3 class="ct-l '+cls+'">'+label+'</h3>'+(n?'<b class="ct-t" data-tot="'+key+'" data-v="'+Math.round(tot)+'">'+num(tot)+'</b>':'')+
+  return '<section class="half '+(key==='give'?'top':'bot')+(n?' has':'')+(n===1?' one':'')+(n>2?' many':'')+(dim?' dim':'')+'" aria-label="'+label+'">'+FLOOR+'<h3 class="ct-l '+cls+'">'+label+'</h3>'+(n?'<b class="ct-t" data-tot="'+key+'" data-v="'+Math.round(tot)+'">'+num(tot)+'</b>':'')+
     ids.map(function(id){return spot(IDX[id],key+'|'+id)}).join('')+pks.map(function(k,i){return pickSpot(k,pk+'|'+i)}).join('')+
     '<button class="sp sp-a" data-pick="'+key+'" aria-label="'+label+': add a player"><i>'+ICON.plus+'</i><span class="sp-n">'+(n?'Add':'Add a player')+'</span></button></section>';
 }
@@ -883,6 +884,19 @@ function ttHtml(A,B){var t=tradeScore(B,A);
     (TT==='similar'?ttSimilar(t,A,B):TT==='explain'?ttExplain(t,A,B):ttImpact())+'</div>';
 }
 function ttBind(A,B){$$('#tt [data-ttab]').forEach(function(b){b.onclick=function(){if(TT===b.dataset.ttab)return;TT=b.dataset.ttab;buzz(8);$('#tt').innerHTML=ttHtml(A,B);ttBind(A,B)}})}
+// the court gets as much height as leaves the row of good players in full above the bottom bar when the page opens
+var FIT={};
+function fitCourt(again){
+  var x=$('.ct-x'), st=$('.stars'), nav=$('.maintabs');if(!x||!nav)return;
+  var id=innerWidth+(S.league?'l':'');
+  if((again||FIT.id!==id)&&st){
+    var ct=$('.court').getBoundingClientRect().top+scrollY, room=nav.getBoundingClientRect().top-ct-(st.getBoundingClientRect().height+12+10);
+    FIT={id:id,k:getComputedStyle(nav).position==='fixed'?Math.round(Math.max(.62,Math.min(1,(room-45)/393))*1000)/1000:1};
+  }
+  x.style.setProperty('--k',FIT.k||1);
+}
+addEventListener('resize',function(){if(S.tab==='trade'&&FIT.id&&FIT.id.replace('l','')!==''+innerWidth)fitCourt()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(S.tab==='trade'&&scrollY<5)fitCourt(true)});
 function renderTrade(){
   var lg=S.league, A=sideVals(S.give,S.gpk), B=sideVals(S.get,S.tpk), empty=!A.length&&!B.length;
   var both=A.length&&B.length, t=tradeScore(B,A), gap=Math.abs(t.a-t.b), cls=!both?'wait':Math.abs(t.d)<0.1?'even':t.d>0?'win':'lose';
@@ -893,12 +907,13 @@ function renderTrade(){
   var opp='';
   if(lg){var me=myRoster();opp='<label class="with"><span>Trading with</span><select id="oppSel">'+lg.rosters.filter(function(r){return !me||r.roster_id!==me.roster_id}).map(function(r){return '<option value="'+r.roster_id+'"'+(r.roster_id===S.opp?' selected':'')+'>'+esc(r.team)+'</option>'}).join('')+'</select>'+ICON.chev+'</label>'}
   $('#app').innerHTML=opp+'<div class="ct-x v-'+cls+'">'+head+'<div class="court">'+sideBlock('give','gpk','They receive','c-give',cls==='win')+
-    '<div class="ct-m"><span class="ct-c" aria-hidden="true"><svg id="ball" viewBox="-54 -54 108 108" data-to="'+by+'" style="transform:translateY('+PREV.y+'px)"><g transform="rotate(-18)"><circle r="48" fill="currentColor"/><path d="M-48 0H48M0-48V48M32.5 -35A45 45 0 0 0 32.5 35M-32.5 -35A45 45 0 0 1 -32.5 35" stroke="#070B1A" stroke-width="5.5" fill="none"/></g></svg></span></div>'+
+    '<div class="ct-m"><span class="ct-c" aria-hidden="true"><svg id="ball" viewBox="-54 -54 108 108" data-to="'+by+'" style="transform:translateY(calc('+PREV.y+'px*var(--k,1)))"><g transform="rotate(-18)"><circle r="48" fill="currentColor"/><path d="M-48 0H48M0-48V48M32.5 -35A45 45 0 0 0 32.5 35M-32.5 -35A45 45 0 0 1 -32.5 35" stroke="#070B1A" stroke-width="5.5" fill="none"/></g></svg></span></div>'+
     sideBlock('get','tpk','I receive','c-get',cls==='lose')+'</div>'+starsRow(A,B)+
     (empty?'':'<div class="acts"><button class="act" id="clr">'+ICON.trash+'Clear</button><button class="act" id="swp">'+ICON.swap+'Swap</button><button class="act" id="shr"><span class="lab">'+ICON.share+'Share</span><span class="ok">'+ICON.check+'Copied</span></button></div>')+
     (empty?'<div class="starts"><button class="start" id="ex"><b>Try an example</b><span>See a full verdict in one tap</span></button><button class="start" id="goLg"><b>Trades in my league</b><span>'+(S.league?'Fair offers from every team':'Connect it to trade from real rosters')+'</span></button></div>':'')+'</div>'+
     (!empty&&A.length&&B.length?'<p class="fine">Within 10% counts as fair. Values show what a player adds over a free agent, so they add up.'+consNote(A,B)+'</p>':'')+
     (A.length&&B.length?'<div class="tt" id="tt">'+ttHtml(A,B)+'</div>':'');
+  fitCourt();
   if($('#tt'))ttBind(A,B);
   if(lg)$('#oppSel').onchange=function(){S.opp=+this.value;S.get=[];S.tpk=[];renderTrade()};
   if($('#clr'))$('#clr').onclick=function(){var keep={give:S.give,get:S.get,gpk:S.gpk,tpk:S.tpk};S.give=[];S.get=[];S.gpk=[];S.tpk=[];renderTrade();buzz();
@@ -910,7 +925,7 @@ function renderTrade(){
   // after paint: totals count up, marker springs
   $$('[data-tot]').forEach(function(el){var k=el.dataset.tot,v=+el.dataset.v;countUp(el,PREV[k],v);PREV[k]=v});
   if(!A.length)PREV.give=null;if(!B.length)PREV.get=null;
-  var bl=$('#ball');requestAnimationFrame(function(){requestAnimationFrame(function(){bl.style.transform='translateY('+by+'px)'})});PREV.y=by;
+  var bl=$('#ball');requestAnimationFrame(function(){requestAnimationFrame(function(){bl.style.transform='translateY(calc('+by+'px*var(--k,1)))'})});PREV.y=by;
   JUST=null;
   if($('#swp'))$('#swp').onclick=function(){var g=S.give,gp=S.gpk;S.give=S.get;S.gpk=S.tpk;S.get=g;S.tpk=gp;renderTrade()};
   if($('#ex'))$('#ex').onclick=function(){var r=VAL.rank;S.give=[r[0].id];S.get=[r[5].id,r[14].id];renderTrade()};
