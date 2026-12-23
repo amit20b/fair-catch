@@ -2,6 +2,7 @@
 
     python scripts/history.py site/index.html site/history.json            add today's values
     python scripts/history.py --backfill site/history.json                 rebuild from the git history of site/index.html
+                                                                           (pages made by an older value engine are skipped)
 
 One entry per day (the last refresh of the day wins). Keeps the last 180 days.
 Each day stores the four base values the app builds every format from: redraft 1QB, redraft SF, dynasty 1QB, dynasty SF.
@@ -9,8 +10,6 @@ Each day stores the four base values the app builds every format from: redraft 1
 import json, re, subprocess, sys, datetime
 
 KEEP = 180
-# redraft values before this day were inflated by a fixed bug (missing players' expert value compounded), so they are not kept
-REDRAFT_FROM = '2026-11-07'
 RX = re.compile(r'<script type="application/json" id="data">(.*?)</script>', re.S)
 
 def snap(html):
@@ -18,6 +17,8 @@ def snap(html):
     if not m:
         return None, None
     d = json.loads(m.group(1))
+    if not d.get('engine'):                 # values before Dec 2026 came from another method: never mixed with ours
+        return None, None
     day = str(d.get('updated') or '')[:10] or datetime.date.today().isoformat()
     vals = {}
     for p in d.get('players', []) + d.get('picks', []):
@@ -25,14 +26,8 @@ def snap(html):
         if not n:
             continue
         v = [int(round(p.get(k) or 0)) for k in ('r1', 'r2', 'd1', 'd2')]
-        # same guard the publish check uses: a redraft value far above what the trade market says is a glitch
-        mk = max(p.get('m') or 0, p.get('x') or 0)
-        if mk:
-            v = [0 if (i < 2 and x > 3000 and x > 2.2 * mk + 600) else x for i, x in enumerate(v)]
         if any(v):
             vals[n] = v
-    if day < REDRAFT_FROM:
-        vals = {n: [0, 0, v[2], v[3]] for n, v in vals.items()}
     return day, vals
 
 def load(path):

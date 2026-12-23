@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Download stats, schedule, rankings, league and values
+      - name: Download stats, snap counts, schedule, rankings and league
         run: python scripts/fetch.py data work
 
       - name: Update the page

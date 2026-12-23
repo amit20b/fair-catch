@@ -1,6 +1,6 @@
 """Download everything the refresh needs into a work folder.
 
-  python scripts/fetch.py data  <work folder>    stats, schedule, injuries, rankings, Sleeper league, FantasyCalc values
+  python scripts/fetch.py data  <work folder>    stats, snap counts, schedule, injuries, expert rankings, Sleeper league
   python scripts/fetch.py names <work folder>    names for Sleeper ids the page does not know yet (reads unmatched.txt)
 
 Optional files that fail to download are skipped and noted in notes.txt; refresh.py works without them.
@@ -8,7 +8,6 @@ Optional files that fail to download are skipped and noted in notes.txt; refresh
 import json, os, sys, time, urllib.request
 
 LEAGUE = os.environ.get("SLEEPER_LEAGUE", "")   # empty: the public page carries only a demo league
-TEAMS = os.environ.get("LEAGUE_TEAMS", "14")
 NFL = "https://github.com/nflverse/nflverse-data/releases/download/"
 DP = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/"
 SEASON = os.environ.get("SEASON", "2026")
@@ -21,17 +20,12 @@ FILES = [  # (file name, url, required)
     ("games.csv", NFL + "schedules/games.csv", False),
     ("inj2026.csv", NFL + "injuries/injuries_%s.csv" % SEASON, False),
     ("rw2026.csv", NFL + "weekly_rosters/roster_weekly_%s.csv" % SEASON, False),
+    ("snap%s.csv" % SEASON, NFL + "snap_counts/snap_counts_%s.csv" % SEASON, False),
     ("rw2025.csv", NFL + "weekly_rosters/roster_weekly_%s.csv" % PREV, False),
     ("team2026.csv", NFL + "stats_team/stats_team_week_%s.csv" % SEASON, False),
     ("team2025.csv", NFL + "stats_team/stats_team_week_%s.csv" % PREV, False),
     ("fpecr.csv", DP + "db_fpecr_latest.csv", False),
 ]
-FC = {  # FantasyCalc market values: redraft / dynasty, 1QB / superflex
-    "fc_r1q": "isDynasty=false&numQbs=1",
-    "fc_rsf": "isDynasty=false&numQbs=2",
-    "fc_d1q": "isDynasty=true&numQbs=1",
-    "fc_dsf": "isDynasty=true&numQbs=2",
-}
 UA = {"User-Agent": "FairCatch/1.0 (personal fantasy trade calculator)"}
 
 
@@ -74,15 +68,6 @@ def data(wd):
         print("ok   sleeper: %d rosters, %d users" % (len(ro), len(us)))
     except Exception as e:
         note(wd, "sleeper league not refreshed (%s)" % e)
-    # FantasyCalc values, all players, as "name|position|value" lines
-    for key, q in FC.items():
-        try:
-            arr = json.loads(get("https://api.fantasycalc.com/values/current?%s&numTeams=%s&ppr=1" % (q, TEAMS)))
-            lines = ["%s|%s|%s" % (x["player"]["name"], x["player"]["position"], x["value"]) for x in arr if x.get("player")]
-            open(os.path.join(wd, key + ".txt"), "w", encoding="utf-8").write("\n".join(lines))
-            print("ok   %s: %d players" % (key, len(lines)))
-        except Exception as e:
-            note(wd, "FantasyCalc %s not refreshed (%s)" % (key, e))
 
 
 def names(wd):

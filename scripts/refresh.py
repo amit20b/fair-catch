@@ -12,8 +12,9 @@ WORKDIR must hold:
   rosters.txt / users.txt  the same, as one line per roster / user (preferred over the .json files)
   idmap.txt              optional "sleeper_id|Full Name" lines for ids the other sources do not know (kept in the page)
   team2026.csv, team2025.csv  nflverse weekly team stats (defense/special teams fantasy points)      (optional)
-  fc_r1q.txt, fc_rsf.txt, fc_d1q.txt, fc_dsf.txt  FantasyCalc market values, "name|pos|value" lines  (optional: values step)
-  fpecr.csv              DynastyProcess db_fpecr_latest.csv (FantasyPros expert rankings)        (needed for the values step)
+  snap2026.csv           nflverse snap counts                                  (optional, for the value engine)
+  fpecr.csv              DynastyProcess db_fpecr_latest.csv (FantasyPros expert rankings)        (optional: only a rank to compare our values with)
+The values themselves come from our own engine (scripts/engine), which reads only the nflverse files above.
 Exits non-zero, writing nothing, if any sanity check fails."""
 import csv, datetime, json, os, re, sys, unicodedata
 
@@ -54,126 +55,82 @@ except Exception:
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=3)))
 report = []
 
-# ---------- values: FantasyCalc market (top players, refreshed) + FantasyPros rest-of-season / dynasty expert rankings ----------
-import math
-def fc_lines(name):
-    pth = os.path.join(wd, name)
-    if not os.path.exists(pth): return None
-    out = {}
-    for ln in open(pth, encoding="utf-8").read().splitlines():
-        f = [x.strip() for x in ln.strip().strip("`").split("|")]
-        if len(f) >= 3 and f[2].replace(".", "", 1).isdigit() and f[0]: out.setdefault(norm(f[0]), (float(f[2]), f[1].upper(), f[0]))
-    return out if len(out) >= 60 else None
-ROS_FIT = {"QB": (0.75, 0.022, 0.98), "RB": (0.95, 0.04, 0.78), "WR": (0.85, 0.046, 0.78), "TE": (0.85, 0.01, 1.1)}  # rank -> value, calibrated Oct 16 2026
-def ros_curve(pos, rank):
-    A, K, Pp = ROS_FIT[pos]; return A * 10000 * math.exp(-K * max(rank - 1, 0) ** Pp)
-def dyn_curve(rank): return 10000 * math.exp(-0.0817 * max(rank - 1, 0) ** 0.596)
-fcs = {k: fc_lines(k + ".txt") for k in ("fc_r1q", "fc_rsf", "fc_d1q", "fc_dsf")}
-ecr_p = os.path.join(wd, "fpecr.csv")
-if os.path.exists(ecr_p):                     # expert rankings always; market prices when the FantasyCalc list came through
-    ros, dsf, d1q, scrape = {}, {}, {}, ""
-    for r in csv.DictReader(open(ecr_p, encoding="utf-8")):
-        if r["pos"] not in ("QB", "RB", "WR", "TE"): continue
-        scrape = r.get("scrape_date") or scrape
-        k = norm(r["player"])
-        if r["fp_page"].endswith("ros-ppr-overall.php"): ros.setdefault(k, float(r["ecr"]))
-        elif r["fp_page"].endswith("dynasty-superflex.php"): dsf.setdefault(k, float(r["ecr"]))
-        elif r["fp_page"].endswith("dynasty-overall.php"): d1q.setdefault(k, float(r["ecr"]))
-    sc = {k: ({n: v / max(x[0] for x in b.values()) * 10000 for n, (v, ps, nm) in b.items()} if b else {}) for k, b in fcs.items()}
+# ---------- values: our own engine (scripts/engine), from open nflverse data only ----------
+ALIAS = {"chigoziemokonkwo": "chigokonkwo", "kennethgainwell": "kennygainwell", "joshpalmer": "joshuapalmer", "marquisebrown": "hollywoodbrown", "matthewhibner": "matthibner"}
+SKILL = ("QB", "RB", "WR", "TE")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine"))
+def rate(wd, season):
+    """what the engine says, or None (and why) when this run's files are not good enough to rate players with"""
+    import run
+    for n in ("games.csv", "w%d.csv" % season, "rw%d.csv" % season):
+        if not os.path.exists(os.path.join(wd, n)): return None, "no " + n
+    o = run.values(wd, season)
+    if len(o["players"]) < 400: return None, "only %d players" % len(o["players"])
+    return o, ""
+try: eng, why = rate(wd, 2026)
+except Exception as e: eng, why = None, "%s: %s" % (type(e).__name__, e)
+if eng:
     before = {p["id"]: p.get("r1", 0) for p in data["players"]}
-    byname = {norm(p["n"]): p for p in data["players"]}
-    # market-listed players we do not have yet
-    for nk, (v, ps, nm) in (fcs["fc_r1q"] or {}).items():
-        if nk not in byname and ps in ("QB", "RB", "WR", "TE"):
-            nid = max(x["id"] for x in data["players"]) + 1
-            if 1000 <= nid < 2000: nid = 2000          # ids 1000-1999 belong to rookie picks
-            rec = dict(n=nm, p=ps, t="FA", d1=0, d2=0, r1=0, r2=0, id=nid)
-            data["players"].append(rec); byname[nk] = rec
-    changed = 0
-    for nk, p in byname.items():
-        if p["p"] not in ("QB", "RB", "WR", "TE") or p.get("out"): continue
-        f1o, f2o = p.get("f1", 0), p.get("f2", 0)
-        f1 = sc["fc_r1q"].get(nk, f1o); f2 = sc["fc_rsf"].get(nk, f2o) if sc["fc_rsf"] else f2o
-        # expert part: from this run's rest-of-season rankings. A player missing from them keeps his last expert value,
-        # fading 3% a run, never one rebuilt from r1 (r1 is rescaled below every run, so rebuilding from it compounded:
-        # in Nov 2026 a WR outside the rankings crept from 1,400 to the #1 value of 10,000 over a week).
-        if nk in ros: ex1 = ros_curve(p["p"], ros[nk])
-        elif p.get("e1") is not None: ex1 = p["e1"] * 0.97
-        else: ex1 = f1
-        e1o = p.get("e1")
-        p["e1"] = round(ex1)
-        r1 = round(0.45 * f1 + 0.55 * ex1)
-        # guard 1: a value may only climb fast when a source climbed too (market price or expert rank); otherwise it is held
-        b0 = before.get(p["id"], 0)
-        if b0 > 300 and r1 > 1.35 * b0 and f1 <= 1.15 * max(f1o, 1) and not (nk in ros and e1o and ex1 > 1.15 * e1o):
-            report.append("guard: held %s at %d (wanted %d, sources did not move)" % (p["n"], round(1.1 * b0), r1)); r1 = round(1.1 * b0)
-        # guard 2: never far above both of its sources
-        cap = 1.6 * max(f1, ex1 if nk in ros else 0) + 300
-        if r1 > cap:
-            report.append("guard: capped %s at %d (wanted %d, market %d)" % (p["n"], cap, r1, f1)); r1 = round(cap)
-        r2 = max(0, round(p.get("r2", 0) + 0.6 * (f2 - f2o)))
-        if nk in sc["fc_dsf"] and nk in dsf:
-            p["m"] = round(sc["fc_dsf"][nk]); p["x"] = round(dyn_curve(dsf[nk])); p["d2"] = round(0.55 * p["m"] + 0.45 * p["x"])
-        if nk in sc["fc_d1q"] and nk in d1q: p["d1"] = round(0.55 * sc["fc_d1q"][nk] + 0.45 * dyn_curve(d1q[nk]))
-        if nk in sc["fc_d1q"]: p["m1"] = round(sc["fc_d1q"][nk])      # dynasty 1QB market price, for the player card's market check
-        if r1 != p.get("r1"): changed += 1
-        p["r1"], p["r2"], p["f1"], p["f2"] = r1, r2, round(f1), round(f2)
-    mx = max(pp.get("r1", 0) for pp in data["players"] if pp["p"] in ("QB", "RB", "WR", "TE"))
-    if mx > 0:                                   # keep the #1 player at 10,000 like the rest of the app
-        for pp in data["players"]:
-            if pp["p"] in ("QB", "RB", "WR", "TE"): pp["r1"] = round(pp.get("r1", 0) * 10000 / mx)
-    top = sorted((pp for pp in data["players"] if before.get(pp["id"], 0) > 300), key=lambda pp: -before[pp["id"]])[:150]
-    rel = sorted(abs(pp["r1"] - before[pp["id"]]) / before[pp["id"]] for pp in top)
-    med = rel[len(rel) // 2] if rel else 0
-    if med > 0.3: sys.exit("values step: median change %.0f%% looks wrong, nothing written" % (med * 100))
-    data["updated"] = now.strftime("%Y-%m-%d"); data["expertsScraped"] = scrape or data.get("expertsScraped")
-    report.append("values: %d players changed, median change %.1f%% (FantasyCalc market list: %s players%s; expert rankings %s)" % (changed, med * 100, len(fcs["fc_r1q"] or {}), "" if fcs["fc_r1q"] else ", market prices kept from last time", scrape))
+    same = data.get("engine") == eng["version"]              # the first run of a new engine may move everything
+    best = {}
+    for q in sorted(eng["players"], key=lambda q: -max(q["v"])):          # two players with one name: the better one is ours
+        k = norm(q["n"]); k = ALIAS.get(k, k)
+        best.setdefault((k, q["p"]), q); best.setdefault((k, None), q)
+    used, unknown = set(), []
+    for p in data["players"]:
+        for k in ("f1", "f2", "m", "m1", "x", "e1"): p.pop(k, None)      # fields of the old market and expert blend
+        if p["p"] not in SKILL: continue
+        k = norm(p["n"]); q = best.get((ALIAS.get(k, k), p["p"])) or best.get((ALIAS.get(k, k), None))
+        if not q or q["id"] in used:
+            if max(p.get(x, 0) for x in ("r1", "r2", "d1", "d2")) > 300: unknown.append(p["n"])
+            p["r1"] = p["r2"] = p["d1"] = p["d2"] = 0; continue
+        used.add(q["id"]); p["r1"], p["r2"], p["d1"], p["d2"] = q["v"]
+        if q["a"] == q["a"]: p["a"] = round(q["a"], 1)
+        # out for the season: on injured reserve with too few weeks left to come back (a player on reserve misses four games
+        # at least), or already marked so and still there
+        if q["ir"] and eng["left"] > 0 and (p.get("out") or max(4 - q["irw"], 1) >= eng["left"]): p["out"] = 1
+        else: p.pop("out", None)
+        if p.get("out"): p["r1"] = p["r2"] = 0
+    fresh = []
+    for q in eng["players"]:                                  # players we did not list yet
+        if q["id"] in used or max(q["v"]) < 150: continue
+        nid = max(x["id"] for x in data["players"]) + 1
+        if 1000 <= nid < 2000: nid = 2000                     # ids 1000-1999 belong to rookie picks
+        v = q["v"]; data["players"].append(dict(n=q["n"], p=q["p"], t=q["t"] or "FA", a=round(q["a"], 1) if q["a"] == q["a"] else None, d1=v[2], d2=v[3], r1=v[0], r2=v[1], id=nid)); fresh.append(q["n"])
+    byn = {p["n"]: p for p in data["picks"]}; nid = max(p["id"] for p in data["picks"]) + 1
+    for nm, (v1, v2) in eng["picks"].items():
+        if nm not in byn: byn[nm] = dict(n=nm, p="PICK", d1=0, d2=0, r1=0, r2=0, id=nid); data["picks"].append(byn[nm]); nid += 1
+        byn[nm]["d1"], byn[nm]["d2"] = v1, v2
+    data["picks"] = [p for p in data["picks"] if p["n"] in eng["picks"]]          # drafts that already happened
+    top = sorted((p for p in data["players"] if p["p"] in SKILL and before.get(p["id"], 0) > 300), key=lambda p: -before[p["id"]])[:150]
+    rel = sorted(abs(p["r1"] - before[p["id"]]) / before[p["id"]] for p in top); med = rel[len(rel) // 2] if rel else 0
+    if same and med > 0.3: sys.exit("values step: median change %.0f%% looks wrong, nothing written" % (med * 100))
+    data["engine"] = eng["version"]; data["valuesWeek"] = eng["week"]; data["updated"] = now.strftime("%Y-%m-%d")
+    report.append("values: our engine, after week %d, %d players rated, median change %.1f%%%s%s" % (eng["week"], len(used), med * 100, "; new: " + ", ".join(fresh[:12]) if fresh else "", "; no longer rated: " + ", ".join(unknown[:12]) if unknown else ""))
 else:
-    report.append("values: skipped (no expert rankings file)")
+    report.append("values: kept from last time (%s)" % why)
+    # a day or two without fresh values is fine; longer means something broke, and stopping here opens an issue for the owner
+    if (now.date() - datetime.date.fromisoformat(data["updated"][:10])).days > 6: sys.exit("values step: no new values since %s (%s)" % (data["updated"], why))
 
-# ---------- rookie picks: the FantasyCalc dynasty market (1QB and superflex), on the players' scale (the market's #1 = 10,000) ----------
-def fc_picks(name):
-    pth = os.path.join(wd, name)
-    if not os.path.exists(pth): return None
-    vals, out = [], {}
-    for ln in open(pth, encoding="utf-8").read().splitlines():
-        f = [x.strip() for x in ln.strip().split("|")]
-        if len(f) < 3: continue
-        try: v = float(f[2])
-        except ValueError: continue
-        vals.append(v)
-        m = re.match(r"^(20\d\d) (1st|2nd|3rd|4th)(?: \((Early|Mid|Late)\))?$", f[0])
-        if f[1].upper() == "PICK" and m: out[m.group(1) + " " + (m.group(3) + " " if m.group(3) else "") + m.group(2)] = v
-    top = max(vals) if vals else 0
-    return {k: v / top * 10000 for k, v in out.items()} if top and len(out) >= 8 else None
-pk1, pk2 = fc_picks("fc_d1q.txt"), fc_picks("fc_dsf.txt")
-if pk1 and pk2:
-    byn = {p["n"]: p for p in data["picks"]}
-    nid = max(p["id"] for p in data["picks"]) + 1
-    moved = []
-    for nm in sorted(set(pk1) & set(pk2)):
-        p = byn.get(nm)
-        if not p:
-            p = dict(n=nm, p="PICK", d1=0, d2=0, r1=0, r2=0, id=nid); nid += 1
-            data["picks"].append(p); byn[nm] = p; moved.append(nm + " added")
-        n1, n2 = round(pk1[nm]), round(pk2[nm])
-        if p["d2"] and abs(n2 - p["d2"]) > 0.25 * p["d2"]: moved.append("%s %d -> %d" % (nm, p["d2"], n2))
-        p["d1"], p["d2"] = n1, n2
-    for p in data["picks"]:          # 5th-round picks: the market lists none, so three quarters of the same 4th
-        m = re.match(r"^(20\d\d) ((?:Early |Mid |Late )?)5th$", p["n"])
-        f = byn.get(m.group(1) + " " + m.group(2) + "4th") if m else None
-        if f: p["d1"], p["d2"] = round(f["d1"] * .75), round(f["d2"] * .75)
-    tier = {"Early ": 0, "Mid ": 1, "": 2, "Late ": 3}
-    def pkey(p):
-        m = re.match(r"^(20\d\d) ((?:Early |Mid |Late )?)(\d)", p["n"])
-        return (int(m.group(1)), int(m.group(3)), tier.get(m.group(2), 1)) if m else (9999, 9, 9)
-    data["picks"].sort(key=pkey)
-    report.append("picks: %d market prices%s" % (len(set(pk1) & set(pk2)), (" (" + "; ".join(moved[:8]) + ")") if moved else ""))
-else:
-    report.append("picks: kept (no market pick prices this run)")
+# ---------- expert rankings: only each player's place at his position, shown next to ours (never part of a value) ----------
+for p in data["players"]: p.pop("xr", None); p.pop("xd", None); p.pop("xs", None)
+ecr_p = os.path.join(wd, "fpecr.csv"); data.pop("expertsScraped", None)
+if os.path.exists(ecr_p):
+    lists = {"xr": {}, "xd": {}, "xs": {}}; pages = (("ros-ppr-overall.php", "xr"), ("dynasty-overall.php", "xd"), ("dynasty-superflex.php", "xs"))
+    for r in csv.DictReader(open(ecr_p, encoding="utf-8")):
+        if r["pos"] not in SKILL: continue
+        for end, k in pages:
+            if r["fp_page"].endswith(end): lists[k].setdefault((norm(r["player"]), r["pos"]), float(r["ecr"])); data["expertsScraped"] = r.get("scrape_date") or data.get("expertsScraped")
+    for k, l in lists.items():
+        if len(l) < 100: continue
+        for ps in SKILL:
+            for n, (nm, _) in enumerate(sorted((x for x in l if x[1] == ps), key=lambda x: l[x]), 1): l[(nm, ps)] = n
+        for p in data["players"]:
+            v = l.get((norm(p["n"]), p["p"])) or l.get((ALIAS.get(norm(p["n"]), ""), p["p"]))
+            if v: p[k] = v
+    report.append("expert rankings of %s: %s" % (data.get("expertsScraped"), {k: sum(1 for p in data["players"] if k in p) for k in lists}))
 
 # ---------- stats ----------
-ALIAS = {"chigoziemokonkwo": "chigokonkwo", "kennethgainwell": "kennygainwell", "joshpalmer": "joshuapalmer", "marquisebrown": "hollywoodbrown", "matthewhibner": "matthibner"}
 ours = {}
 for p in data["players"]:
     if p["p"] in ("QB", "RB", "WR", "TE"):

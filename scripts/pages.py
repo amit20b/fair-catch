@@ -135,12 +135,12 @@ for p in keep:
     if ch: hero += f'<div><small>Trend</small><b style="font-size:20px;margin-top:6px">{ch}</b></div>'
     if pick:
         text = (f"The {E(n)} is worth {fmt(d2)} in superflex dynasty leagues and {fmt(p.get('d1') or 0)} in 1QB dynasty leagues, "
-                f"#{rank['d2'].get(n, '–')} among all players and picks. Pick values follow what managers pay for them in real trades, updated every day.")
+                f"#{rank['d2'].get(n, '–')} among all players and picks. Our pick values come from how much the players taken there in past drafts were worth.")
     else:
         text = (f"{E(n)} is a {POSN[pos]}{' for ' + E(team) if team and team != 'FA' else ''}. "
                 f"In superflex dynasty leagues his trade value is {fmt(d2)} (#{rank['d2'].get(n, '–')} overall, {pos}{prank['d2'].get(n, '')}). "
                 + (f"In 1QB redraft leagues, for the rest of this season, it is {fmt(r1)} (#{rank['r1'].get(n, '–')}). " if r1 else "")
-                + "Values run from 0 to 10,000 and mix this season's stats, expert rankings and what managers pay in real trades. They update every hour.")
+                + "Values run from 0 to 10,000. They come from Fair Catch's own model, which predicts his points for the rest of this season and the next five from his stats, role, age and health.")
     near = sorted((q for q in keep if q is not p and (q.get("d2") or 0) > 0), key=lambda q: abs((q.get("d2") or 0) - d2))[:8]
     near_html = "".join(f'<li><a href="../{slugs[q["n"]]}/">{E(q["n"])} <span>{fmt(q.get("d2"))}</span></a></li>' for q in sorted(near, key=lambda q: -(q.get("d2") or 0)))
     body = (f'<h1>{E(n)} trade value</h1><p class="sub">{E(sub)} · Updated {E(upd)}</p><div class="hero">{hero}</div>'
