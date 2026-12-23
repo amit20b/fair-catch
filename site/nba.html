@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UVDEOebX1B1h+CKWHWyn9fSM/Au2xvIo/jylVVPxSzM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sWAIjO4XoZMSmm624BhpeFq0eUDjgQzGHtBopQy0gFA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -597,6 +597,7 @@ function compute(){
     P.forEach(function(p){var r=raw(p);p.z={};p.z9=0;CATS.forEach(function(c){var z=soft((r[c]-mu[c])/sd[c]);p.z[c]=z;if(!S.punt[c])p.z9+=z})});
     pool=P.slice().sort(function(a,b){return b.z9-a.z9}).slice(0,T*13);
   }
+  VAL.z0={};CATS.forEach(function(c){VAL.z0[c]=soft((0-mu[c])/sd[c])});         // what a player who does not play brings
   var byz=P.slice().sort(function(a,b){return b.z9-a.z9});
   var zrep=(byz[Math.min(byz.length-1,T*slots)]||{z9:0}).z9;
   // spread of fantasy points vs z, to put category players on the same growth scale for dynasty
@@ -1327,29 +1328,39 @@ function ord(n){return n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]|
 // points a team's players bring per game day: the best starters count in full, the bench a third (it plays on days off)
 function lineupPts(ps){var m=1;VAL.rank.slice(0,150).forEach(function(p){m=Math.max(m,p.eg||0)});
   return ps.map(function(p){return p.lv*Math.min(1,(p.eg||0)/m)}).sort(function(a,b){return b-a}).reduce(function(s,v,i){return s+(i<S.starters?v:.35*v)},0)}
+// 9-cat: how many categories a week a team should win against an average opponent in the league. On past seasons, ideas picked
+// by this helped both teams more than ideas picked by strong and weak categories, which did no better than any fair trade
+function catLine(ps){var m=1;VAL.rank.slice(0,150).forEach(function(p){m=Math.max(m,p.eg||0)});var t={};CATS.forEach(function(c){t[c]=0});
+  ps.slice().sort(function(a,b){return val(b)-val(a)||b.z9-a.z9}).forEach(function(p,i){var w=Math.min(1,(p.eg||0)/m)*(i<S.starters?1:.35);CATS.forEach(function(c){t[c]+=(p.z[c]-VAL.z0[c])*w})});return t}
+function catWins(t,opp){var s=0;CATS.forEach(function(c){if(!S.punt[c])opp.forEach(function(o){s+=phi(.13*(t[c]-o[c]))})});return s/Math.max(1,opp.length)}
 function findTrades(lg,me){
   var cat=S.fmt==='cat', out=[], hurt=function(p){return p.i&&/Out|IR|Sus/.test(p.i)};
   var mine=me.players.map(function(id){return IDX[id]}).filter(function(p){return p&&val(p)>0}).sort(function(a,b){return val(b)-val(a)}).slice(0,13);
   var owned={};lg.rosters.forEach(function(r){r.players.forEach(function(id){owned[id]=1})});
   var fa=lg.partial?null:VAL.rank.filter(function(p){return !owned[p.id]&&!hurt(p)})[0];
   var byLine=!cat&&!(S.type==='dyn'&&S.strat==='reb'), all=function(r){return r.players.map(function(id){return IDX[id]}).filter(Boolean)}, meP=all(me), me0=byLine?lineupPts(meP):0;
+  var byCat=cat&&!(S.type==='dyn'&&S.strat==='reb'), CL={}; if(byCat)lg.rosters.forEach(function(r){CL[r.roster_id]=catLine(all(r))});
+  var foes=function(rid){return lg.rosters.filter(function(r){return r.roster_id!==rid}).map(function(r){return CL[r.roster_id]})}, meF=byCat?foes(me.roster_id):null, meW=byCat?catWins(CL[me.roster_id],meF):0;
+  var worst=function(ps){var lo=ps.reduce(function(a,b){return val(b)<val(a)||(val(b)===val(a)&&b.lv<a.lv)?b:a});return ps.filter(function(p){return p!==lo})};
   var W=cat?catWeights(lg,me.roster_id):null, gives=mine.map(function(p){return [p]});
   for(var i=0;i<mine.length;i++)for(var j=i+1;j<Math.min(mine.length,10);j++)gives.push([mine[i],mine[j]]);
   lg.rosters.forEach(function(r){if(r.roster_id===me.roster_id)return;
-    var TW=cat?catWeights(lg,r.roster_id):null, thP=all(r), th0=byLine?lineupPts(thP):0;
+    var TW=cat?catWeights(lg,r.roster_id):null, thP=all(r), th0=byLine?lineupPts(thP):0, thF=byCat?foes(r.roster_id):null, thW=byCat?catWins(CL[r.roster_id],thF):0;
     var theirs=r.players.map(function(id){return IDX[id]}).filter(function(p){return p&&val(p)>0&&!hurt(p)}).sort(function(a,b){return val(b)-val(a)}).slice(0,13);
     theirs.forEach(function(t){gives.forEach(function(g){
-      var sc=tradeScore([val(t)],g.map(val)); if(sc.d<(byLine?-0.05:-0.02)||sc.d>0.1)return;           // fair, or a little in your favor
+      var sc=tradeScore([val(t)],g.map(val)); if(sc.d<(byLine||byCat?-0.05:-0.02)||sc.d>0.1)return;           // fair, or a little in your favor
       var got=[t].concat(g.length>1&&fa?[fa]:[]), mineG=0, theirG=0, best=[], need=[];
       if(cat){CATS.forEach(function(c){var dm=zSum(got,c)-zSum(g,c), dt=zSum(g,c)-t.z[c];mineG+=W.w[c]*dm;theirG+=TW.w[c]*dt;
           if(dm>0.4&&W.w[c]>1)best.push([dm,c]);if(TW.w[c]>1&&dt>0.4)need.push([dt,c])});
-        if(mineG<0.8)return;}
+        if(byCat){mineG=catWins(catLine(meP.filter(function(p){return g.indexOf(p)<0}).concat(got)),meF)-meW;if(mineG<.03)return;
+          var th2=thP.filter(function(p){return p!==t}).concat(g);if(g.length>1)th2=worst(th2);theirG=catWins(catLine(th2),thF)-thW;if(theirG<-.03)return;}
+        else if(mineG<0.8)return;}
       else if(byLine){ // tested on past seasons: ideas picked by what both lineups gain brought about 70% more points than ideas picked by price alone
         mineG=lineupPts(meP.filter(function(p){return g.indexOf(p)<0}).concat(got))-me0;if(mineG<.5)return;
         var th1=thP.filter(function(p){return p!==t}).concat(g);if(g.length>1){var lo=th1.reduce(function(a,b){return b.lv*(b.eg||0)<a.lv*(a.eg||0)?b:a});th1=th1.filter(function(p){return p!==lo})}
         theirG=lineupPts(th1)-th0;if(theirG<-.5)return;}
       else{var up=g.length>1?val(t)/Math.max.apply(null,g.map(val))-1:0;mineG=2*Math.min(up,.6)+5*sc.d;theirG=(g.length>1?1:0)+(0.1-sc.d)*10;if(mineG<=0.05)return;}
-      out.push({rid:r.roster_id,team:r.team,give:g,get:[t],d:sc.d,score:byLine?mineG+.7*Math.min(theirG,4):mineG+0.35*Math.max(-3,theirG),gain:byLine?mineG:0,
+      out.push({rid:r.roster_id,team:r.team,give:g,get:[t],d:sc.d,score:byCat?mineG+.7*Math.min(theirG,.3):byLine?mineG+.7*Math.min(theirG,4):mineG+0.35*Math.max(-3,theirG),gain:byLine?mineG:0,
         best:best.sort(function(a,b){return b[0]-a[0]}).slice(0,2).map(function(x){return x[1]}),need:need.sort(function(a,b){return b[0]-a[0]}).slice(0,1).map(function(x){return x[1]})});
     })});
   });
@@ -1358,6 +1369,10 @@ function findTrades(lg,me){
   out.forEach(function(x){var k=x.get[0].id;
     if(res.length>=8||(perTeam[x.rid]||0)>=2||perGet[k]||x.give.some(function(p){return (perOne[p.id]||0)>=2}))return;
     perTeam[x.rid]=(perTeam[x.rid]||0)+1;perGet[k]=1;x.give.forEach(function(p){perOne[p.id]=(perOne[p.id]||0)+1});res.push(x)});
+  // 9-cat: which categories the trade wins you more often, and which less
+  if(byCat)res.forEach(function(x){var t1=catLine(meP.filter(function(p){return x.give.indexOf(p)<0}).concat(x.get,x.give.length>1&&fa?[fa]:[])),t0=CL[me.roster_id];
+    var d=CATS.filter(function(c){return !S.punt[c]}).map(function(c){return [meF.reduce(function(s,o){return s+phi(.13*(t1[c]-o[c]))-phi(.13*(t0[c]-o[c]))},0)/meF.length,c]}).sort(function(a,b){return b[0]-a[0]});
+    x.best=d.filter(function(y){return y[0]>=.02}).slice(0,3).map(function(y){return y[1]});x.cost=d.slice().reverse().filter(function(y){return y[0]<=-.02}).slice(0,2).map(function(y){return y[1]})});
   return {ideas:res,W:W}
 }
 function findHtml(lg,me){
@@ -1369,7 +1384,7 @@ function findHtml(lg,me){
   if(!IDEAS.length)return head+'<p class="empty">No fair trade helps your team right now. Check back after the next games.</p>';
   var names=function(ps){return ps.map(function(p){return '<button class="lnk" data-p="'+p.id+'">'+esc(p.n)+'</button>'}).join(' + ')};
   return head+IDEAS.map(function(x,i){
-    var why=cat?(x.best.length?'Helps your '+x.best.map(function(c){return CATN[c]}).join(' and '):'Adds value across your categories')+(x.need.length?'. They need '+CATN[x.need[0]]+', which you send.':'.')
+    var why=cat?(x.best.length?'Helps your '+x.best.map(function(c){return CATN[c]}).join(', ').replace(/, ([^,]*)$/,' and $1'):'Adds value across your categories')+(x.cost&&x.cost.length?', costs you some '+x.cost.map(function(c){return CATN[c]}).join(' and '):'')+(x.need.length?'. They need '+CATN[x.need[0]]+', which you send.':'.')
       :(x.give.length>1?(x.gain?'Two of yours for one better player: he fills one spot, and the open one goes to a free agent. Both lineups should gain.':'Two of yours for one better player: your lineup gets stronger and a roster spot opens.'):x.d>0.02?'A fair swap that leaves you a little ahead.':'An even swap: about the same value both ways.');
     var pct=Math.round(Math.abs(x.d)*100);
     return '<div class="idea"><div class="idea-h"><b>'+esc(x.team)+'</b><span class="'+(x.d>0.02?'up':'')+'">'+(x.d>0.02?'You +'+pct+'%':'Even')+'</span></div>'+

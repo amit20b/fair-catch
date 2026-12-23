@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ylsFDWBG48CwtDOgKRD+M5JC8G2bhl9HFBz4EEk9AJU=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LDBzDc8SnQOnEP2on8+0e1cxlkD13syJHymK+Pl0Mi0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -2324,7 +2324,7 @@ function leagueData(){
   ['QB','RB','WR','TE'].forEach(p=>{posRank[p]=1+others.filter(t=>t.prof.pos[p]>myT.prof.pos[p]+1e-6).length;});
   // trade ideas: 1-for-1, 2-for-1 and 1-for-2 swaps that are close on value and make my starting lineup better
   const tradeable=t=>t.ids.filter(id=>{const a=byId[id];return a&&SLOT_POS.includes(a.p)&&val(a)>=150;});
-  const mine=tradeable(myT).filter(id=>!isUntouch(id)&&!sick(byId[id])), ideas=[], myHP=hprof(myT.ids);
+  const byTeam={}, mine=tradeable(myT).filter(id=>!isUntouch(id)&&!sick(byId[id])), ideas=[], myHP=hprof(myT.ids);
   for(const t of others){
     const theirs=tradeable(t).filter(id=>!sick(byId[id])), pk=[], tHP=hprof(t.ids);
     for(const g of mine) for(const h of theirs) pk.push([[g],[h]]);
@@ -2350,7 +2350,7 @@ function leagueData(){
     list.sort((a,b)=>rk(b)-rk(a));
     // keep the two best, avoiding near-duplicates
     const kept=[];for(const f of list){if(kept.length>=8)break;if(kept.some(k=>k.get.join()===f.get.join()||k.give.join()===f.give.join()))continue;kept.push(f);}
-    ideas.push(...kept);
+    ideas.push(...kept); byTeam[t.rid]=list.slice(0,120);
   }
   const rk=f=>f.mp!=null?f.mp*900+450*Math.max(0,f.tp)+f.myGain+.5*Math.max(0,f.thGain):f.myGain+.5*Math.max(0,f.thGain);
   ideas.sort((a,b)=>rk(b)-rk(a));
@@ -2368,7 +2368,7 @@ function leagueData(){
     if(!best||best.gain<60) break;
     adds.push(best); usedFA.add(best.add); cur=[...cur.filter(id=>id!==best.drop),best.add]; curP=best.after;
   }
-  LCACHE={teams,myT,power,pfRank,posRank,ideas:ideas.slice(0,90),adds:adds.slice(0,8),fasTop:faAll.slice(0,12)};
+  LCACHE={teams,myT,power,pfRank,posRank,byTeam,ideas:ideas.slice(0,90),adds:adds.slice(0,8),fasTop:faAll.slice(0,12)};
   LKEY=key;
   try{LCACHE.ideas.forEach(it=>{it.acc=acceptScore(it);});const sc=it=>rk(it)+120*(it.fit?it.fit.my:0)+6*(it.fit?it.fit.acc:0);LCACHE.ideas.sort((a,b)=>sc(b)-sc(a));}catch(e){}
   return LCACHE;
@@ -4274,12 +4274,30 @@ function radarData(){
     const hurt=t.ids.map(id=>byId[id]).filter(a=>a&&gone(a)&&SLOT_POS.includes(a.p)&&t.prof.startIds.includes(a.id)&&val(a)>=300);
     hurt.slice(0,2).forEach(a=>{score+=1.2;reasons.unshift({k:'hurt',p:a.p,t:`${a.n} is out: they need ${anP(a.p)} now`});});
     if(m.tr>=2) score+=.5;
-    const ideas=(L.ideas||[]).filter(it=>it.team===t).slice(0,1);
     const wt=r=>r.k==='hurt'?9:(r.k==='give'?m.need[r.p]*2:me.need[r.p]*1.5);
     const rs=reasons.slice().sort((x,y)=>wt(y)-wt(x)).filter((r,i,arr)=>arr.findIndex(q=>q.k===r.k)===i||r.k==='hurt').slice(0,2);
-    out.push({t,m,score,reasons:rs,idea:ideas[0]||null});
+    // the trade shown answers the needs written above it: it sends what they are short of (or brings what you need), and never takes from a spot that note says they are short at
+    const short=new Set(rs.filter(r=>r.k!=='get').map(r=>r.p)), P=ids=>ids.map(id=>byId[id].p), cnt=(a,p)=>a.filter(x=>x===p).length;
+    const fits=it=>{const g=P(it.give),h=P(it.get);if([...short].some(p=>cnt(h,p)&&cnt(h,p)>=cnt(g,p)))return 0;return rs.reduce((n,r)=>n+(r.k==='get'?(h.includes(r.p)&&!g.includes(r.p)?1:0):(cnt(g,r.p)>cnt(h,r.p)?2:0)),0);};
+    const idea=rs.length?((L.byTeam||{})[t.rid]||[]).map((it,i)=>[fits(it),-i,it]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0]:null;
+    out.push({t,m,score,reasons:rs,idea:idea?idea[2]:null,fits});
   }
-  return out.sort((a,b)=>b.score-a.score);
+  out.sort((a,b)=>b.score-a.score);
+  // nothing in the usual list answers the need: look for a fair trade that does, and does not cost either lineup
+  out.filter(x=>!x.idea&&x.reasons.length).slice(0,7).forEach(x=>{x.idea=radarSearch(L,x.t,x.fits);});
+  return out;
+}
+function radarSearch(L,t,fits){
+  const ok=id=>{const a=byId[id];return a&&SLOT_POS.includes(a.p)&&val(a)>=150&&!hurtNow(a);}, top=ids=>ids.filter(ok).sort((a,b)=>val(byId[b])-val(byId[a])).slice(0,14);
+  const mine=top(L.myT.ids).filter(id=>!isUntouch(id)), theirs=top(t.ids), sets=a=>{const o=a.map(x=>[x]);for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)o.push([a[i],a[j]]);return o;};
+  const myHP=hprof(L.myT.ids), tHP=hprof(t.ids), G=sets(mine), H=sets(theirs); let best=null;
+  for(const give of G) for(const get of H){
+    const f=fits({give,get}); if(!f) continue; const r=evaluate(get,give); if(r.pct>.1||marketGap(get,give)>MG) continue;
+    const myGain=lineupGain(myHP,hprof([...L.myT.ids.filter(id=>!give.includes(id)),...get])); if(myGain<0) continue;
+    const thGain=lineupGain(tHP,hprof([...t.ids.filter(id=>!get.includes(id)),...give])); if(thGain<0) continue;
+    const sc=f*150+Math.min(myGain,600)+.7*Math.min(thGain,600)-20*(give.length+get.length); if(!best||sc>best.sc) best={team:t,give,get,r,myGain,thGain,sc};
+  }
+  return best;
 }
 function mgrProfile(m){
   const lines=[], tips=[];
@@ -4305,7 +4323,7 @@ function renderRadar(el){
     return `<li class="box rd ${i<3&&x.score>=1?'hot':''}"><div class="rd-h"><b>${esc(x.t.name)}</b>${x.t.rec?`<small>${esc(x.t.rec)}</small>`:''}${i<3&&x.score>=1?'<span class="tag win">Good target</span>':''}</div>
       ${x.reasons.length?`<ul class="rd-why">${x.reasons.map(r=>`<li class="${r.k}">${esc(r.t)}</li>`).join('')}</ul>`:'<p class="muted" style="margin:6px 0 0">No clear need that you can fill right now.</p>'}
       ${x.idea?`<div class="idea-b rd-idea"><div><span class="lbl give">You give</span>${x.idea.give.map(nameChip).join('')}</div><div><span class="lbl get">You get</span>${x.idea.get.map(nameChip).join('')}</div></div>
-        <div class="rd-acts"><button class="btn" type="button" data-pitch="r${i}">Write a pitch</button><button class="btn primary" type="button" data-rload="${i}">Open in Trade builder</button></div>`:''}
+        <div class="rd-acts"><button class="btn" type="button" data-pitch="r${i}">Write a pitch</button><button class="btn primary" type="button" data-rload="${i}">Open in Trade builder</button></div>`:x.reasons.length?'<p class="muted" style="margin:6px 0 0">No fair trade fits this need right now.</p>':''}
       <details class="rd-prof"><summary>How they trade</summary><ul>${pf.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${pf.tips.length?`<p><b>How to pitch them:</b> ${esc(pf.tips.join(' '))}</p>`:''}</details></li>`;}).join('')}</ul>
     <p class="note" style="text-align:left">Needs come from each roster compared with the rest of the league, plus starters who are hurt. Trading style comes from every move in your league this season.</p>`;
 }
