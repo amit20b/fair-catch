@@ -151,7 +151,7 @@ for p in keep:
             + f"<h2>Similar value</h2><ul class=\"chips\">{near_html}</ul>"
             + '<p><a href="../">All football trade values</a></p>')
     title = f"{n} Trade Value: Dynasty & Redraft ({datetime.date.fromisoformat(upd).strftime('%B %Y')}) | Fair Catch"
-    desc = (f"{n} dynasty trade value: {fmt(d2)} in superflex (#{rank['d2'].get(n, '–')})" + (f", {fmt(r1)} in 1QB redraft" if r1 and not pick else "") + ". Updated every hour. Check any trade for free.")
+    desc = (f"{n} dynasty trade value: {fmt(d2)} in superflex (#{rank['d2'].get(n, '–')})" + (f", {fmt(r1)} in 1QB redraft" if r1 and not pick else "") + ". Updated every day. Check any trade for free.")
     write(f"nfl/{s}/index.html", page(2, title, desc, f"{BASE}nfl/{s}/", body, upd))
 
 def nfl_rows(ps):
@@ -164,7 +164,7 @@ for x, ps in secs:
     if x == "All": ps = ps[:150]
     idx += f'<h2 id="{x.lower()}">{"Top 150" if x == "All" else "Rookie picks" if x == "PICK" else x}</h2><table class="list"><thead><tr><th class="r">#</th><th>Player</th><th>Team</th><th class="r">Dynasty SF</th><th class="r">Redraft</th></tr></thead><tbody>{nfl_rows(ps)}</tbody></table>'
 write("nfl/index.html", page(1, "Fantasy Football Trade Value Chart: Dynasty & Redraft | Fair Catch",
-      "Trade values for every NFL player and rookie pick in dynasty and redraft, superflex and 1QB. Updated every hour.", BASE + "nfl/", idx, upd))
+      "Trade values for every NFL player and rookie pick in dynasty and redraft, superflex and 1QB. Updated every day.", BASE + "nfl/", idx, upd))
 n_nfl = len(keep)
 
 # ---- a small values file for the notifications server (Discord trade grades and power rankings): Sleeper id -> values ----
@@ -219,14 +219,14 @@ if B and B.get("players") and B["players"][0].get("v"):
                 f'<a class="cta" href="../../../nba.html#t=~{E(str(p["id"]))}">Check a trade for {E(p["n"].split(" ")[0])}</a>'
                 f'<h2>Similar dynasty value</h2><ul class="chips">{near_html}</ul><p><a href="../">All basketball trade values</a></p>')
         title = f"{p['n']} Fantasy Basketball Trade Value ({datetime.date.fromisoformat(bupd).strftime('%B %Y')}) | Fair Catch"
-        desc = f"{p['n']} trade value: {fmt(v[1])} in dynasty (#{brank[1][p['id']]}), {fmt(v[0])} in points leagues, {fmt(v[2])} in 9-cat. Updated every hour."
+        desc = f"{p['n']} trade value: {fmt(v[1])} in dynasty (#{brank[1][p['id']]}), {fmt(v[0])} in points leagues, {fmt(v[2])} in 9-cat. Updated every day."
         write(f"nba/players/{s}/index.html", page(3, title, desc, f"{BASE}nba/players/{s}/", body, bupd))
     rws = "".join(f'<tr><td class="r">{i + 1}</td><td><a href="{bslug[p["id"]]}/">{E(p["n"])}</a><span class="pos">{E("/".join(p.get("p") or []))}</span></td><td>{E(p.get("t") or "")}</td><td class="r"><b>{fmt(p["v"][1])}</b></td><td class="r">{fmt(p["v"][0])}</td><td class="r">{fmt(p["v"][2])}</td></tr>' for i, p in enumerate(sorted(bkeep, key=lambda p: -p["v"][1])))
     bidx = ('<h1>Fantasy basketball trade values</h1><p class="sub">Dynasty, points and 9-category values for every NBA player, on one 0 to 10,000 scale. Updated ' + E(bupd) + ".</p>"
             '<p><a class="cta" href="../../nba.html">Open the basketball trade calculator</a></p>'
             f'<table class="list"><thead><tr><th class="r">#</th><th>Player</th><th>Team</th><th class="r">Dynasty</th><th class="r">Points</th><th class="r">9-Cat</th></tr></thead><tbody>{rws}</tbody></table>')
     write("nba/players/index.html", page(2, "Fantasy Basketball Trade Value Chart: Dynasty, Points & 9-Cat | Fair Catch",
-          "Trade values for every NBA player in dynasty, points and 9-category leagues. Updated every hour.", BASE + "nba/players/", bidx, bupd))
+          "Trade values for every NBA player in dynasty, points and 9-category leagues. Updated every day.", BASE + "nba/players/", bidx, bupd))
     n_nba = len(bkeep)
 
 # ================= sitemap =================

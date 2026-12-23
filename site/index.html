@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tvzt6ZmW2/sITpsATHsLrUhXDwQbXoo1qvPM1K8UuQw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HoXrxDGQtTlBE+iGAMpHMfUj/mKk+1+cOsVvKCtKWb0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1556,7 +1556,7 @@ html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3
   <section id="league" class="leaguesec" hidden><div id="lgTop" class="leaguesec"></div><div id="lgBody" class="leaguesec"></div><div id="lgBuilder" class="leaguesec" hidden></div></section>
 
   <footer>
-    <div><b>How values work.</b> Every player gets a 0–10,000 value (10,000 = the #1 player) from our own model. It learned from 18 NFL seasons how a player's points, role, age, draft pick, health and team predict what he does next. For each player it predicts the points a game and the games he will play, for the rest of this season (<b>Redraft</b>) and for the next five seasons too (<b>Dynasty</b>, where later years count less). His value is how much that beats a player you could pick up for free. <b>Rookie picks</b> are worth what the players taken there in past drafts were worth. Values are checked every hour and move most after each week's games. Players out for the season are removed from Redraft. Settings then reshape the values: scoring shifts RB/WR/TE, TE premium lifts tight ends, league size changes the curve, Contender adds this-season production, Rebuild rewards youth and picks.</div>
+    <div><b>How values work.</b> Every player gets a 0–10,000 value (10,000 = the #1 player) from our own model. It learned from 18 NFL seasons how a player's points, role, age, draft pick, health and team predict what he does next. For each player it predicts the points a game and the games he will play, for the rest of this season (<b>Redraft</b>) and for the next five seasons too (<b>Dynasty</b>, where later years count less). His value is how much that beats a player you could pick up for free. <b>Rookie picks</b> are worth what the players taken there in past drafts were worth. Values are checked several times a day and move most after each week's games. Players out for the season are removed from Redraft. Settings then reshape the values: scoring shifts RB/WR/TE, TE premium lifts tight ends, league size changes the curve, Contender adds this-season production, Rebuild rewards youth and picks.</div>
     <div style="margin-top:8px"><b>Draft day counts too.</b> Statistics do not know everything, so each value also looks at where managers drafted the player this season. That counts most before week 1 and less with every week played.</div>
     <div style="margin-top:8px"><b>How good is it?</b> We tested it on past seasons it had never seen. For the rest of a season it ranked players a little better than the expert consensus. For the next three seasons it was about as good in superflex and slightly behind in 1QB. No model knows the future: use it as one opinion, next to your own.</div>
     <div style="margin-top:8px"><b>Star bonus.</b> Two good players are worth less than one star with the same total, because one lineup spot holds one player. The side receiving the best player gets extra credit. Within 5% is a fair trade.</div>
@@ -2079,7 +2079,7 @@ function renderPanel(r,g){
     const ex=explain(r);
     el.innerHTML=`<div class="box"><div class="rec"><span class="tag ${g.k}">${esc(g.rec)}</span><span>${esc(g.recTxt)}</span></div>
       <ul class="explain" style="margin-top:12px">${ex.map(([c,t])=>`<li class="${c}"><i></i><span>${esc(t)}</span></li>`).join('')}</ul>
-      <p class="note" style="text-align:left;margin:12px 0 0">Values run 0–10,000 from average expert rankings for your settings. Within 5% is a fair trade.</p></div>`;
+      <p class="note" style="text-align:left;margin:12px 0 0">Values run 0–10,000 and come from our own player model, for your settings. Within 5% is a fair trade.</p></div>`;
   }
 }
 
@@ -3690,8 +3690,8 @@ function ourBuyItems(items){
   return out.sort((x,y)=>val(y.a)-val(x.a)).slice(0,15);
 }
 function renderMarket(el){
-  if(!isPro()){el.innerHTML=`<div class="box">${proLock('Buy low, sell high is Pro','What the experts say this week, matched to your roster.')}</div>`;return;}
-  if(!MARKET){el.innerHTML='<div class="box"><p class="muted" style="margin:0">Expert buy/sell calls are not loaded yet.</p></div>';return;}
+  if(!isPro()){el.innerHTML=`<div class="box">${proLock('Buy low, sell high is Pro','Who to sell now and who to go get, matched to your roster.')}</div>`;return;}
+  if(!MARKET){el.innerHTML='<div class="box"><p class="muted" style="margin:0">Buy and sell calls are not loaded yet.</p></div>';return;}
   const items0=mktItems(), items=[...items0,...ourSellItems(items0),...(MK_OLD?ourBuyItems(items0):[])], own=x=>mktOwner(x.a.id).k;
   // you can't buy your own players, and you can only sell your own: buy lists skip your team, sell lists show only your team
   const sellCat=x=>x.cat==='sh'||x.cat==='sl';
@@ -3706,7 +3706,7 @@ function renderMarket(el){
   const chips=L=>L.length?L.map(x=>`<span class="mk-chip">${nameChip(x.a.id).replace(/<i class="num">.*?<\/i>/,'')}${MK_OLD?'':`<small>${votes(x)}</small>`}</span>`).join(''):'<span class="muted">None this week</span>';
   const dates=MARKET.sources.map(s=>s.date).sort(), d=s=>s.slice(5).replace('-','/');
   let h=MK_OLD?`<div class="box"><h3>Buy &amp; sell</h3>
-    <p class="muted" style="margin:0 0 10px">Picked by our own numbers: where a player's points so far and what our model expects from him do not match. Analysts mostly stop writing buy and sell calls once trade deadlines pass; their calls come back here when they do.</p>`:`<div class="box"><h3>Buy &amp; sell: what the experts say</h3>
+    <p class="muted" style="margin:0 0 10px">Picked by our own numbers: where a player's points so far and what our model expects from him do not match.</p>`:`<div class="box"><h3>Buy &amp; sell: what the experts say</h3>
     <p class="muted" style="margin:0 0 10px">Calls from ${MARKET.sources.length} expert articles (${[...new Set(MARKET.sources.map(s=>s.site))].join(', ')}), published ${d(dates[0])}–${d(dates[dates.length-1])}, checked against our own numbers. Updated every week.</p>`;
   if(LEAGUE) h+=`<div class="mk-sum">
       <div><b class="mk-lbl">Sell from your team</b>${chips(sellMine)}</div>
@@ -3790,7 +3790,7 @@ function scoutReport(id){
   else if(score>=2) v={k:'up',t:'Good time to buy',s:'Most signs point the same way: make an offer now.'};
   else if(score>=.6) v={k:'ok',t:'Worth an offer',s:'More reasons for than against.'};
   else if(score<=-1.5) v={k:'down',t:'Wait: price is too high',s:'More reasons against: wait for his price to come down.'};
-  else v={k:'',t:'Keep watching',s:why.length?'Reasons for and against are about even.':'Nothing stands out this week: no expert calls, steady price and form.'};
+  else v={k:'',t:'Keep watching',s:why.length?'Reasons for and against are about even.':'Nothing stands out this week: steady price and form.'};
   why.sort((x,y)=>y[0]-x[0]);
   // what changed since you last looked a week ago
   const today=new Date().toISOString().slice(0,10), now={d:today,v:Math.round(val(a)),c:mx?mx.cat:'',r:prk||0,o:own.k==='other'?own.team.name:own.k,h:hurt?hurt.t:''};
@@ -3812,7 +3812,7 @@ function scoutCard(r){
   let ex='';
   if(r.mx){const old=MARKET&&MARKET.updated&&(Date.now()-new Date(MARKET.updated+'T12:00:00'))/864e5>10;
     ex=`<b class="mk-t ${r.mx.cat}">${MCAT[r.mx.cat][0]}</b> <span class="muted">${[r.mx.buy?r.mx.buy+' buy':'',r.mx.sell?r.mx.sell+' sell':'',r.mx.hold?r.mx.hold+' hold':''].filter(Boolean).join(', ')}${old?` · Week ${MARKET.week} articles`:''}</span><br>${esc(r.mx.why)}`;}
-  if(r.xm) ex+=`${ex?'<br>':''}Our model <b>${P}${r.xm.m}</b>${r.xm.e?` · drafted as <b>${P}${r.xm.e}</b>`:''}`;
+  if(r.xm) ex+=`${ex?'<br>Our model ':'Now '}<b>${P}${r.xm.m}</b>${r.xm.e?` · drafted as <b>${P}${r.xm.e}</b>`:''}`;
   const pc=c=>c?`<b class="${c.pct>=.03?'up':c.pct<=-.03?'down':''}">${Math.abs(c.pct)<.03?'steady':(c.pct>0?'▲':'▼')+Math.round(Math.abs(c.pct)*100)+'%'}</b>`:'';
   const price=`<b>${fmt(val(a))}</b> <span class="muted">(#${RANK[a.id]||'–'} overall)</span>${r.c7?` · ${pc(r.c7)} this week`:''}${r.c30&&r.c30.days>=10?` · ${pc(r.c30)} in ${r.c30.days} days`:''}`;
   const form=r.ppg!=null?`<b>${f1(r.ppg)}</b> pts a game${r.prk?` (${P}${r.prk})`:''}${r.l3!=null?` · last 3: <b class="${r.l3>=r.ppg*1.2?'up':r.l3<=r.ppg*.8?'down':''}">${f1(r.l3)}</b>`:''}${r.st&&r.st.ts?` · ${Math.round(r.st.ts*100)}% target share`:''}`:BOOM[P]?'<span class="muted">No games this season yet</span>':'';
@@ -3830,7 +3830,7 @@ function scoutCard(r){
   return `<li class="sc-card"><div class="sc-top">${nameChip(a.id)}${ownTxt}<button type="button" class="sc-x" data-scdel="${a.id}" aria-label="Stop scouting ${esc(a.n)}">${closeIcon}</button></div>
     <div class="sc-v ${r.v.k}"><b>${r.v.t}</b><span>${esc(r.v.s)}</span></div>
     ${r.news.length?`<div class="sc-new"><b>New since ${esc(r.since.slice(5).replace('-','/'))}</b>${r.news.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('')}</div>`:''}
-    <dl class="sc-rows">${row('Experts',ex)}${row('Price',price)}${row('Form',form)}${row('This week',wk)}${row('Schedule',sch)}${row('Health',health)}</dl>
+    <dl class="sc-rows">${row(r.mx?'Experts':'Our model',ex)}${row('Price',price)}${row('Form',form)}${row('This week',wk)}${row('Schedule',sch)}${row('Health',health)}</dl>
     ${pro.length||con.length?`<div class="sc-why">${pro.length?`<div class="up"><b>For</b><ul>${pro.map(x=>`<li>${esc(x[2])}</li>`).join('')}</ul></div>`:''}${con.length?`<div class="down"><b>Against</b><ul>${con.map(x=>`<li>${esc(x[2])}</li>`).join('')}</ul></div>`:''}</div>`:''}
     <div class="sc-acts">${acts.join('')}</div></li>`;
 }
@@ -3841,7 +3841,7 @@ function scoutSug(){
 }
 function scoutNewCount(){ if(!isPro()||!SCOUT.length) return 0; let n=0; SCOUT.forEach(nm=>{const r=scoutReport(byName[nm]);if(r&&r.news.length)n++;}); return n; }
 function renderScout(el){
-  if(!isPro()){el.innerHTML=`<div class="box"><h3>Scouting</h3><p class="muted" style="margin:0 0 10px">Pick the players you want to trade for. Every week you get a report on each one: what the experts say, his price, his form, his schedule, and whether now is a good time to make an offer.</p>${proLock('Scouting is Pro','A weekly report on every player you want, and the right moment to trade for him.')}</div>`;return;}
+  if(!isPro()){el.innerHTML=`<div class="box"><h3>Scouting</h3><p class="muted" style="margin:0 0 10px">Pick the players you want to trade for. Every week you get a report on each one: what our model expects from him, his price, his form, his schedule, and whether now is a good time to make an offer.</p>${proLock('Scouting is Pro','A weekly report on every player you want, and the right moment to trade for him.')}</div>`;return;}
   if(!HIST) loadHist().then(()=>{if(LSUB==='scout'&&mtab==='league'){const b=document.getElementById('lgBody');if(b)renderScout(b);}});
   const reps=SCOUT.map(n=>scoutReport(byName[n])).filter(Boolean);
   saveScout();
@@ -3850,7 +3850,7 @@ function renderScout(el){
   // ideas: players the experts call buys, on other teams or free agents, that you are not scouting yet
   const ideas=(MK_OLD?ourBuyItems([]):mktItems()).filter(x=>(x.cat==='bl'||x.cat==='bh')&&!x.hurt&&!isScouted(x.a.id)&&mktOwner(x.a.id).k!=='mine').sort((x,y)=>(y.buy-x.buy)||(val(y.a)-val(x.a))).slice(0,6);
   let h=`<div class="box"><h3>Scouting</h3>
-    <p class="muted" style="margin:0 0 10px">The players you want. Every week we check what the experts say, his price, his form and his schedule, and tell you when it is a good time to make an offer.</p>
+    <p class="muted" style="margin:0 0 10px">The players you want. Every week we check each one: what our model expects, his price, his form and his schedule. Then we tell you when it is a good time to make an offer.</p>
     <label class="sr" for="scSearch">Add a player</label><input id="scSearch" class="ft-in" type="search" placeholder="Add a player, e.g. Puka Nacua" autocomplete="off" value="${esc(SC_Q)}">
     <div id="scSug">${scoutSug()}</div>
     ${ideas.length?`<div class="sc-ideas"><span class="mk-lbl">${MK_OLD?'Worth a look':'Experts like'}</span>${ideas.map(x=>`<button type="button" class="sh-chip" data-scadd="${x.a.id}">${posChip(x.a)}<b>${esc(x.a.n)}</b> ＋</button>`).join('')}</div>`:''}</div>`;
@@ -5504,7 +5504,7 @@ function proCheckout(e){
 const PS_HEAD=`<div class="ps-h"><span class="ps-badge">PRO</span><button type="button" class="ps-x" data-proclose="1" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`;
 function proSheetHtml(){
   const P=isPro()&&PRO;
-  const feat=['2K-style trade finder, unlimited','Every trade idea in your league','Balance: what to ask for to make it fair','Lineup impact on every offer','Trade from a screenshot','Weekly start/sit and expert buy-low, sell-high','Unlimited connected leagues'];
+  const feat=['2K-style trade finder, unlimited','Every trade idea in your league','Balance: what to ask for to make it fair','Lineup impact on every offer','Trade from a screenshot','Weekly start/sit, and who to buy low and sell high','Unlimited connected leagues'];
   return `${PS_HEAD}
    ${P?`<h2 class="ps-t">You're Pro.</h2><p class="muted">Thanks for supporting Fair Catch. ${P.email?'Licensed to '+esc(P.email)+'. ':''}${P.exp?'Renews or ends '+esc(String(P.exp).slice(0,10))+'.':''}</p>
        <ul class="ps-f">${feat.map(f=>`<li><i>✓</i>${esc(f)}</li>`).join('')}</ul>
