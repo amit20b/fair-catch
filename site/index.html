@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wcG2DhfVGtF2pBTl74OnPxQKz8kS3qQjvMEamgXUj+0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-o6l83V9Beq0YV4AqhijqUAAtLV/3KuPMCwh5Ywsoqm0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1507,6 +1507,85 @@ html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3
 @media (max-width:350px){.ct-h h2{font-size:27px}.ct-h.long h2{font-size:22px}.has .sp{width:78px}.has .sp-w svg{max-width:72px}.sp-n{padding:4px 6px 5px;font-size:12.5px}.many .sp{width:72px}.half.many{padding-right:36px}}
 @media (prefers-reduced-motion:no-preference){.sp.pop{animation:fcpop .45s cubic-bezier(.34,1.56,.64,1)}.td.new{animation:fcpop .5s .75s cubic-bezier(.34,1.56,.64,1) both}.ez.flash{animation:ezflash .5s .8s 3 alternate both}}
 @keyframes ezflash{to{filter:brightness(1.35)}}
+
+/* ---------- league pages: one picture at the top that gives the answer, calm lists below it ---------- */
+.lhd{margin:0 0 10px}.lhd h3{margin:0;font:400 23px/1.05 var(--f-display);letter-spacing:.02em;text-transform:uppercase;color:var(--ink)}.lhd p{margin:4px 0 0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.ak-t{display:block;margin-top:14px}.ak-t[hidden]{display:none}.lsec{margin:0 0 26px}.lsec .stars{margin-top:12px}
+.star.on .av{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent)}.star.on b{color:var(--accent)}.star:disabled{opacity:.42;cursor:not-allowed}
+.star{position:relative}.star .ck{position:absolute;right:8px;top:28px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 2px var(--bg)}
+.box .stars>div{margin:0 -14px;padding:7px 14px 2px}
+/* a trade on a small field: they get on the left, you get on the right */
+.dlf{position:relative;display:flex;align-items:stretch;min-height:134px;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(90deg,#1A7142 0 calc(100%/8),#145C35 calc(100%/8) calc(100%/4))}
+.dlf::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(243,246,255,.5) 1.5px,transparent 1.5px) 0 0/12.5% 100%}
+.dlz{position:relative;z-index:1;flex:none;width:25px;display:grid;place-items:center;background:repeating-linear-gradient(-45deg,rgba(7,16,31,.07) 0 6px,transparent 6px 12px),var(--accent);color:#07101F;border-right:2px solid #F3F6FF}
+.dlz.r{background:repeating-linear-gradient(-45deg,rgba(7,16,31,.07) 0 6px,transparent 6px 12px),var(--win);border-right:0;border-left:2px solid #F3F6FF}
+.dlz span{writing-mode:vertical-rl;transform:rotate(180deg);font:800 11px/1 var(--f);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}.dlz.r span{transform:none}
+.dls{position:relative;z-index:1;flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:8px 2px;padding:12px 4px 10px}
+.dls:first-of-type{padding-right:15px}.dls+.dls,.dlb+.dls{padding-left:15px}
+.dlb{position:absolute;z-index:2;left:50%;top:50%;width:32px;height:32px;margin:-16px 0 0 -16px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2.5px solid #F3F6FF;color:#F3F6FF}.dlb svg{width:23px;height:23px}
+.jp{position:relative;flex:0 1 74px;min-width:0;max-width:74px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;color:var(--ink);font-family:var(--f);text-align:center;cursor:pointer}
+.jp .sp-w svg{width:62px;height:59px}.jp .sp-n{font-size:12px;padding:3px 6px 4px;border-radius:9px}.jp .sp-n small{font-size:11.5px}.jp .sp-k{width:44px;height:54px;font-size:20px}
+.jp .sp-w .tb{left:-6px;min-width:25px;height:15px;font-size:9px;line-height:15px}
+/* deal cards: a row you swipe on the phone, two in a row on the computer */
+.deals{list-style:none;display:flex;flex-direction:row;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 4px;scroll-padding-inline:20px;scrollbar-width:none}.deals::-webkit-scrollbar{display:none}
+.deals>li{flex:0 0 calc(100% - 22px);scroll-snap-align:start;box-sizing:border-box}
+.dlc{padding:12px;gap:11px;background:var(--card)}.dlc .idea-h{flex-wrap:nowrap}.dlc .idea-h>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlc .idea-h b{font-size:15px}
+.yb{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;font-size:13px;color:var(--muted)}.yb>i{display:block;height:8px;border-radius:9px;background:var(--card-3);overflow:hidden}.yb>i>i{display:block;height:100%;border-radius:9px;background:var(--yc)}
+.yb b{font:800 15px/1 var(--f-num);color:var(--yc)}.yb.good{--yc:var(--win)}.yb.warn{--yc:var(--even)}.yb.bad{--yc:var(--lose)}
+.dlc .idea-why{margin:0;font-size:13.5px;line-height:1.4}.dlc .idea-why>.tag{display:none}
+.dlc .idea-f{margin-top:auto;font-size:13px}.dlc .rd-acts{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.dlc .rd-acts .btn{width:100%}
+.dl-more{display:grid;place-items:center;border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--accent);font:700 15px/1.3 var(--f);width:100%;height:100%;min-height:160px;cursor:pointer}.deals>li.dl-m{flex-basis:46%}
+.posf.sm{margin:0 0 12px}.posf.sm button{min-width:52px}
+.dl-flt{display:flex;gap:8px;margin:0 0 12px}.dl-flt .posf{flex:none;margin:0;gap:4px;flex-wrap:nowrap}.dl-flt .posf button{padding:6px 0;width:40px;font-size:13px}.dl-flt select{flex:1 1 0;min-width:0;max-width:240px;padding:0 6px 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13.5px var(--f)}
+.ft-big{position:relative;display:block}.ft-big svg{position:absolute;left:15px;top:50%;margin-top:-10px;color:var(--accent);pointer-events:none}.ft-big .ft-in{padding:15px 14px 15px 46px;border-width:1.5px;border-radius:15px;font-size:16.5px;box-sizing:border-box}
+#ftOut:not(:empty),#akOut:not(:empty){margin-top:14px}
+@media (min-width:900px){.deals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:0;overflow:visible}.deals>li.dl-m{grid-column:1/-1}.dl-more{min-height:56px}}
+/* radar */
+.rdr{position:relative;width:100%;max-width:430px;aspect-ratio:1;margin:0 auto 14px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 calc(16.66% - 1.5px),rgba(243,246,255,.22) calc(16.66% - 1.5px) 16.66%),linear-gradient(rgba(243,246,255,.16),rgba(243,246,255,.16)) 50% 0/1.5px 100% no-repeat,linear-gradient(rgba(243,246,255,.16),rgba(243,246,255,.16)) 0 50%/100% 1.5px no-repeat,radial-gradient(circle,#1E7F4A,#125233 62%,#0D3F28);border:3px solid #F3F6FF;box-sizing:border-box}
+.rdr .swc{position:absolute;inset:0;border-radius:50%;overflow:hidden}.rdr .sw{position:absolute;inset:0;background:conic-gradient(from 0deg,transparent 0 72%,rgba(198,255,61,.02) 72%,rgba(198,255,61,.42) 100%)}
+.rdr .me{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:3px solid var(--accent);color:var(--accent)}.rdr .me svg{width:34px;height:34px}
+.rdt{position:absolute;width:74px;margin:-28px 0 0 -37px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:#F3F6FF;font:700 11.5px/1.15 var(--f);cursor:pointer}
+.rdt i{display:grid;place-items:center;width:38px;height:38px;box-sizing:border-box;border-radius:50%;background:var(--bg);border:2.5px solid rgba(243,246,255,.55);font:400 17px/1 var(--f-display);letter-spacing:.02em}
+.rdt span{max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 6px 3px;border-radius:7px;background:rgba(7,11,26,.72)}
+.rdt.hot i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.rdt.none{opacity:.72}
+.rdt.on i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #F3F6FF}.rdt.on span{background:#F3F6FF;color:#0B1124}.rdt.on{z-index:3;opacity:1}
+.rdk{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin:0 0 16px;font-size:13px;color:var(--muted)}.rdk i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--accent)}.rdk i.n{background:none;box-shadow:inset 0 0 0 2px var(--muted)}
+.rd1{margin:0;padding:14px;display:flex;flex-direction:column;gap:12px}.rd1-h{display:flex;align-items:center;gap:10px}.rd1-h>div{flex:1;min-width:0}.rd1-h b{display:block;font-size:18px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rd1-h small{font-size:13px;color:var(--muted)}
+.rd1-h button{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card-2);color:var(--ink);cursor:pointer}
+.rd1 .rd-why{margin:0}.rd1 .rd-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.rd1 .rd-acts .btn{width:100%}.rd1 .rd-prof{margin:0}
+@media (prefers-reduced-motion:no-preference){.rdr .sw{animation:rdsw 6s linear infinite}.rdt.hot i{animation:rdpl 2.4s ease-out infinite}}
+@keyframes rdsw{to{transform:rotate(360deg)}}@keyframes rdpl{0%{outline:2px solid rgba(198,255,61,.7);outline-offset:0}70%,100%{outline:2px solid rgba(198,255,61,0);outline-offset:12px}}
+@media (min-width:900px){.rdw{display:grid;grid-template-columns:430px minmax(0,1fr);gap:22px;align-items:start}}
+/* scoreboard and lineup on the field */
+.sbd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:0 0 12px;padding:14px 10px 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);text-align:center}
+.sbd.one{grid-template-columns:1fr}.sbd small{display:block;font:800 11.5px/1.2 var(--f);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.sbd b{display:block;margin-top:4px;font:400 46px/1 var(--f-display);letter-spacing:.02em}.sbd .best b{color:var(--win)}
+.sbd em{font:800 15px/1 var(--f-num);font-style:normal;padding:8px 11px;border-radius:99px;background:var(--win);color:#06130C;white-space:nowrap}.sbd em.z{background:var(--card-3);color:var(--ink)}
+.swp{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:8px}.swp li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.swp button{min-width:0;display:flex;align-items:center;gap:9px;padding:0;border:0;background:none;color:var(--ink);font-family:var(--f);text-align:left;cursor:pointer}.swp button.o{flex-direction:row-reverse;text-align:right}.swp .av{width:44px;height:44px;box-sizing:border-box}
+.swp button>span:last-child{min-width:0}.swp b{display:block;font-size:14.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.swp small{display:block;font-size:12.5px;color:var(--muted)}.swp small i{font-style:normal;font-weight:800;color:var(--win)}.swp .o small i{color:var(--lose)}
+.swp em{font:800 13.5px/1 var(--f-num);font-style:normal;color:var(--win)}
+.frm{position:relative;margin:0 0 18px;border-radius:18px;overflow:hidden;background:linear-gradient(rgba(243,246,255,.55) 2px,transparent 2px) 0 40px/100% 58px,repeating-linear-gradient(#1A7142 0 58px,#145C35 58px 116px) 0 40px}
+.frm-z{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;height:40px;box-sizing:border-box;padding:0 14px;color:#07101F;background:repeating-linear-gradient(-45deg,rgba(7,16,31,.07) 0 7px,transparent 7px 14px),var(--win);border-bottom:2.5px solid #F3F6FF;font:800 13px/1 var(--f);letter-spacing:.07em;text-transform:uppercase}.frm-z b{font:400 25px/1 var(--f-display);letter-spacing:.02em}
+.frm-r{position:relative;z-index:1;display:flex;justify-content:space-evenly;gap:2px;padding:12px 4px 0}.frm-r:last-child{padding-bottom:14px}.frm-r .jp{flex-basis:80px;max-width:80px}
+.frm .jp .sp-n small b{display:inline;font:800 13px/1 var(--f-num);color:#F3F6FF}
+.frm .in{position:absolute;z-index:3;right:6px;top:-6px;padding:3px 6px 3px;border-radius:7px;background:var(--accent);color:var(--on-accent);font:800 10.5px/1.1 var(--f);letter-spacing:.05em;text-transform:uppercase;box-shadow:0 0 0 2px var(--bg)}
+.frm .jp.emp{justify-content:center}.frm .jp.emp i{width:46px;height:46px;border-radius:50%;border:2px dashed rgba(243,246,255,.6);box-sizing:border-box}
+.why{margin:0 0 14px;font-size:13.5px;color:var(--muted)}.why summary{cursor:pointer;font-weight:700;color:var(--ink);padding:8px 0}.why p{margin:0;line-height:1.5}
+/* title odds */
+.trp{position:relative;display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:18px 16px 18px 8px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(230px 190px at 74px 46%,rgba(255,196,64,.26),transparent 72%),var(--card)}
+.trp svg{flex:none;width:122px;height:auto}.trp>div{min-width:0}.trp .n{display:block;font:400 82px/.86 var(--f-display);letter-spacing:.01em;color:var(--accent)}.trp .l{display:block;margin:8px 0 0;font-size:15px;font-weight:700;color:var(--ink)}.trp .m{display:block;margin-top:2px;font-size:14px;color:var(--muted)}.trp .m b{color:var(--ink)}
+.rcx{list-style:none;margin:0;padding:0;display:grid;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.rcx li{display:grid;grid-template-columns:minmax(0,116px) 1fr;min-height:46px}.rcx li>span{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:0 8px 0 12px;border-bottom:1px solid var(--line)}.rcx li:nth-last-child(2)>span{border-bottom:0}
+.rcx b{font-size:13.5px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rcx small{font-size:12px;color:var(--muted)}
+.rcx .t{position:relative;background:linear-gradient(90deg,rgba(243,246,255,.55) 1.5px,transparent 1.5px) 0 0/calc(100%/var(--g)) 100%,#17683C}.rcx li:nth-child(even) .t{background-color:#145C35}
+.rcx .t>i{position:absolute;left:0;top:50%;height:6px;margin-top:-3px;width:var(--p);border-radius:0 6px 6px 0;background:rgba(243,246,255,.4)}
+.rcx .t>u{position:absolute;left:var(--p);top:50%;width:30px;height:30px;margin:-15px 0 0 -13px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;text-decoration:none;background:var(--bg);border:2px solid #F3F6FF;color:#F3F6FF}.rcx .t>u svg{width:22px;height:22px}
+.rcx .t>em{position:absolute;left:calc(var(--p) + 23px);top:50%;transform:translateY(-50%);font:800 15px/1 var(--f-num);font-style:normal;color:#F3F6FF;white-space:nowrap}
+.rcx .me>span{background:var(--accent-soft)}.rcx .me b{color:var(--accent)}.rcx .me .t>u{border-color:var(--accent);color:var(--accent)}.rcx .me .t>i{background:var(--accent)}.rcx .me .t>em{color:var(--accent)}
+.rcx .y{min-height:24px}.rcx .y>span{border:0}.rcx .y div{position:relative;height:24px}.rcx .y s{position:absolute;top:6px;transform:translateX(-50%);text-decoration:none;font:700 11.5px/1 var(--f-num);color:var(--muted)}
+.rcx .t>i,.rcx .t>u,.rcx .t>em{transition:left .9s cubic-bezier(.3,1.1,.5,1),width .9s cubic-bezier(.3,1.1,.5,1)}
+@media (min-width:601px){.rcx li{grid-template-columns:210px 1fr}.frm-r .jp{flex-basis:104px;max-width:104px}.deals{margin-inline:0;padding-inline:0}.box .stars>div{margin:0;padding-inline:0}}
+@media (max-width:350px){.jp .sp-w svg{width:52px;height:50px}.jp .sp-n{font-size:11.5px;padding:3px 4px}.trp .n{font-size:66px}.trp svg{width:98px}.sbd b{font-size:38px}.rcx li{grid-template-columns:92px 1fr}.frm-r .jp{flex-basis:70px}.rdt{width:62px;margin-left:-31px}.rdt:not(.hot):not(.on) span{display:none}.swp li{padding:8px;gap:4px}.swp .av{width:36px;height:36px}.swp button{gap:6px}.swp b{font-size:13.5px}.dl-flt select{flex-basis:96px}}
 @media (prefers-reduced-motion:reduce){.yl,.bl,.bl svg,.gain,.sp{transition:none}}
 .pfab{display:none}
 @media (max-width:860px), (hover:none) and (pointer:coarse) and (max-width:1400px){
@@ -1976,6 +2055,18 @@ function starsRow(){
   const who=!ok?'Tap a star to put him on the field':side==='B'?'Your best players':partnerTeam()?`${esc(theirName())}: best players`:'Best players on other teams';
   return `<div class="stars"><h3>${who} · <b class="${side==='B'?'t':'m'}">${side==='B'?'They receive':'I receive'}</b></h3><div>${L.map(x=>`<button type="button" class="star" data-star="${side}:${x.a.id}" aria-label="Add ${esc(x.a.n)}"><span class="av ${x.a.p}">${avFace(x.a)}${teamTag(x.a)}</span><b>${esc(shortName(x.a,9))}</b></button>`).join('')}</div></div>`;
 }
+/* a player on the small fields of the league pages, and a trade drawn on one */
+function jpSpot(id,sub,tag){
+  const a=byId[id]; if(!a) return '';
+  let pic, nm;
+  if(a.p==='PICK'){const m=a.n.match(/^(\d{4}) (?:(Early|Mid|Late) )?(\S+)/)||[];pic=`<span class="sp-k">${esc(m[3]||'Pick')}<small>${esc(m[1]||'')}</small></span>`;nm=m[2]?m[2]+' pick':'Pick';}
+  else{pic=floorJersey(a);nm=shortName(a,9);}
+  return `<button type="button" class="jp" data-pp="${a.id}" aria-label="${esc(a.n)}${a.p==='PICK'?'':', '+a.p}">${tag||''}${pic}<span class="sp-n"><b>${esc(nm)}</b><small>${sub!=null?sub:`${a.p==='PICK'?'':`<i class="p-${a.p}">${a.p==='DST'?'DEF':a.p}</i> `}${fmt(val(a))}`}</small></span></button>`;
+}
+const dealField=(give,get)=>`<div class="dlf"><div class="dlz"><span>They get</span></div><div class="dls">${give.map(id=>jpSpot(id)).join('')}</div><span class="dlb" aria-hidden="true"><svg viewBox="-54 -54 108 108">${BALL}</svg></span><div class="dls">${get.map(id=>jpSpot(id)).join('')}</div><div class="dlz r"><span>You get</span></div></div>`;
+const yesBar=o=>{const n=o.acc==null?(o.acc=acceptScore(o)):o.acc;return `<div class="yb ${acceptLbl(n)[0]}"><span>Chance of a yes</span><i><i style="width:${n}%"></i></i><b>${n}%</b></div>`;};
+const CK='<span class="ck" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+const starBtn=(id,attr,on,x)=>{const a=byId[id];return `<button type="button" class="star${on?' on':''}" ${attr}="${id}" aria-pressed="${!!on}" aria-label="${esc(a.n)}"${x||''}><span class="av ${a.p}">${avFace(a)}${teamTag(a)}</span><b>${esc(a.p==='PICK'?a.n.replace(/^20/,"'"):shortName(a,9))}</b>${on?CK:''}</button>`;};
 const MARK='<svg class="mid" viewBox="-90 -91 190 182" aria-hidden="true"><path d="M63.65 36.75A73.5 73.5 0 1 1 34.51 -64.9" fill="none" stroke="#C6FF3D" stroke-opacity=".78" stroke-width="24" stroke-linecap="round"/><g transform="rotate(-16)"><path d="M59.46 -17.2H82.7M61.36 0H96.7M50.39 17.2H80.7" stroke="#F3F6FF" stroke-opacity=".8" stroke-width="8.6" stroke-linecap="round" fill="none"/><path d="M-48.34 0A58.32 58.32 0 0 1 48.34 0A58.32 58.32 0 0 1 -48.34 0Z" fill="#F3F6FF" fill-opacity=".85"/><path d="M-15.5 .92Q0 -6.2 15.5 .92M-12.04 -8.03V6.77M0 -10.4V4.4M12.04 -8.03V6.77M-31.5 -20Q-40 0 -31.5 20M31.5 -20Q40 0 31.5 20" fill="none" stroke="#145C35" stroke-width="5" stroke-linecap="round"/></g></svg>';
 let DR={f:0,td:false}, FIT={};
 // puts the ball, the yellow line and the ground it gained where the trade stands
@@ -2325,7 +2416,7 @@ function renderHome(el){
   <button type="button" class="hm-more" data-lsub="overview">Full team overview, recap and power rankings <span aria-hidden="true">›</span></button>${pushOn()?pushCard():''}${discordCard()}`;
 }
 /* ---------- my league (Sleeper snapshot) ---------- */
-let LCACHE=null, LKEY='', LIDEAS=[], IDEA_POS='ANY', IDEA_TEAM='ANY', IDEA_LIMIT=4;
+let LCACHE=null, LKEY='', LIDEAS=[], IDEA_POS='ANY', IDEA_TEAM='ANY', IDEA_LIMIT=6;
 // untouchables: players on your team you would never trade away (saved on this device, per league)
 let UNTOUCH=new Set();
 const UKEY=()=>'faircatch-untouch-'+(LEAGUE?LEAGUE.id:'');
@@ -2602,7 +2693,7 @@ function myOffersBox(){
       if(!isPro()&&free<=0) return ''; free--;
       const i=n++; MO_SHOWN[i]=o;
       const d=`<div class="mo-up"><span class="tag win">${o.kind}</span><span>${o.dMy>=20?`Your lineup <b class="up">${sg(o.dMy)}</b> more`:''}${o.dMy>=20&&o.dAcc>=3?' · ':''}${o.dAcc>=3?`Chance of a yes <b class="up">${b.acc}% → ${o.acc}%</b>`:''}</span></div>`;
-      return finderCard(o,i).replace('data-ftload=','data-moload=').replace('<div class="idea-b">',d+'<div class="idea-b">');}).join('');
+      return finderCard(o,i).replace('data-ftload=','data-moload=').replace('<div class="dlf">',d+'<div class="dlf">');}).join('');
     return src+`<ul class="ideas mo-better">${cards}</ul>`;
   }).join('');
   const locked=!isPro()&&R.reduce((t,x)=>t+x.better.length,0)>1;
@@ -2653,10 +2744,10 @@ function finderCard(o,i){
   const fairTxt=o.r.pct<=.05?['even','Fair on value']:o.r.diff>0?['win','Slightly in your favor']:['lose','Slightly in their favor'];
   const lbl=o.r.pct>.08?(o.r.diff>0?['win',`You win by ${Math.round(o.r.pct*100)}%`]:['lose',`You overpay ${Math.round(o.r.pct*100)}%`]):fairTxt;
   const sg=v=>`<b class="${v>=0?'up':'down'}">${v>=0?'+':'−'}${fmt(Math.abs(v))}</b>`;
-  return `<li class="idea"><div class="idea-h"><span>with <b>${esc(o.team.name)}</b>${o.team.rec?` <small>(${esc(o.team.rec)})</small>`:''}</span><span class="tag ${lbl[0]}">${lbl[1]}</span></div>
-    <div class="idea-b"><div><span class="lbl give">You give</span>${o.give.map(nameChip).join('')}</div><div><span class="lbl get">You get</span>${o.get.map(nameChip).join('')}</div></div>
+  return `<li class="idea dlc"><div class="idea-h"><span>with <b>${esc(o.team.name)}</b>${o.team.rec?` <small>(${esc(o.team.rec)})</small>`:''}</span><span class="tag ${lbl[0]}">${lbl[1]}</span></div>
+    ${dealField(o.give,o.get)}${yesBar(o)}
     ${whyHtml(o)}
-    <div class="idea-f"><span>Your lineup ${sg(o.myGain)} · Their lineup ${sg(o.thGain)}${o.thGain>=0?' <em>they gain too</em>':''}</span><span class="rd-acts"><button class="btn" type="button" data-pitch="f${i}">Write a pitch</button><button class="btn primary" type="button" data-ftload="${i}">Open in Trade builder</button></span></div></li>`;
+    <div class="idea-f"><span>Your lineup ${sg(o.myGain)} · Their lineup ${sg(o.thGain)}${o.thGain>=0?' <em>they gain too</em>':''}</span><span class="rd-acts"><button class="btn" type="button" data-pitch="f${i}">Write a pitch</button><button class="btn primary" type="button" data-ftload="${i}">Open trade</button></span></div></li>`;
 }
 /* ---------- someone wants your player: what to ask for back, three ways ---------- */
 let AK={id:null,rid:null,res:null,key:'',shown:[]};
@@ -2719,11 +2810,10 @@ function askBox(){
   const mine=LCACHE.myT.ids.filter(id=>byId[id]&&(SLOT_POS.includes(byId[id].p)||byId[id].p==='PICK')).sort((a,b)=>val(byId[b])-val(byId[a]));
   if(AK.id!=null&&!mine.includes(AK.id)) AK.id=null;
   const others=LCACHE.teams.filter(t=>!t.me); if(AK.rid!=null&&!others.some(t=>t.rid===AK.rid)) AK.rid=null;
-  return `<div class="box" id="askBox"><h3>Someone wants your player?</h3>
-    <p class="muted" style="margin:0 0 10px">They asked what you want for him. Pick the player and the team that asked, and we show what to ask for: what you need, what you want, and what they will likely say yes to.</p>
-    <div class="ak-pick"><label><span class="field-lbl">Your player</span><select id="akP" class="sh-sel"><option value="">Choose your player</option>${mine.map(id=>{const p=byId[id];return `<option value="${id}"${id===AK.id?' selected':''}>${esc(p.n)} · ${p.p==='PICK'?'pick':p.p+(POSRANK[id]||'')}</option>`;}).join('')}</select></label>
-      <label><span class="field-lbl">Who asked</span><select id="akT" class="sh-sel"><option value="">Any team</option>${others.map(t=>`<option value="${t.rid}"${t.rid===AK.rid?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label></div>
-    <div id="akOut" aria-live="polite">${askResult()}</div></div>`;
+  return `<section class="lsec" id="askBox"><div class="lhd"><h3>Someone wants your player?</h3><p>Tap him. We show what to ask for, and what they will likely say yes to.</p></div>
+    <div class="stars" style="margin:0" role="group" aria-label="Your player"><div id="akRow">${mine.map(id=>starBtn(id,'data-akp',id===AK.id)).join('')}</div></div>
+    <label class="ak-t" id="akTL"${AK.id==null?' hidden':''}><span class="field-lbl">Who asked</span><select id="akT" class="sh-sel"><option value="">Any team</option>${others.map(t=>`<option value="${t.rid}"${t.rid===AK.rid?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
+    <div id="akOut" aria-live="polite">${askResult()}</div></section>`;
 }
 function askRefresh(){const o=document.getElementById('akOut');if(!o)return;o.innerHTML='<p class="muted" style="margin:10px 0 0">Building offers…</p>';setTimeout(()=>{const x=document.getElementById('akOut');if(x)x.innerHTML=askResult();},30);}
 /* shop your players: pick one or more of yours, find what each team would give back */
@@ -2788,25 +2878,26 @@ function shopBox(){
   const me=LCACHE.myT, ids=me.ids.filter(id=>byId[id]&&SLOT_POS.includes(byId[id].p)).sort((a,b)=>val(byId[b])-val(byId[a]));
   [...SH_SEL].forEach(id=>{if(!ids.includes(id))SH_SEL.delete(id);});
   const chips=ids.map(id=>{const a=byId[id],on=SH_SEL.has(id),lock=isUntouch(id);
-    return `<button type="button" class="sh-chip${on?' on':''}" data-shsel="${id}" aria-pressed="${on}" ${lock?'disabled title="Untouchable"':''}>${posChip(a)}${teamTag(a,1)}<b>${esc(a.n)}</b>${lock?'<small>locked</small>':''}</button>`;}).join('');
+    return starBtn(id,'data-shsel',on,lock?' disabled title="Untouchable"':'');}).join('');
   const others=LCACHE.teams.filter(t=>!t.me);
   [...SH_WANT].forEach(id=>{if(!others.some(t=>t.ids.includes(id)))SH_WANT.delete(id);});
   if(SH_TEAM==null||!others.some(t=>t.rid===SH_TEAM)) SH_TEAM=others.length?others[0].rid:null;
   const tm=others.find(t=>t.rid===SH_TEAM), tIds=tm?tm.ids.filter(id=>byId[id]&&SLOT_POS.includes(byId[id].p)).sort((a,b)=>val(byId[b])-val(byId[a])).slice(0,22):[];
-  const wChip=(id,x)=>{const a=byId[id];return `<button type="button" class="sh-chip${SH_WANT.has(id)?' on':''}" data-shwant="${id}" aria-pressed="${SH_WANT.has(id)}">${posChip(a)}${teamTag(a,1)}<b>${esc(a.n)}</b>${x||''}</button>`;};
-  const picked=[...SH_WANT].map(id=>{const t=others.find(t=>t.ids.includes(id));return wChip(id,`<small>${esc(t?t.name:'')}</small>`);}).join('');
+  const wChip=id=>starBtn(id,'data-shwant',SH_WANT.has(id)), xChip=(id,x)=>{const a=byId[id];return `<button type="button" class="sh-chip on" data-shwant="${id}" aria-pressed="true">${posChip(a)}<b>${esc(a.n)}</b>${x||''}</button>`;};
+  const picked=[...SH_WANT].map(id=>{const t=others.find(t=>t.ids.includes(id));return xChip(id,`<small>${esc(t?t.name:'')}</small>`);}).join('');
   const n=SH_SEL.size+SH_WANT.size;
-  return `<div class="box" id="shopBox"><h3>Trade finder</h3>
-    <p class="muted" style="margin:0 0 10px">Like the trade screen in 2K: pick players to give, players you want, or both. We build fair trades that also help your lineup.</p>
+  return `<section class="lsec" id="shopBox"><div class="lhd"><h3>Build a package</h3><p>Pick players to give, players you want, or both.</p></div>
     <div class="sh-lbl">You give <small>(your players)</small></div>
-    <div class="sh-chips" id="shGive" role="group" aria-label="Your players">${chips}</div>
+    <div class="stars" style="margin:0" role="group" aria-label="Your players"><div id="shGive">${chips}</div></div>
     <div class="sh-lbl">You want <small>(from any team, one team per trade)</small></div>
     ${picked?`<div class="sh-chips" id="shPicked" role="group" aria-label="Players you want">${picked}</div>`:''}
     <select id="shTeam" class="sh-sel" aria-label="Team">${others.map(t=>`<option value="${t.rid}"${t.rid===SH_TEAM?' selected':''}>${esc(t.name)}</option>`).join('')}</select>
-    <div class="sh-chips" id="shWant" role="group" aria-label="Their players">${tIds.map(id=>wChip(id)).join('')}</div>
+    <div class="stars" style="margin:4px 0 12px" role="group" aria-label="Their players"><div id="shWant">${tIds.map(id=>wChip(id)).join('')}</div></div>
     <div class="sh-act"><span class="muted">${n?`${SH_SEL.size} to give · ${SH_WANT.size} wanted`:'Nobody picked yet'}${isPro()?'':` · ${freeUse('finder').left} free searches left today`}</span>${n?'<button type="button" class="linkbtn" data-shclear="1">Clear</button>':''}<button type="button" class="btn primary" data-shgo="1" ${n?'':'disabled'}>Find a trade</button></div>
-    <div id="shOut"></div></div>`;
+    <div id="shOut"></div></section>`;
 }
+// draws the finder again without losing the place in its two rows
+function shopRedraw(){const b=document.getElementById('shopBox');if(!b)return;const at=['shGive','shWant'].map(i=>{const e=document.getElementById(i);return e?e.scrollLeft:0;}), tm=SH_TEAM;b.outerHTML=shopBox();['shGive','shWant'].forEach((i,k)=>{const e=document.getElementById(i);if(e)e.scrollLeft=at[k];});}
 function renderShop(){
   const out=document.getElementById('shOut'); if(!out) return;
   if(!SH_RUN||(!SH_SEL.size&&!SH_WANT.size)){out.innerHTML='';return;}
@@ -2829,6 +2920,7 @@ function renderShop(){
   }else{SH_SHOWN=[];out.innerHTML=`<p class="muted" style="margin:10px 0 0">No team has a fair package for ${nm} right now. Try fewer or different players.</p>`;}
 }
 function renderFinder(){
+  document.querySelectorAll('#ftStars .star').forEach(b=>{const on=+b.dataset.ftpick===FT_ID;if(on!==b.classList.contains('on')){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const k=b.querySelector('.ck');if(k)k.remove();else if(on)b.insertAdjacentHTML('beforeend',CK);}});
   const out=document.getElementById('ftOut'); if(!out||!LCACHE) return;
   const L=LCACHE;
   if(FT_ID==null){
@@ -2918,14 +3010,15 @@ function renderLeague(){
   const start=me.prof.startIds, bench=me.ids.filter(id=>!start.includes(id));
   const sortIds=a=>a.slice().sort((x,y)=>val(byId[y])-val(byId[x]));
   const ideasF=L.ideas.filter(it=>(IDEA_TEAM==='ANY'||String(it.team.rid)===IDEA_TEAM)&&(IDEA_POS==='ANY'||mainGet(it).p===IDEA_POS));
+  if(LSUB==='trades'){const no=it=>(it.acc==null?(it.acc=acceptScore(it)):it.acc)<45;ideasF.sort((a,b)=>no(a)-no(b));} // the ones they would probably refuse go last
   LIDEAS=ideasF.slice(0,isPro()?IDEA_LIMIT:2);
   if(IDEA_POS!=='ANY') LIDEAS.forEach(it=>{const m=mainGet(it);it.get.sort((a,b)=>(b===m.id)-(a===m.id));});
   const others=L.teams.filter(t=>!t.me&&L.ideas.some(it=>it.team===t));
   const ideaCard=(it,i)=>{const lbl=it.r.pct<=.05?['even','Fair on value']:it.r.diff>0?['win','Slightly in your favor']:['lose','Slightly in their favor'];
-    return `<li class="idea"><div class="idea-h"><span>with <b>${esc(it.team.name)}</b>${it.team.rec?` <small>(${esc(it.team.rec)})</small>`:''}</span><span class="tag ${lbl[0]}">${lbl[1]}</span></div>
-      <div class="idea-b"><div><span class="lbl give">You give</span>${it.give.map(nameChip).join('')}</div><div><span class="lbl get">You get</span>${it.get.map(nameChip).join('')}</div></div>
+    return `<li class="idea dlc"><div class="idea-h"><span>with <b>${esc(it.team.name)}</b>${it.team.rec?` <small>(${esc(it.team.rec)})</small>`:''}</span><span class="tag ${lbl[0]}">${lbl[1]}</span></div>
+      ${dealField(it.give,it.get)}${yesBar(it)}
       ${whyHtml(it)}
-      <div class="idea-f"><span>Your lineup <b class="up">+${fmt(it.myGain)}</b> · Their lineup <b class="${it.thGain>=0?'up':'down'}">${it.thGain>=0?'+':'−'}${fmt(Math.abs(it.thGain))}</b></span><span class="rd-acts"><button class="btn" type="button" data-pitch="l${i}">Write a pitch</button><button class="btn primary" type="button" data-load="${i}">Open in Trade builder</button></span></div></li>`;};
+      <div class="idea-f"><span>Your lineup <b class="up">+${fmt(it.myGain)}</b> · Their lineup <b class="${it.thGain>=0?'up':'down'}">${it.thGain>=0?'+':'−'}${fmt(Math.abs(it.thGain))}</b></span><span class="rd-acts"><button class="btn" type="button" data-pitch="l${i}">Write a pitch</button><button class="btn primary" type="button" data-load="${i}">Open trade</button></span></div></li>`;};
   const sw=LEAGUES.length>1?`<div class="lg-switch" role="group" aria-label="Choose league">${LEAGUES.map((l,i)=>`<button type="button" data-lg="${i}" aria-pressed="${l===LEAGUE}"><small>${esc(l.platform||'')}</small>${esc(l.name)}</button>`).join('')}</div>`:'';
   const SEC={
     overview:()=>`${espnStale()}${fxStale()}${manStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
@@ -2944,26 +3037,20 @@ function renderLeague(){
     <p class="note" style="text-align:left">Ranked by the rest-of-season value of each team's best starting lineup, plus some credit for bench depth.</p>
   </div>
 `,
-    trades:()=>`${deadlineNote()}  <div class="box"><h3>Find a trade for a player</h3>
-    <p class="muted" style="margin:0 0 10px">Type the player you want. We find the team that has him and build fair offers from your roster.</p>
+    trades:()=>`${deadlineNote()}<section class="lsec"><div class="lhd"><h3>Best deals right now</h3><p>Fair on value, and both lineups get better.${UNTOUCH.size?` Your ${UNTOUCH.size} untouchable${UNTOUCH.size>1?'s are':' is'} never offered.`:''}</p></div>
+    <div class="dl-flt"><div class="posf" role="group" aria-label="Position you want">${['ANY','QB','RB','WR','TE'].map(p=>`<button type="button" data-ipos="${p}" aria-label="${p==='ANY'?'Any position':'Get '+p}" aria-pressed="${p===IDEA_POS}">${p==='ANY'?'All':p}</button>`).join('')}</div>
+      <label class="sr" for="ideaTeam">Trade with</label><select id="ideaTeam"><option value="ANY">Any team</option>${others.map(t=>`<option value="${t.rid}" ${String(t.rid)===IDEA_TEAM?'selected':''}>${esc(t.name)} (${L.ideas.filter(it=>it.team===t).length})</option>`).join('')}</select></div>
+    ${LIDEAS.length?`<ul class="ideas deals" id="deals">${LIDEAS.map(ideaCard).join('')}${isPro()&&ideasF.length>IDEA_LIMIT?`<li class="dl-m"><button class="dl-more" type="button" data-imore="1">${ideasF.length-IDEA_LIMIT} more<br>deals ›</button></li>`:''}</ul>`:`<p class="muted" style="margin:0">${L.ideas.length?'No deals match these filters. Try another position or team.':'No clear win-win trades right now. Your lineup is already well balanced.'}</p>`}
+    ${!isPro()&&ideasF.length>2?proLock(`${ideasF.length-2} more trade ideas`,'Pro shows every win-win trade in your league.'):''}</section>
+  <section class="lsec"><div class="lhd"><h3>Go get a player</h3><p>Pick anyone. We build fair offers from your roster.</p></div>
     <label class="sr" for="ftSearch">Player you want</label>
-    <input id="ftSearch" class="ft-in" type="search" placeholder="e.g. Puka Nacua" autocomplete="off" value="${esc(FT_ID!=null&&byId[FT_ID]?byId[FT_ID].n:FT_Q)}">
-    ${UNTOUCH.size?`<p class="note" style="text-align:left;margin:6px 0 0">Not offering your untouchables: ${[...UNTOUCH].filter(id=>byId[id]).map(id=>esc(byId[id].n)).join(', ')}. <button type="button" class="linkbtn" data-lsub="roster">Change</button></p>`:''}
-    <div id="ftOut"></div>
-  </div>
+    <div class="ft-big"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input id="ftSearch" class="ft-in" type="search" placeholder="Who do you want?" autocomplete="off" value="${esc(FT_ID!=null&&byId[FT_ID]?byId[FT_ID].n:FT_Q)}"></div>
+    ${(()=>{const T=[...new Set(L.ideas.map(it=>mainGet(it).id))].sort((a,b)=>val(byId[b])-val(byId[a])).slice(0,12);return T.length>2?`<div class="stars" id="ftStars"><h3>They fit your team, and a fair deal exists</h3><div>${T.map(id=>starBtn(id,'data-ftpick',id===FT_ID)).join('')}</div></div>`:'';})()}
+    ${UNTOUCH.size?`<p class="note" style="text-align:left;margin:8px 0 0">Not offering your untouchables: ${[...UNTOUCH].filter(id=>byId[id]).map(id=>esc(byId[id].n)).join(', ')}. <button type="button" class="linkbtn" data-lsub="roster">Change</button></p>`:''}
+    <div id="ftOut"></div></section>
   ${askBox()}
   ${myOffersBox()}
   ${shopBox()}
-  <div class="box"><h3>Trade ideas</h3>
-    <p class="muted" style="margin:0 0 10px">Every idea is within 8% on value, and makes <b>both</b> starting lineups better, so the other manager has a real reason to accept.${UNTOUCH.size?` Your ${UNTOUCH.size} untouchable${UNTOUCH.size>1?'s are':' is'} never offered.`:''}</p>
-    <div class="idea-filters">
-      <div class="posf" role="group" aria-label="Position you want">${['ANY','QB','RB','WR','TE'].map(p=>`<button type="button" data-ipos="${p}" aria-pressed="${p===IDEA_POS}">${p==='ANY'?'Any position':'Get '+p}</button>`).join('')}</div>
-      <label class="sr" for="ideaTeam">Trade with</label>
-      <select id="ideaTeam"><option value="ANY">Trade with: any team</option>${others.map(t=>`<option value="${t.rid}" ${String(t.rid)===IDEA_TEAM?'selected':''}>${esc(t.name)} (${L.ideas.filter(it=>it.team===t).length})</option>`).join('')}</select>
-    </div>
-    ${LIDEAS.length?`<ul class="ideas">${LIDEAS.map(ideaCard).join('')}</ul>`:`<p class="muted" style="margin:0">${L.ideas.length?'No ideas match these filters. Try another position or team.':'No clear win-win trades right now. Your lineup is already well balanced.'}</p>`}
-    ${!isPro()&&ideasF.length>2?proLock(`${ideasF.length-2} more trade ideas`,'Pro shows every win-win trade in your league.'):ideasF.length>IDEA_LIMIT?`<div style="text-align:center;margin-top:10px"><button class="btn" type="button" data-imore="1">Show more ideas (${ideasF.length-IDEA_LIMIT} more)</button></div>`:(LIDEAS.length&&ideasF.length>6?'<p class="note">That\'s every idea that passes the fairness checks.</p>':'')}
-  </div>
 `,
     roster:()=>`  ${movesBox()}
   <div class="box" id="rosterBox"><h3>Your roster</h3>
@@ -3477,14 +3564,19 @@ function renderStartSit(el){
   const R=startSit(), W=SCHED.week, me=myTeam();
   const lbl=s=>s==='DST'?'D/ST':s==='SF'?'SFLX':s;
   const gain=R.curTotal!=null?R.bestTotal-R.curTotal:null;
-  let h=`<div class="box"><h3>Week ${W} lineup</h3>
-    <p class="muted" style="margin:0 0 10px">Projected points in your scoring (${SCORE_LBL()}) from our weekly model: his role and form, what Vegas expects his team to score, the defense he faces and his chance to play. 6 weeks in 10 land inside the small range.</p>
-    <div class="ss-sum"><div><span>Best lineup</span><b>${f1(R.bestTotal)}</b></div>${R.curTotal!=null?`<div><span>Your lineup now</span><b>${f1(R.curTotal)}</b></div><div><span>Gain</span><b class="${gain>.05?'up':''}">${gain>.05?'+'+f1(gain):'—'}</b></div>`:''}</div>`;
+  const inn=new Set(R.swaps.map(x=>x[0])), pts=id=>R.P[id].status==='bye'||R.P[id].status==='out'?'0.0':f1(R.P[id].pts);
+  let h=R.curTotal!=null?`<div class="sbd"><div><small>Your lineup</small><b>${f1(R.curTotal)}</b></div><em${gain>.05?'':' class="z"'}>${gain>.05?'+'+f1(gain):'Set'}</em><div class="best"><small>Best lineup</small><b>${f1(R.bestTotal)}</b></div></div>`:`<div class="sbd one"><div class="best"><small>Best lineup, week ${W}</small><b>${f1(R.bestTotal)}</b></div></div>`;
   if(R.curTotal!=null){
-    h+=R.swaps.length?`<div class="ss-moves"><div class="ss-mh">Make ${R.swaps.length===1?'this change':'these '+R.swaps.length+' changes'} in ${esc(LEAGUE.platform||'Sleeper')}</div>${R.swaps.map(([i,o])=>`<div class="ss-move"><span class="lbl get">Start</span>${nameChip(i).replace(/<i class="num">.*?<\/i>/,'')}<b class="num">${f1(R.P[i].pts)}</b>${o==null?'<span class="lbl"></span><span class="muted">Into your empty spot</span><b></b>':`<span class="lbl give">Bench</span>${nameChip(o).replace(/<i class="num">.*?<\/i>/,'')}<b class="num">${f1(R.P[o].pts)}</b>`}</div>`).join('')}</div>`
+    const who=(id,o)=>{const a=byId[id];return `<button type="button" class="${o?'o':'i'}" data-pp="${id}" aria-label="${o?'Bench':'Start'} ${esc(a.n)}, ${pts(id)} points"><span class="av ${a.p}">${avFace(a)}${teamTag(a)}</span><span><b>${esc(shortName(a,11))}</b><small><i>${o?'Bench':'Start'}</i> ${pts(id)}</small></span></button>`;};
+    h+=R.swaps.length?`<div class="lhd"><h3>Make ${R.swaps.length===1?'this change':'these '+R.swaps.length+' changes'}</h3><p>In ${esc(LEAGUE.platform||'Sleeper')}, before kickoff.</p></div><ul class="swp">${R.swaps.map(([i,o])=>`<li>${who(i)}<em>+${f1(Math.max(0,R.P[i].pts-(o==null?0:R.P[o].pts)))}</em>${o==null?'<span class="muted" style="text-align:right;font-size:13px">Your empty spot</span>':who(o,1)}</li>`).join('')}</ul>`
       :`<p class="ss-ok">Your current lineup is already the best one. Nothing to change.</p>`;
   }else h+=`<p class="note" style="text-align:left">${LEAGUE.man?'Compare this with the lineup you set now.':esc(LEAGUE.platform||'')+" doesn't share your current lineup with the app, so compare this with yours."}</p>`;
-  h+=`<ul class="ssl">${R.best.map(s=>s.id!=null?ssRow(lbl(s.k),s.id,R.P):`<li class="ssr"><span class="ss-slot">${lbl(s.k)}</span><div class="ss-p muted">Nobody available: pick up a player</div></li>`).join('')}</ul></div>`;
+  // the lineup where the players stand: receivers wide, the quarterback behind the line with his backs
+  const G=k=>R.best.filter(x=>x.k===k), wr=G('WR'), rb=G('RB'), hw=Math.ceil(wr.length/2), hb=Math.ceil(rb.length/2);
+  const cell=x=>x.id!=null?jpSpot(x.id,`<i class="p-${byId[x.id].p}">${lbl(x.k)==='FLEX'?'FLX':lbl(x.k)==='D/ST'?'DEF':lbl(x.k)}</i> <b>${pts(x.id)}</b>`,inn.has(x.id)?'<span class="in">In</span>':''):`<span class="jp emp"><i></i><span class="sp-n"><b>Empty</b><small>${lbl(x.k)}</small></span></span>`;
+  const rows=[[...wr.slice(0,hw),...G('TE'),...wr.slice(hw)],[...G('FLEX'),...G('SF')],[...rb.slice(0,hb),...G('QB'),...rb.slice(hb)],[...G('K'),...G('DST')]].flatMap(x=>x.length>5?[x.slice(0,Math.ceil(x.length/2)),x.slice(Math.ceil(x.length/2))]:[x]).filter(x=>x.length);
+  h+=`<div class="frm"><div class="frm-z"><span>Week ${W} lineup</span><b class="num">${f1(R.bestTotal)}</b></div>${rows.map(x=>`<div class="frm-r">${x.map(cell).join('')}</div>`).join('')}</div>`;
+  h+=`<div class="box"><h3>Matchups and range</h3><details class="why"><summary>How we project</summary><p>Points in your scoring (${SCORE_LBL()}) from our weekly model: his role and form, what Vegas expects his team to score, the defense he faces and his chance to play. 6 weeks in 10 land inside the small range.</p></details><ul class="ssl">${R.best.map(s=>s.id!=null?ssRow(lbl(s.k),s.id,R.P):`<li class="ssr"><span class="ss-slot">${lbl(s.k)}</span><div class="ss-p muted">Nobody available: pick up a player</div></li>`).join('')}</ul></div>`;
   if(R.close.length) h+=`<div class="box"><h3>Close calls</h3><p class="muted" style="margin:0 0 8px">Less than 1.5 points apart. Take the safer player if you expect to win this week, the one with more upside if you need a big week.</p>${R.close.map(([s,b])=>{const x=R.P[s],y=R.P[b],safe=x.fl>=y.fl?s:b,up=x.cl>=y.cl?s:b;
     return `<div class="ss-close">${nameChip(s).replace(/<i class="num">.*?<\/i>/,'')}<span class="vs">or</span>${nameChip(b).replace(/<i class="num">.*?<\/i>/,'')}<p>${safe===up?(safe===s?`Keep ${esc(byId[s].n)}: he projects higher, is safer and has more upside.`:`A coin flip: ${esc(byId[s].n)} projects a bit higher, but ${esc(byId[b].n)} is safer and has more upside. Either is fine.`):`Safer: <b>${esc(byId[safe].n)}</b> (bad week ${Math.round(R.P[safe].fl)} pts). More upside: <b>${esc(byId[up].n)}</b> (great week ${Math.round(R.P[up].cl)} pts).`}</p></div>`;}).join('')}</div>`;
   h+=`<div class="box"><h3>Bench</h3><ul class="ssl">${R.bench.map(id=>ssRow('BN',id,R.P)).join('')||'<li class="muted">Empty</li>'}</ul></div>`;
@@ -4327,6 +4419,13 @@ function seedCard(D,S){
   return `<div class="sd-card" id="sdCard">${head}${body}</div>`;
 }
 let ODDS_IDEAS=[];
+const TROPHY='<svg viewBox="0 0 132 150" aria-hidden="true"><path d="M30 26H10c0 26 10 41 30 45M102 26h20c0 26-10 41-30 45" fill="none" stroke="#C98A12" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 12h78v28c0 31-16 50-39 50S27 71 27 40z" fill="#FFC83D"/><path d="M83 12h22v28c0 31-16 50-39 50 13-10 17-27 17-50z" fill="#E8A41E"/><path d="M36 20h9v24c0 12 3 21 8 28-11-6-17-17-17-32z" fill="#FFE9A8"/><path d="M58 88h16v18H58z" fill="#E8A41E"/><path d="M46 106h40l5 14H41z" fill="#FFC83D"/><path d="M32 120h68v20a4 4 0 0 1-4 4H36a4 4 0 0 1-4-4z" fill="#1B2547"/><path d="M48 128h36v7H48z" fill="#FFC83D"/><rect x="22" y="7" width="88" height="10" rx="5" fill="#FFDB73"/><g transform="translate(66 48) scale(.36)" color="#8A5A05">BALLX</g></svg>'.replace('BALLX',BALL.replace(/#070B1A/g,'#FFC83D'));
+// every team's title chance on one field: the yard lines are percent
+function titleRace(rows,sub){
+  const top=Math.max(...rows.map(x=>x.ch)), g=Math.max(1,Math.min(10,Math.ceil(top*10+.9))), pos=v=>(v*10/g*100).toFixed(1)+'%';
+  return `<ol class="rcx" style="--g:${g}">${rows.map(x=>`<li class="${x.t.me?'me':''}"><span><b>${x.t.me?'You':esc(x.t.name)}</b><small class="num">${sub(x)}</small></span><div class="t" style="--p:${pos(x.ch)}"><i></i><u aria-hidden="true"><svg viewBox="-54 -54 108 108">${BALL}</svg></u><em>${opct(x.ch)}</em></div></li>`).join('')}<li class="y" aria-hidden="true"><span></span><div>${Array.from({length:g-1},(_,i)=>`<s style="left:${((i+1)/g*100).toFixed(1)}%">${(i+1)*10}%</s>`).join('')}</div></li></ol>`;
+}
+const wl=x=>`${x.w%1?x.w.toFixed(1):x.w}-${x.l}`;
 function renderOdds(el){
   if(!isPro()){el.innerHTML=`<div class="box"><h3>Title odds</h3><p class="muted" style="margin:0 0 10px">We play out the rest of your season and the playoff bracket thousands of times, with every team's real roster. You see your chance to make the playoffs and to win it all, and which trades raise it the most.</p>${proLock('Title odds are Pro','Your real shot at the title, and the trades that raise it.')}</div>`;return;}
   const O=titleOdds();
@@ -4334,27 +4433,28 @@ function renderOdds(el){
   if(O.bracket){
     const L=leagueData(), me=O.by[L.myT.rid], rows=Object.values(O.by).filter(x=>x.made).sort((a,b)=>b.ch-a.ch||b.fi-a.fi||b.w-a.w), alive=rows.filter(x=>x.ch>0), champ=O.done?rows[0]:null;
     const say=champ?(champ.t.me?'You won it all. Congratulations!':`${champ.t.name} won the title.`):!me||!me.made?'You did not make the playoffs this time. Here is who can still win it.':me.ch<=0?'Your title run is over. Here is who can still win it.':me.ch>=.4?'You are the team to beat.':me.ch>=.2?'You are right in it.':'You need an upset or two, but you are alive.';
-    el.innerHTML=`<div class="box od-top">${!champ&&me&&me.ch>0?`<div class="od-big"><div><small>Reach the final</small><b class="num">${opct(me.fi)}</b></div><div class="ch"><small>Win the title</small><b class="num">${opct(me.ch)}</b></div></div>`:'<h3>Title odds</h3>'}
-      <p class="lg-sum" style="margin:10px 0 0">${esc(say)}${O.next&&O.next.t?` ${O.next.final?'The final':'Next up'}: <b>${esc(O.next.t.name)}</b>, and you win that game <b>${opct(O.next.win)}</b> of the time.`:''}</p></div>
-    <div class="box"><h3>Playoff teams</h3><ol class="pr od-list">${rows.map(x=>`<li class="${x.t.me?'me':''}"${x.ch>0?'':' style="opacity:.8"'}><span class="pr-n">${esc(x.t.name)}</span><span class="pr-rec num">${x.w%1?x.w.toFixed(1):x.w}-${x.l}</span>${x.ch>0?`<span class="od-c"><small>Final</small><b class="num">${opct(x.fi)}</b></span><span class="od-c ch"><small>Title</small><b class="num">${opct(x.ch)}</b></span>`:'<span class="od-c"><small>Out</small></span>'}</li>`).join('')}</ol>
-      <p class="note" style="text-align:left">${champ?'From your league\'s playoff bracket.':`We play out your league's own playoff bracket ${O.N.toLocaleString()} times from here, using points so far and each team's roster now. ${alive.length} team${alive.length===1?'':'s'} can still win it.`}</p></div>`;
+    const out=rows.filter(x=>!(x.ch>0));
+    el.innerHTML=`<div class="trp">${TROPHY}<div>${!champ&&me&&me.ch>0?`<b class="n num">${opct(me.ch)}</b><span class="l">to win the title</span><span class="m"><b>${opct(me.fi)}</b> to reach the final</span>`:`<span class="l" style="margin:0;font-size:19px">${esc(say)}</span>`}</div></div>
+      ${!champ&&me&&me.ch>0?`<p class="lg-sum" style="margin:0 0 20px">${esc(say)}${O.next&&O.next.t?` ${O.next.final?'The final':'Next up'}: <b>${esc(O.next.t.name)}</b>, and you win that game <b>${opct(O.next.win)}</b> of the time.`:''}</p>`:''}
+    <section class="lsec"><div class="lhd"><h3>${champ?'Final standings':'Race to the title'}</h3>${champ?'':`<p>${alive.length} team${alive.length===1?'':'s'} can still win it.</p>`}</div>${champ?`<ol class="pr od-list">${rows.map(x=>`<li class="${x.t.me?'me':''}"><span class="pr-n">${esc(x.t.name)}</span><span class="pr-rec num">${wl(x)}</span></li>`).join('')}</ol>`:titleRace(alive,x=>`${wl(x)} · final ${opct(x.fi)}`)}
+      ${out.length&&!champ?`<p class="note" style="text-align:left">Out: ${out.map(x=>x.t.me?'you':esc(x.t.name)).join(', ')}.</p>`:''}
+      <p class="note" style="text-align:left">${champ?'From your league\'s playoff bracket.':`We play out your league's own playoff bracket ${O.N.toLocaleString()} times from here, using points so far and each team's roster now.`}</p></section>`;
     return;}
   if(O.late){el.innerHTML=`<div class="box"><h3>Title odds</h3><p class="muted" style="margin:0">Your league's playoffs have started, so there are no regular-season games left to play out. Good luck!</p></div>`;return;}
   const L=leagueData(), me=O.by[L.myT.rid], rows=Object.values(O.by).sort((a,b)=>b.ch-a.ch||b.po-a.po), rk=rows.findIndex(x=>x.t.me)+1;
   const say=me.ch>=.3?'You are the team to beat.':me.ch>=.15?'You are a real contender.':me.ch>=.06?'You have a shot, but you need some luck or a move.':me.po>=.4?'You can get in, but winning it all is a long shot right now.':'This season is slipping away. Think about selling for next year.';
-  el.innerHTML=`<div class="box od-top">
-      <div class="od-big"><div><small>Make the playoffs</small><b class="num">${opct(me.po)}</b></div><div class="ch"><small>Win the title</small><b class="num">${opct(me.ch)}</b></div></div>
-      <p class="lg-sum" style="margin:10px 0 0">${esc(say)} You are the <b>#${rk}</b> favorite in your league.</p></div>
+  el.innerHTML=`<div class="trp">${TROPHY}<div><b class="n num">${opct(me.ch)}</b><span class="l">to win the title</span><span class="m"><b>${opct(me.po)}</b> to make the playoffs</span></div></div>
+      <p class="lg-sum" style="margin:0 0 20px">${esc(say)} You are the <b>#${rk}</b> favorite in your league.</p>
     ${seedBox()}
     ${tradesClosed()?'':'<div class="box"><h3>Trades that raise your odds</h3><div id="odIdeas"><p class="muted" style="margin:0">Testing your best trade ideas…</p></div></div>'}
-    <div class="box"><h3>Every team</h3><ol class="pr od-list">${rows.map(x=>`<li class="${x.t.me?'me':''}"><span class="pr-n">${esc(x.t.name)}</span><span class="pr-rec num">${x.w%1?x.w.toFixed(1):x.w}-${x.l}</span><span class="od-c"><small>Playoffs</small><b class="num">${opct(x.po)}</b></span><span class="od-c ch"><small>Title</small><b class="num">${opct(x.ch)}</b></span></li>`).join('')}</ol>
-      <p class="note" style="text-align:left">We play out the ${O.left} games left and the ${O.spots}-team playoff bracket ${O.N.toLocaleString()} times, using points so far and each team's roster now.</p></div>`;
+    <section class="lsec"><div class="lhd"><h3>Race to the title</h3></div>${titleRace(rows,x=>`${wl(x)} · playoffs ${opct(x.po)}`)}
+      <p class="note" style="text-align:left">We play out the ${O.left} games left and the ${O.spots}-team playoff bracket ${O.N.toLocaleString()} times, using points so far and each team's roster now.</p></section>`;
   setTimeout(()=>{
     const box=document.getElementById('odIdeas'); if(!box) return;
     const cand=(L.ideas||[]).slice(0,14).map(it=>({it,d:tradeOddsDelta(it.give,it.get,it.team.rid)})).filter(x=>x.d&&x.d.me.ch1-x.d.me.ch0>=.005).sort((a,b)=>(b.d.me.ch1-b.d.me.ch0)-(a.d.me.ch1-a.d.me.ch0)).slice(0,3);
     ODDS_IDEAS=cand.map(x=>x.it);
     box.innerHTML=cand.length?`<ul class="ideas">${cand.map((x,i)=>`<li class="idea"><div class="idea-h"><span>with <b>${esc(x.it.team.name)}</b></span><span class="tag win">Title ${opct(x.d.me.ch0)} → ${opct(x.d.me.ch1)}</span></div>
-      <div class="idea-b"><div><span class="lbl give">You give</span>${x.it.give.map(nameChip).join('')}</div><div><span class="lbl get">You get</span>${x.it.get.map(nameChip).join('')}</div></div>
+      ${dealField(x.it.give,x.it.get)}
       <div class="idea-f"><span>Playoffs ${opct(x.d.me.po0)} → ${opct(x.d.me.po1)}</span><span class="rd-acts"><button class="btn" type="button" data-pitch="o${i}">Write a pitch</button><button class="btn primary" type="button" data-oload="${i}">Open</button></span></div></li>`).join('')}</ul>`
       :`<p class="muted" style="margin:0">None of your fair trade ideas moves your title odds by much right now. Check Find trades for a specific player.</p>`;
   },30);
@@ -4365,7 +4465,7 @@ function renderOdds(el){
 const tradesClosed=()=>{const d=LEAGUE&&+LEAGUE.deadline||0;return d>0&&d<99&&d<=18&&(+LEAGUE.week||1)>d;};
 function deadlineNote(){
   const d=LEAGUE&&+LEAGUE.deadline||0, w=LEAGUE&&+LEAGUE.week||1; if(!d||d>=99||d>18) return '';
-  return w>d?`<p class="dl-note"><b>Trades are closed in your league.</b> The deadline was week ${d}. ${S.mode==='redraft'?'You can still use the ideas here to plan next season.':'Keep these ideas for when trading opens again.'}</p>`
+  return w>d?`<p class="dl-note"><b>Trades closed</b> since week ${d}. ${S.mode==='redraft'?'Ideas for next season.':'Ideas for when it reopens.'}</p>`
     :d-w<=2?`<p class="dl-note soon"><b>Trade deadline: ${d===w?'this week':'week '+d}.</b> ${d===w?'Last chance to make a move.':d-w+' week'+(d-w>1?'s':'')+' left.'}</p>`:'';
 }
 function radarData(){
@@ -4420,19 +4520,32 @@ function mgrProfile(m){
   else if(m.tr>=4) tips.push('They like to deal: open a little in your favor and leave room to meet in the middle.');
   return {lines,tips:tips.slice(0,2)};
 }
-let RADAR_IDEAS=[];
+let RADAR_IDEAS=[], RD_ON=0, RADAR=[];
 function renderRadar(el){
   if(!isPro()){el.innerHTML=`<div class="box"><h3>Opportunity radar</h3><p class="muted" style="margin:0 0 10px">See which managers need exactly what you have: injuries, thin positions and extra players. Plus how each manager trades, and how to pitch them.</p>${proLock('The radar is Pro','Know who needs what you have, before anyone else does.')}</div>`;return;}
   const key=lkey();
   if(!(LCACHE&&LKEY===key)){el.innerHTML=`<div class="box">${fcLoader('Scanning your league…','Checking every roster for holes and extras',null,'league')}</div>`;setTimeout(()=>{leagueData();fpFinish('league','Radar ready',()=>renderLeague());},60);return;}
   const R=radarData(); RADAR_IDEAS=R.map(x=>x.idea);
-  el.innerHTML=`${deadlineNote()}<p class="muted" style="margin:0 0 12px">Managers sorted by how much they need what you have, right now.</p><ul class="rd-list">${R.map((x,i)=>{const pf=mgrProfile(x.m);
-    return `<li class="box rd ${i<3&&x.score>=1?'hot':''}"><div class="rd-h"><b>${esc(x.t.name)}</b>${x.t.rec?`<small>${esc(x.t.rec)}</small>`:''}${i<3&&x.score>=1?'<span class="tag win">Good target</span>':''}</div>
-      ${x.reasons.length?`<ul class="rd-why">${x.reasons.map(r=>`<li class="${r.k}">${esc(r.t)}</li>`).join('')}</ul>`:'<p class="muted" style="margin:6px 0 0">No clear need that you can fill right now.</p>'}
-      ${x.idea?`<div class="idea-b rd-idea"><div><span class="lbl give">You give</span>${x.idea.give.map(nameChip).join('')}</div><div><span class="lbl get">You get</span>${x.idea.get.map(nameChip).join('')}</div></div>
-        <div class="rd-acts"><button class="btn" type="button" data-pitch="r${i}">Write a pitch</button><button class="btn primary" type="button" data-rload="${i}">Open in Trade builder</button></div>`:x.reasons.length?'<p class="muted" style="margin:6px 0 0">No fair trade fits this need right now.</p>':''}
-      <details class="rd-prof"><summary>How they trade</summary><ul>${pf.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${pf.tips.length?`<p><b>How to pitch them:</b> ${esc(pf.tips.join(' '))}</p>`:''}</details></li>`;}).join('')}</ul>
+  RADAR=R; if(RD_ON>=R.length) RD_ON=0;
+  // the more a team needs what you have, the closer it stands to you
+  // each team takes the free place around its ring that is farthest from the others, so no name covers another
+  const spots=[]; R.forEach((_,i)=>{const q=40.5*Math.sqrt(.2+.8*(i+.35)/R.length); let best=null;
+    for(let k=0;k<72;k++){const g=(k*5-60)*Math.PI/180, x=50+q*Math.cos(g), y=50+q*Math.sin(g); let c=0, near=1e3;
+      [[50,50.5],...spots].forEach(p=>{const w=22.5-Math.abs(x-p[0]),h=18.5-Math.abs(y-p[1]);if(w>0&&h>0)c+=w*h;near=Math.min(near,Math.hypot((x-p[0])*.82,y-p[1]));});
+      const sc=c*10-Math.min(near,26); if(!best||sc<best[2]-1e-6)best=[x,y,sc];}
+    spots.push(best);});
+  const at=i=>`left:${spots[i][0].toFixed(1)}%;top:${spots[i][1].toFixed(1)}%`;
+  const ini=n=>{const w=String(n).replace(/[^\p{L}\p{N} ]/gu,'').split(/\s+/).filter(Boolean);return ((w[0]||'?')[0]+(w[1]?w[1][0]:(w[0]||'')[1]||'')).toUpperCase();};
+  el.innerHTML=`${deadlineNote()}<div class="rdw"><div><div class="rdr" role="group" aria-label="Teams by how much they need what you have"><div class="swc" aria-hidden="true"><div class="sw"></div></div><span class="me" role="img" aria-label="You"><svg viewBox="-54 -54 108 108" aria-hidden="true">${BALL}</svg></span>${R.map((x,i)=>`<button type="button" class="rdt${i<3&&x.score>=1?' hot':x.reasons.length?'':' none'}${i===RD_ON?' on':''}" style="${at(i)}" data-rdt="${i}" aria-pressed="${i===RD_ON}" aria-label="${esc(x.t.name)}${i<3&&x.score>=1?', good target':''}"><i>${esc(ini(x.t.name))}</i><span>${esc(x.t.name)}</span></button>`).join('')}</div>
+    <p class="rdk"><span><i></i>Good target</span><span>Closer to you = needs you more</span></p></div><div id="rdOne">${radarOne()}</div></div>
     <p class="note" style="text-align:left">Needs come from each roster compared with the rest of the league, plus starters who are hurt. Trading style comes from every move in your league this season.</p>`;
+}
+function radarOne(){
+  const i=RD_ON, x=RADAR[i]; if(!x) return ''; const pf=mgrProfile(x.m), hot=i<3&&x.score>=1, ar=(d,p)=>`<button type="button" data-rdt="${(i+d+RADAR.length)%RADAR.length}" aria-label="${d>0?'Next':'Previous'} team"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg></button>`;
+  return `<div class="box rd rd1 ${hot?'hot':''}"><div class="rd1-h">${ar(-1,'M15 6l-6 6 6 6')}<div><b>${esc(x.t.name)}</b><small>${[x.t.rec?esc(x.t.rec):'',`#${i+1} of ${RADAR.length}`].filter(Boolean).join(' · ')}${hot?' <span class="tag win" style="margin-left:4px">Good target</span>':''}</small></div>${ar(1,'M9 6l6 6-6 6')}</div>
+      ${x.reasons.length?`<ul class="rd-why">${x.reasons.map(r=>`<li class="${r.k}">${esc(r.t)}</li>`).join('')}</ul>`:'<p class="muted" style="margin:0">No clear need that you can fill right now.</p>'}
+      ${x.idea?`${dealField(x.idea.give,x.idea.get)}<div class="rd-acts"><button class="btn" type="button" data-pitch="r${i}">Write a pitch</button><button class="btn primary" type="button" data-rload="${i}">Open trade</button></div>`:x.reasons.length?'<p class="muted" style="margin:0">No fair trade fits this need right now.</p>':''}
+      <details class="rd-prof"><summary>How they trade</summary><ul>${pf.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${pf.tips.length?`<p><b>How to pitch them:</b> ${esc(pf.tips.join(' '))}</p>`:''}</details></div>`;
 }
 
 /* ---------- pitch (Pro): a ready message to the other manager on why the trade helps him ---------- */
@@ -5234,7 +5347,7 @@ function switchLeague(i){
   const l=LEAGUES[i]; if(!l||l===LEAGUE) return;
   LEAGUE=l; try{localStorage.setItem('faircatch-league',String(l.id))}catch(e){}
   S={...LEAGUE.s}; const me=LEAGUE.teams.find(x=>x.rid===LEAGUE.me); ROSTER=me?idsOf(me.p):[];
-  TL={A:[],B:[],example:false}; SIM=null; LCACHE=null; IDEA_POS='ANY'; IDEA_TEAM='ANY'; IDEA_LIMIT=4; PARTNER=null; FT_ID=null; FT_Q=''; FT_KEY=''; OFF_CACHE=null;
+  TL={A:[],B:[],example:false}; SIM=null; LCACHE=null; IDEA_POS='ANY'; IDEA_TEAM='ANY'; IDEA_LIMIT=6; PARTNER=null; FT_ID=null; FT_Q=''; FT_KEY=''; OFF_CACHE=null;
   loadUntouch(); rebuildPool(); renderSettings();
 }
 function ocrLoad(){
@@ -5408,8 +5521,10 @@ document.addEventListener('click',e=>{
   const tb=t.closest('[data-tab]'); if(tb){tab=tb.dataset.tab;render();return;}
   const mt=t.closest('[data-mtab]'); if(mt){if(mt.dataset.mtab==='league'&&mtab==='league'&&isPhone()&&LSUB!=='home'){CN.open=false;setLeagueSub('home');return;}setMain(mt.dataset.mtab);if(isPhone())window.scrollTo(0,0);return;}
   if(t.closest('[data-lgmenu]')){LGMENU=!LGMENU;renderLeague();return;}
-  const ip=t.closest('[data-ipos]'); if(ip){IDEA_POS=ip.dataset.ipos;IDEA_LIMIT=4;renderLeague();return;}
-  const im=t.closest('[data-imore]'); if(im){IDEA_LIMIT+=6;renderLeague();return;}
+  const ip=t.closest('[data-ipos]'); if(ip){IDEA_POS=ip.dataset.ipos;IDEA_LIMIT=6;renderLeague();return;}
+  const akp=t.closest('[data-akp]'); if(akp){const id=+akp.dataset.akp;AK.id=AK.id===id?null:id;document.querySelectorAll('#akRow .star').forEach(b=>{const on=+b.dataset.akp===AK.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const k=b.querySelector('.ck');if(k&&!on)k.remove();if(on&&!k)b.insertAdjacentHTML('beforeend',CK);});const l=document.getElementById('akTL');if(l)l.hidden=AK.id==null;if(AK.id==null){const o=document.getElementById('akOut');if(o)o.innerHTML='';}else askRefresh();return;}
+  const rdt=t.closest('[data-rdt]'); if(rdt){RD_ON=+rdt.dataset.rdt;document.querySelectorAll('.rdt').forEach((b,i)=>{b.classList.toggle('on',i===RD_ON);b.setAttribute('aria-pressed',i===RD_ON);});const o=document.getElementById('rdOne');if(o){const f=o.contains(rdt)?rdt.getAttribute('aria-label'):'';o.innerHTML=radarOne();if(f){const b=o.querySelector(`[aria-label="${f}"]`);if(b)b.focus({preventScroll:true});}}return;}
+  const im=t.closest('[data-imore]'); if(im){const x=document.getElementById('deals'),l=x?x.scrollLeft:0;IDEA_LIMIT+=6;renderLeague();const y=document.getElementById('deals');if(y)y.scrollLeft=l;return;}
   if(t.closest('[data-proclose]')){closePro();return;}
   if(accClick(t,e)) return;
   {const pp=t.closest('[data-proplan]'); if(pp){proPick(pp.dataset.proplan);return;}}
@@ -5437,10 +5552,10 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-yfind]')){yFind();return;}
   if(t.closest('[data-yout]')){YT.set(null);CN.yleagues=null;CN.yerr='';renderLeague();return;}
   const cnr=t.closest('[data-cnrm]'); if(cnr){if(!fcHoldOk(cnr,e))return;cnRemove(cnr.dataset.cnrm);return;}
-  const lgb=t.closest('[data-lg]'); if(lgb){LGMENU=false;if(CN.open){CN.open=false;if(LEAGUES[+lgb.dataset.lg]===LEAGUE){renderLeague();return;}}const l=LEAGUES[+lgb.dataset.lg];if(l&&l!==LEAGUE){LEAGUE=l;try{localStorage.setItem('faircatch-league',String(l.id))}catch(e){}S={...LEAGUE.s};const me=LEAGUE.teams.find(x=>x.rid===LEAGUE.me);ROSTER=me?idsOf(me.p):[];if(inLeagueCtx()){T={A:[],B:[],example:false};}TL={A:[],B:[],example:false};SIM=null;LCACHE=null;MGR=null;IDEA_POS='ANY';IDEA_TEAM='ANY';IDEA_LIMIT=4;PARTNER=null;FT_ID=null;FT_Q='';FT_KEY='';loadUntouch();fullRender();}return;}
+  const lgb=t.closest('[data-lg]'); if(lgb){LGMENU=false;if(CN.open){CN.open=false;if(LEAGUES[+lgb.dataset.lg]===LEAGUE){renderLeague();return;}}const l=LEAGUES[+lgb.dataset.lg];if(l&&l!==LEAGUE){LEAGUE=l;try{localStorage.setItem('faircatch-league',String(l.id))}catch(e){}S={...LEAGUE.s};const me=LEAGUE.teams.find(x=>x.rid===LEAGUE.me);ROSTER=me?idsOf(me.p):[];if(inLeagueCtx()){T={A:[],B:[],example:false};}TL={A:[],B:[],example:false};SIM=null;LCACHE=null;MGR=null;IDEA_POS='ANY';IDEA_TEAM='ANY';IDEA_LIMIT=6;PARTNER=null;FT_ID=null;FT_Q='';FT_KEY='';loadUntouch();fullRender();}return;}
   const ld=t.closest('[data-load]'); if(ld){const it=LIDEAS[+ld.dataset.load];if(it) loadTrade(it);return;}
-  const ss=t.closest('[data-shsel]'); if(ss){const id=+ss.dataset.shsel;SH_SEL.has(id)?SH_SEL.delete(id):SH_SEL.add(id);SH_RUN=false;SH_LIMIT=4;const b=document.getElementById('shopBox');if(b){b.outerHTML=shopBox();}return;}
-  const sw=t.closest('[data-shwant]'); if(sw){const id=+sw.dataset.shwant;SH_WANT.has(id)?SH_WANT.delete(id):SH_WANT.add(id);SH_RUN=false;SH_LIMIT=4;const b=document.getElementById('shopBox');if(b){b.outerHTML=shopBox();}return;}
+  const ss=t.closest('[data-shsel]'); if(ss){const id=+ss.dataset.shsel;SH_SEL.has(id)?SH_SEL.delete(id):SH_SEL.add(id);SH_RUN=false;SH_LIMIT=4;shopRedraw();return;}
+  const sw=t.closest('[data-shwant]'); if(sw){const id=+sw.dataset.shwant;SH_WANT.has(id)?SH_WANT.delete(id):SH_WANT.add(id);SH_RUN=false;SH_LIMIT=4;shopRedraw();return;}
   if(t.closest('[data-shclear]')){SH_SEL.clear();SH_WANT.clear();SH_RUN=false;const b=document.getElementById('shopBox');if(b)b.outerHTML=shopBox();return;}
   if(t.closest('[data-shgo]')){if(!isPro()){const f=freeUse('finder');if(!f.left){SH_RUN=false;const o=document.getElementById('shOut');if(o)o.innerHTML=proLock("You've used today's 3 free searches",'Pro finds unlimited fair trades with every team, all season.');return;}f.take();}SH_RUN=true;SH_LIMIT=4;renderShop();return;}
   if(t.closest('[data-shmore]')){SH_LIMIT+=4;renderShop();return;}
@@ -5489,7 +5604,7 @@ document.addEventListener('click',e=>{
   if(ac&&ac.dataset.act==='settings'){const s=document.getElementById('settings');s.hidden=!s.hidden;renderSettings();return;}
   if(ac&&ac.dataset.act==='roster'){openPicker('R');return;}
 });
-document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-cndemo]')){setDemo(e.target.checked);return;}if(e.target.id==='shTeam'){SH_TEAM=+e.target.value;const b=document.getElementById('shopBox');if(b)b.outerHTML=shopBox();return;}if(e.target.id==='ideaTeam'){IDEA_TEAM=e.target.value;IDEA_LIMIT=4;renderLeague();}if(e.target.id==='partnerSel'){const v=e.target.value;PARTNER=v?+v:null;if(PARTNER!=null){const ok=sidePool('A');T.A=T.A.filter(id=>ok.has(id));}render();toast(PARTNER!=null?'Trading with '+theirName():'No team picked');}});
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[data-cndemo]')){setDemo(e.target.checked);return;}if(e.target.id==='shTeam'){SH_TEAM=+e.target.value;const b=document.getElementById('shopBox');if(b)b.outerHTML=shopBox();return;}if(e.target.id==='ideaTeam'){IDEA_TEAM=e.target.value;IDEA_LIMIT=6;renderLeague();}if(e.target.id==='partnerSel'){const v=e.target.value;PARTNER=v?+v:null;if(PARTNER!=null){const ok=sidePool('A');T.A=T.A.filter(id=>ok.has(id));}render();toast(PARTNER!=null?'Trading with '+theirName():'No team picked');}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='cnUser'){e.preventDefault();cnFind();}if(e.key==='Enter'&&e.target&&e.target.id==='proKey'){e.preventDefault();proActivate(e.target.value);}if(e.key==='Escape')closePro();});
 document.addEventListener('input',e=>{if(e.target.id==='cnUser')CN.q=e.target.value;if(e.target.id==='pickSearch') renderPickList();if(e.target.id==='ftSearch'){FT_Q=e.target.value;FT_ID=null;renderFinder();}if(e.target.id==='scSearch'){SC_Q=e.target.value;const s=document.getElementById('scSug');if(s)s.innerHTML=scoutSug();}if(e.target.id==='hSearch') renderHelperList();if(e.target.id==='chartSearch'){chartLimit=120;renderChart();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PP!=null){closePlayer();return;}if(e.key==='Escape'&&!document.getElementById('hsheet').hidden){closeHelper();return;}if(e.key==='Escape'&&pickSide) closePicker();});
@@ -6229,7 +6344,7 @@ function useLeague(l){
   LEAGUE=l||null; try{if(l)localStorage.setItem('faircatch-league',String(l.id));}catch(e){}
   if(LEAGUE){S={...LEAGUE.s};const me=LEAGUE.teams.find(x=>x.rid===LEAGUE.me);ROSTER=me?idsOf(me.p):[];}else ROSTER=[];
   if(inLeagueCtx()){T={A:[],B:[],example:false};}
-  TL={A:[],B:[],example:false};SIM=null;LCACHE=null;MGR=null;IDEA_POS='ANY';IDEA_TEAM='ANY';IDEA_LIMIT=4;PARTNER=null;FT_ID=null;FT_Q='';FT_KEY='';OCR_IDX=null;
+  TL={A:[],B:[],example:false};SIM=null;LCACHE=null;MGR=null;IDEA_POS='ANY';IDEA_TEAM='ANY';IDEA_LIMIT=6;PARTNER=null;FT_ID=null;FT_Q='';FT_KEY='';OCR_IDX=null;
   loadUntouch();fullRender();
 }
 function setDemo(on){
