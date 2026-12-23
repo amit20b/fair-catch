@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pMKdRAWU7NNtZoLFQLAVPLDM9QTyHpItzZZCSlAJEK0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9CGIWnQHUfxV7++mMQr/MfbPXn4WChG5h8u2S95fSJw=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -214,6 +214,13 @@ h2{font:400 30px/1 var(--fd);letter-spacing:.02em;margin:0;text-transform:upperc
 .stars>div{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:7px 16px 2px;scrollbar-width:none}.stars>div::-webkit-scrollbar{display:none}
 .star{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;line-height:1.2;font-weight:700}.star b{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.star:active .av{transform:scale(.93)}
 @media (min-width:600px){.stars>div{margin:0;padding-inline:0}}
+.bln{margin:12px auto 0;max-width:560px;--bc:#5FE3F0}.bln h3{margin:0 0 8px;font:700 13.5px/1.2 var(--f);color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}.bln h3 svg,.bln h3 b{flex:none;color:var(--bc)}.bln h3 span{min-width:0;overflow:hidden;text-overflow:ellipsis}.bx .av+.av,.bx .bx-k+.av,.bx .av+.bx-k{margin-left:-4px}
+.bln>div{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:7px 16px 2px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:16px}.bln>div::-webkit-scrollbar{display:none}
+.bx{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:10px;min-height:58px;max-width:290px;padding:6px 14px 6px 8px;border:1.5px solid #1F6B7A;border-radius:14px;background:#0E2838;color:var(--ink);text-align:left}
+.bx:active{transform:scale(.97)}.bx .av{flex:none;width:42px;height:42px}.bx-t{min-width:0;display:block}.bx-t b{display:block;font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bx-t small{display:block;margin-top:2px;font-size:12.5px;line-height:1.25;color:#C3CCEA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx-t i{font-style:normal;font-weight:700}.bx-t .ok{color:var(--bc)}.bx-t .no{color:var(--even)}
+.bx-k{flex:none;display:grid;place-items:center;width:36px;height:42px;border-radius:9px;background:#F3F6FF;color:#0B1124;font:400 18px/1 var(--fd,"Bebas Neue"),"Bebas Neue",sans-serif}
+@media (min-width:601px){.bln>div{margin:0;padding-inline:0}}
 .ct-x .acts{padding:12px 0 0;max-width:560px;margin:0 auto}.ct-x .starts{max-width:560px;margin:12px auto 0}.ct-x .start{min-height:0;padding:12px 14px}
 
 /* search, pills */
@@ -891,6 +898,7 @@ function ttExplain(t,A,B){
   gi.concat(ge).filter(function(p){return p.i}).forEach(function(p){L.push(['wa',p.n+' is listed '+p.i+'. His value counts the games he is expected to miss.'])});
   if(S.gpk.length||S.tpk.length)L.push(['','Draft picks are priced against our dynasty values: an early 1st is worth about the 24th best player.']);
   var rec=cls==='win'?['Accept','v-win','You get more value.']:cls==='even'?['Fair','v-even','Fine to accept if it fits your team.']:['Ask for more','v-lose','Ask them to add a player before you accept.'];
+  if(cls==='lose'){var bx=balance(A,B),bp=bx&&bx.list.filter(function(x){return x.p&&x.d<.1&&!x.two})[0];if(bp)rec[2]='Ask them to add a player like '+bp.p.n+' before you accept.'}
   return '<div class="tt-rec"><b class="'+rec[1]+'">'+rec[0]+'</b><span>'+rec[2]+'</span></div><ul class="tt-ex">'+L.map(function(x){return '<li class="'+x[0]+'"><i></i><span>'+esc(x[1])+'</span></li>'}).join('')+'</ul>'+
     '<p class="tt-note">Values run 0 to 10,000 from this season\'s stats for your settings ('+esc(fmtLabel())+').</p>';
 }
@@ -900,6 +908,49 @@ function ttHtml(A,B){var t=tradeScore(B,A);
     (TT==='similar'?ttSimilar(t,A,B):TT==='explain'?ttExplain(t,A,B):ttImpact())+'</div>';
 }
 function ttBind(A,B){$$('#tt [data-ttab]').forEach(function(b){b.onclick=function(){if(TT===b.dataset.ttab)return;TT=b.dataset.ttab;buzz(8);$('#tt').innerHTML=ttHtml(A,B);ttBind(A,B)}})}
+// Balance: who the side that comes out ahead could add to make the trade fair. In a league only players of that team, and among
+// those that make it fair, first the ones the other team would really use and this one can spare
+function balance(A,B){
+  var t=tradeScore(B,A);if(!A.length||!B.length||Math.abs(t.d)<0.1)return null;
+  var key=t.d<0?'get':'give', lg=S.league, me=lg&&myRoster(), th=lg&&rosterOf(S.opp), from=key==='get'?th:me, to=key==='get'?me:th;
+  if(lg&&!from)return null;
+  var used=S.give.concat(S.get), P=function(id){return IDX[id]}, ok=function(p){return p&&used.indexOf(p.id)<0&&val(p)>0&&!(p.i&&/Out|IR|Sus/.test(p.i))};
+  var out=(from?from.players.map(P):VAL.rank).filter(ok).map(function(p){return {p:p,v:val(p)}});
+  if(S.type==='dyn')[2027,2028].forEach(function(y){['1E','1M','1L','2M'].forEach(function(k){var pk={yr:y,slot:k};out.push({pk:pk,v:pickVal(pk)})})});
+  out.forEach(function(x){var d=tradeScore(key==='get'?B.concat(x.v):B,key==='give'?A.concat(x.v):A).d;x.d=Math.abs(d);x.over=d*t.d<0;x.fit=0});
+  out=out.filter(function(x){return x.d<Math.abs(t.d)-.005});if(!out.length)return null;
+  var fitOf=function(){return 0};
+  if(from&&to){ // both rosters as they would be after the trade; what they add there, less what they leave here
+    var fg=key==='get'?S.get:S.give, tg=key==='get'?S.give:S.get, cat=S.fmt==='cat';
+    var F=from.players.filter(function(id){return fg.indexOf(id)<0}).concat(tg).map(P).filter(Boolean), G=to.players.filter(function(id){return tg.indexOf(id)<0}).concat(fg).map(P).filter(Boolean);
+    var foe=cat?lg.rosters.filter(function(q){return q!==from&&q!==to}).map(function(q){return catLine(q.players.map(P).filter(Boolean))}):null;
+    var pow=function(ps){return cat?catWins(catLine(ps),foe):lineupPts(ps)/8}, f0=pow(F), g0=pow(G);
+    var strong=function(p){return cat?val(p):p.lv*(p.eg||0)}, spot=function(ps,p){return ps.filter(function(q){return q!==p&&strong(q)>strong(p)}).length};
+    if(!(S.type==='dyn'&&S.strat==='reb'))fitOf=function(ps){return Math.max(-1,Math.min(1,pow(G.concat(ps))-g0+pow(F.filter(function(q){return ps.indexOf(q)<0}))-f0))};
+    out.forEach(function(x){if(!x.p)return;x.fit=fitOf([x.p]);
+      var st=spot(G,x.p)<S.starters, bn=spot(F,x.p)>=S.starters;
+      x.why=st&&bn?(key==='get'?'on their bench, starts for you':'on your bench, starts for them'):bn?(key==='get'?'on their bench':'on your bench'):st?(key==='get'?'starts for you':'starts for them'):''});
+  }
+  // the ones that land close to even first; within those the better fit, then the closer one
+  var fair=function(x){return x.d<.05?0:x.d<.1?1:2}, by=function(a,b){return fair(a)-fair(b)||(fair(a)===2?a.d-b.d:(a.d-.06*a.fit)-(b.d-.06*b.fit))};
+  out.sort(by);var pk=0, good=out.filter(function(x){return x.d<.1&&(!x.pk||++pk<=2)});
+  if(good.length)return {key:key,list:good.slice(0,6)};
+  // no single player closes the gap: try two of that team together
+  var two=[], one=out.filter(function(x){return !x.over}), c=one.slice(0,14);
+  for(var i=0;i<c.length;i++)for(var j=i+1;j<c.length;j++){var x=c[i],y=c[j];if(x.pk&&y.pk)continue;
+    var d=tradeScore(key==='get'?B.concat(x.v,y.v):B,key==='give'?A.concat(x.v,y.v):A).d;if(Math.abs(d)<.1)two.push({two:[x,y],v:x.v+y.v,d:Math.abs(d),fit:fitOf([x,y].map(function(q){return q.p}).filter(Boolean))})}
+  two.sort(by);var seen={};two=two.filter(function(x){return x.two.every(function(q){var k=q.p?q.p.id:q.pk.yr+q.pk.slot;return (seen[k]=(seen[k]||0)+1)<=2})}).slice(0,4);
+  return {key:key,list:two.length?two:out.slice(0,3),two:!!two.length,far:!two.length};
+}
+function balRow(A,B){
+  var b=balance(A,B);if(!b)return '';var lg=S.league, r=lg&&rosterOf(S.opp), who=b.key==='give'?'you add':r?esc(r.team)+' adds':'they add';
+  var nm=function(x){return x.p?x.p.n:x.pk.yr+' '+(x.pk.slot[0]==='1'?'1st':'2nd')}, face=function(x){return x.p?avatar(x.p):'<span class="bx-k">'+(x.pk.slot[0]==='1'?'1st':'2nd')+'</span>'}, code=function(x){return x.p?x.p.id:'p'+x.pk.yr+x.pk.slot};
+  return '<div class="bln"><h3>'+SPARK+'<b>Balance it</b><span>· '+who+(b.two?' two players':' one of these')+(b.far?' to start':'')+'</span></h3><div>'+b.list.map(function(x){
+    var ok=x.d<.1, pc=ok?Math.floor(x.d*100):Math.ceil(x.d*100), res=ok?(pc?pc+'% apart':'Dead even'):'Still '+pc+'% apart', L=x.two||[x], name=x.two?L.map(function(q){return q.p?shortName(q.p.n,12):nm(q)}).join(' + '):nm(x);
+    var more=x.two?'':x.pk?({E:'early',M:'mid',L:'late'})[x.pk.slot[1]]+' pick':x.why||num(x.v);
+    return '<button class="bx" data-bal="'+b.key+'|'+L.map(code).join('|')+'" aria-label="Add '+esc(name)+', '+res+'">'+L.map(face).join('')+'<span class="bx-t"><b>'+esc(name)+'</b><small><i class="'+(ok?'ok':'no')+'">'+res+'</i>'+(more?' · '+more:'')+'</small></span></button>'}).join('')+'</div></div>';
+}
+var SPARK='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z"/></svg>';
 // the court gets as much height as leaves the row of good players in full above the bottom bar when the page opens
 var FIT={};
 function fitCourt(again){
@@ -924,7 +975,7 @@ function renderTrade(){
   if(lg){var me=myRoster();opp='<label class="with"><span>Trading with</span><select id="oppSel">'+lg.rosters.filter(function(r){return !me||r.roster_id!==me.roster_id}).map(function(r){return '<option value="'+r.roster_id+'"'+(r.roster_id===S.opp?' selected':'')+'>'+esc(r.team)+'</option>'}).join('')+'</select>'+ICON.chev+'</label>'}
   $('#app').innerHTML=opp+'<div class="ct-x v-'+cls+'">'+head+'<div class="court">'+sideBlock('give','gpk','They receive','c-give',cls==='win')+
     '<div class="ct-m"><span class="ct-c" aria-hidden="true"><svg id="ball" viewBox="-54 -54 108 108" data-to="'+by+'" style="transform:translateY(calc('+PREV.y+'px*var(--k,1)))"><g transform="rotate(-18)"><circle r="48" fill="currentColor"/><path d="M-48 0H48M0-48V48M32.5 -35A45 45 0 0 0 32.5 35M-32.5 -35A45 45 0 0 1 -32.5 35" stroke="#070B1A" stroke-width="5.5" fill="none"/></g></svg></span></div>'+
-    sideBlock('get','tpk','I receive','c-get',cls==='lose')+'</div>'+starsRow(A,B)+
+    sideBlock('get','tpk','I receive','c-get',cls==='lose')+'</div>'+starsRow(A,B)+balRow(A,B)+
     (empty?'':'<div class="acts"><button class="act" id="clr">'+ICON.trash+'Clear</button><button class="act" id="swp">'+ICON.swap+'Swap</button><button class="act" id="shr"><span class="lab">'+ICON.share+'Share</span><span class="ok">'+ICON.check+'Copied</span></button></div>')+
     (empty?'<div class="starts"><button class="start" id="ex"><b>Try an example</b><span>See a full verdict in one tap</span></button><button class="start" id="goLg"><b>Trades in my league</b><span>'+(S.league?'Fair offers from every team':'Connect it to trade from real rosters')+'</span></button></div>':'')+'</div>'+
     (!empty&&A.length&&B.length?'<p class="fine">Within 10% counts as fair. Values show what a player adds over a free agent, so they add up.'+consNote(A,B)+'</p>':'')+
@@ -1815,11 +1866,12 @@ function closeSheet(){$('#sheet').hidden=true;$('#scrim').hidden=true;document.b
 $('#scrim').onclick=closeSheet;
 (function(){var y0=null,sh=$('#sheet');sh.addEventListener('touchstart',function(e){y0=sh.scrollTop<=0?e.touches[0].clientY:null},{passive:true});sh.addEventListener('touchend',function(e){if(y0!=null&&e.changedTouches[0].clientY-y0>70)closeSheet();y0=null},{passive:true})})();
 document.addEventListener('click',function(e){
-  var t=e.target.closest('[data-add],[data-rm],[data-rmp],[data-p],[data-pick],[data-tab],[data-lt],[data-idea]');if(!t)return;
+  var t=e.target.closest('[data-add],[data-bal],[data-rm],[data-rmp],[data-p],[data-pick],[data-tab],[data-lt],[data-idea]');if(!t)return;
   if(t.dataset.idea){var I=IDEAS[+t.dataset.idea];if(!I)return;S.opp=I.rid;S.give=I.give.map(function(p){return p.id});S.get=I.get.map(function(p){return p.id});S.gpk=[];S.tpk=[];JUST=S.get[0];buzz();S.tab='trade';render();window.scrollTo(0,0);return}
   if(t.dataset.tab){S.tab=t.dataset.tab;closeSheet();render();window.scrollTo(0,0);return}
   if(t.dataset.lt){LT=t.dataset.lt;renderLeague();return}
   if(t.dataset.pick){openPicker(t.dataset.pick);return}
+  if(t.dataset.bal){var q=t.dataset.bal.split('|'), side=q.shift();q.forEach(function(c){var m=/^p(\d{4})([12][EML])$/.exec(c);if(m)S[side==='give'?'gpk':'tpk'].push({yr:+m[1],slot:m[2]});else if(S[side].indexOf(c)<0){S[side].push(c);JUST=c}});buzz();renderTrade();return}
   if(t.dataset.add){var a=t.dataset.add.split('|');if(S[a[0]].indexOf(a[1])<0)S[a[0]].push(a[1]);JUST=a[1];buzz();closeSheet();renderTrade();return}
   if(t.dataset.rm){var r=t.dataset.rm.split('|'),card=t.closest('.pc,.sp');if(card&&!RM){card.classList.add('out');setTimeout(function(){S[r[0]]=S[r[0]].filter(function(x){return x!==r[1]});renderTrade()},170)}else{S[r[0]]=S[r[0]].filter(function(x){return x!==r[1]});renderTrade()}return}
   if(t.dataset.rmp){var q=t.dataset.rmp.split('|');S[q[0]].splice(+q[1],1);renderTrade();return}
