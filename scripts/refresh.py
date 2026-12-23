@@ -64,7 +64,7 @@ def rate(wd, season):
     import run
     for n in ("games.csv", "w%d.csv" % season, "rw%d.csv" % season):
         if not os.path.exists(os.path.join(wd, n)): return None, "no " + n
-    o = run.values(wd, season)
+    db = run.load(wd, season); o = run.values(wd, season, db=db); o["db"] = db
     if len(o["players"]) < 400: return None, "only %d players" % len(o["players"])
     return o, ""
 try: eng, why = rate(wd, 2026)
@@ -76,7 +76,7 @@ if eng:
     for q in sorted(eng["players"], key=lambda q: -max(q["v"])):          # two players with one name: the better one is ours
         k = norm(q["n"]); k = ALIAS.get(k, k)
         best.setdefault((k, q["p"]), q); best.setdefault((k, None), q)
-    used, unknown = set(), []
+    used, unknown = set(), []; gsid = {}                     # gsid: the league's player id -> ours
     for p in data["players"]:
         for k in ("f1", "f2", "m", "m1", "x", "e1", "xr", "xd", "xs", "dr"): p.pop(k, None)      # fields of the old market and expert blend
         if p["p"] not in SKILL: continue
@@ -84,7 +84,7 @@ if eng:
         if not q or q["id"] in used:
             if max(p.get(x, 0) for x in ("r1", "r2", "d1", "d2")) > 300: unknown.append(p["n"])
             p["r1"] = p["r2"] = p["d1"] = p["d2"] = 0; continue
-        used.add(q["id"]); p["r1"], p["r2"], p["d1"], p["d2"] = q["v"]
+        used.add(q["id"]); gsid[q["id"]] = p["id"]; p["r1"], p["r2"], p["d1"], p["d2"] = q["v"]
         if q["a"] == q["a"]: p["a"] = round(q["a"], 1)
         if q["dr"]: p["dr"] = q["dr"]                         # his place at his position on draft day, for the player card
         # out for the season: on injured reserve with too few weeks left to come back (a player on reserve misses four games
@@ -97,7 +97,7 @@ if eng:
         if q["id"] in used or max(q["v"]) < 150: continue
         nid = max(x["id"] for x in data["players"]) + 1
         if 1000 <= nid < 2000: nid = 2000                     # ids 1000-1999 belong to rookie picks
-        v = q["v"]; data["players"].append(dict(n=q["n"], p=q["p"], t=q["t"] or "FA", a=round(q["a"], 1) if q["a"] == q["a"] else None, d1=v[2], d2=v[3], r1=v[0], r2=v[1], id=nid)); fresh.append(q["n"])
+        v = q["v"]; data["players"].append(dict(n=q["n"], p=q["p"], t=q["t"] or "FA", a=round(q["a"], 1) if q["a"] == q["a"] else None, d1=v[2], d2=v[3], r1=v[0], r2=v[1], id=nid)); gsid[q["id"]] = nid; fresh.append(q["n"])
     byn = {p["n"]: p for p in data["picks"]}; nid = max(p["id"] for p in data["picks"]) + 1
     for nm, (v1, v2) in eng["picks"].items():
         if nm not in byn: byn[nm] = dict(n=nm, p="PICK", d1=0, d2=0, r1=0, r2=0, id=nid); data["picks"].append(byn[nm]); nid += 1
@@ -246,13 +246,13 @@ if os.path.exists(gp):
         if r["season"] in ("2025", "2026") and r["game_type"] == "REG" and r["home_score"] not in ("", "NA"):
             w = (r["season"], int(r["week"]))
             scores[(w, r["home_team"])] = int(r["away_score"]); scores[(w, r["away_team"])] = int(r["home_score"])   # points allowed
-nk = nd = 0
+nk = nd = 0; khist, dhist = {}, {}                           # id -> [team, [(season, week, points)]], for this week's projections
 for season, fname in (("2026", "w2026.csv"), ("2025", "w2025.csv")):
     for r in csv.DictReader(open(os.path.join(wd, fname), encoding="utf-8")):
         if r["season_type"] != "REG" or r["position"] != "K": continue
         i = kid.get(norm(r["player_display_name"]))
         if not i: continue
-        pts = kpts(r); e = P.setdefault(str(i), {})
+        pts = kpts(r); e = P.setdefault(str(i), {}); khist.setdefault(i, [KFIX.get(r["team"], r["team"]), []])[1].append((int(season), int(r["week"]), pts))
         if season == "2026":
             e.setdefault("g", []).append([int(r["week"]), r["opponent_team"], pts, 0, I(r["fg_made"]), I(r["fg_att"]), I(r["pat_made"]), I(r["pat_att"]), I(r["fg_long"]), 0, 0, 0, 0, 0, 0]); nk += 1
         else: e.setdefault("h", []).append([pts, 0])
@@ -268,7 +268,7 @@ for season in ("2026", "2025"):
         sk, it, fr = N(r["def_sacks"]), I(r["def_interceptions"]), I(r["fumble_recovery_opp"])
         td = I(r["def_tds"]) + I(r["special_teams_tds"]); sf = I(r["def_safeties"]); bl = I(r["def_fg_blocks"]) + I(r["def_punt_blocks"])
         pts = round(sk + 2 * it + 2 * fr + 6 * td + 2 * sf + 2 * bl + pa_pts(pa), 1)
-        e = P.setdefault(str(i), {})
+        e = P.setdefault(str(i), {}); dhist.setdefault(i, [r["team"], []])[1].append((int(season), wk, pts))
         if season == "2026":
             e.setdefault("g", []).append([wk, r["opponent_team"], pts, 0, round(sk, 1), it, fr, td, sf, pa, bl, 0, 0, 0, 0]); nd += 1
         else: e.setdefault("h", []).append([pts, 0])
@@ -277,6 +277,23 @@ for i in list(kid.values()) + list(did.values()):
     if e and "g" in e: e["g"].sort()
     if e and "h" in e: e["h"] = e["h"][-17:]
 report.append("kickers/defenses: %d kicker games, %d defense games this season" % (nk, nd))
+
+# ---------- points each player should score this week (scripts/engine/weekly.py) ----------
+W = (stats.get("sched") or {}).get("week"); ip = os.path.join(wd, "inj2026.csv")
+if W and eng:
+    try:
+        import weekly
+        wm = json.load(open(os.path.join(weekly.HERE, "weekly.json"), encoding="utf-8")); n = 0
+        prac = {}
+        if os.path.exists(ip): prac = {r["gsis_id"]: (r.get("practice_status") or " ")[0] for r in csv.DictReader(open(ip, encoding="utf-8")) if r["week"] == str(W)}
+        for g, (pts, rec, ch) in weekly.project(eng["db"], gp, 2026, W, wm, prac).items():
+            if g in gsid and pts >= .5: P.setdefault(str(gsid[g]), {})["pj"] = [round(pts, 1), round(rec, 1), round(ch, 2)]; n += 1
+        sc = weekly.sched(gp, (2025, 2026))
+        for kind, hist in (("K", khist), ("DST", dhist)):
+            for i, pts in weekly.kick_def(wm, kind, sc, 2026, W, hist).items(): P.setdefault(str(i), {})["pj"] = [round(pts, 1), 0, 1]; n += 1
+        if n >= 200: stats["pjw"], stats["rng"] = W, wm["rng"]           # the page uses them only for this very week
+        report.append("projections: week %s, %d players" % (W, n))
+    except Exception as e: report.append("projections: none this time (%s: %s), the page uses its own rule" % (type(e).__name__, e))
 
 # ---------- Sleeper league ----------
 DEF = {"ARI":"Arizona Cardinals","ATL":"Atlanta Falcons","BAL":"Baltimore Ravens","BUF":"Buffalo Bills","CAR":"Carolina Panthers","CHI":"Chicago Bears","CIN":"Cincinnati Bengals","CLE":"Cleveland Browns","DAL":"Dallas Cowboys","DEN":"Denver Broncos","DET":"Detroit Lions","GB":"Green Bay Packers","HOU":"Houston Texans","IND":"Indianapolis Colts","JAX":"Jacksonville Jaguars","KC":"Kansas City Chiefs","LV":"Las Vegas Raiders","LAC":"Los Angeles Chargers","LAR":"Los Angeles Rams","MIA":"Miami Dolphins","MIN":"Minnesota Vikings","NE":"New England Patriots","NO":"New Orleans Saints","NYG":"New York Giants","NYJ":"New York Jets","PHI":"Philadelphia Eagles","PIT":"Pittsburgh Steelers","SF":"San Francisco 49ers","SEA":"Seattle Seahawks","TB":"Tampa Bay Buccaneers","TEN":"Tennessee Titans","WAS":"Washington Commanders"}
