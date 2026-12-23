@@ -40,6 +40,7 @@ for r in sorted(box, key=lambda r: r["game_date"]):
 def years(b, d=TODAY):
     try: return (d - datetime.date.fromisoformat(b[:10])).days / 365.25
     except (TypeError, ValueError): return float("nan")
+PN = {"PG": 1, "SG": 2, "G": 1.5, "SF": 3, "F": 3.5, "PF": 4, "C": 5}
 core = {I(r["athlete_id"]): r for r in rows("core.csv")} if os.path.exists(W("core.csv")) else {}
 ros = {I(r["athlete_id"]): r for r in rows("rosters.csv")}; players = {}
 for i in set(ros) | set(games):
@@ -49,7 +50,8 @@ for i in set(ros) | set(games):
     first = p.get("first") or (season - I(r.get("experience_years")) if r.get("experience_years") else season)
     pick = I(c.get("draft_selection")) or p.get("pick"); y = p.get("s", {})
     players[i] = dict(team=t, name=r.get("display_name") or c.get("display_name") or names[i][0], age=years(r.get("date_of_birth") or c.get("date_of_birth") or p.get("dob") or ""), exp=max(0, season - first), pick=pick or None,
-                      height=F(c.get("height")) or p.get("ht") or None, past=[y.get(str(season - k)) for k in (1, 2, 3)], was=str(p["was"]) if p.get("wy") == season - 1 else "", pos=r.get("position_abbreviation") or (names.get(i) or ("", "", "F"))[2], no=r.get("jersey") or (names.get(i) or ("",) * 4)[3])
+                      height=F(c.get("height")) or p.get("ht") or None, past=[y.get(str(season - k)) for k in (1, 2, 3)], was=str(p["was"]) if p.get("wy") == season - 1 else "", best=p.get("best"), cgp=p.get("n", 0), dur=p.get("dur", float("nan")), end=p.get("end"),
+                      pos=PN.get(c.get("position_abbreviation") or p.get("pos") or "", 3), pa=r.get("position_abbreviation") or (names.get(i) or ("", "", "F"))[2], no=r.get("jersey") or (names.get(i) or ("",) * 4)[3])
 q = E.features(players, games, teams)
 
 # ---------- injuries: a name, a status and a date ----------
@@ -82,12 +84,13 @@ for i, f in q.items():
     t = abbr.get(p["team"], ""); c = link.get(norm(NAMES.get(p["name"], p["name"])), []); m = next((x for x in c if x[2] == t), c[0] if c else None)
     sid = str(m[0]) if m and m[0] not in used else "e%d" % i; used.add(sid)
     cur = [sum(x[3][k] for x in g) / len(g) for k in range(13)] if g else None; now = E.fp(st)
-    res.append(dict(id=sid, n=m[3] if m and sid == str(m[0]) else p["name"], t=t, p=(m[1] if m and m[1] else POS.get(p["pos"], ["SF"])), a=round(p["age"], 1) if E.ok(p["age"]) else None, y=p["exp"], no=str(p["no"]).split(".")[0] if p["no"] not in ("", None) else None,
+    res.append(dict(id=sid, n=m[3] if m and sid == str(m[0]) else p["name"], t=t, p=(m[1] if m and m[1] else POS.get(p["pa"], ["SF"])), a=round(p["age"], 1) if E.ok(p["age"]) else None, y=p["exp"], no=str(p["no"]).split(".")[0] if p["no"] not in ("", None) else None,
                     i=h[0] if h else None, gp=len(g), eg=round(eg, 1), s=[round(v, 2) for v in st], c=[round(v, 1) for v in cur] if cur else None, f=[[round(max(0., a / max(now, 8.)), 3), round(b * 82, 1)] for a, b in fut], fp=now))
 res.sort(key=lambda x: -x["fp"]); keep = [x for x in res if x["fp"] > 8 or (x["y"] <= 1 and x["f"][1][0] * max(x["fp"], 8) > 12)]
 if len(keep) < 250 or keep[0]["fp"] < 30: sys.exit("nba: values look wrong (%d players), not written" % len(keep))
 
 # ---------- values in the three default settings, for the player pages and the watchlist (12 teams; the page does its own) ----------
+UP = lambda x: 1.15 if x["y"] == 0 else 1.05 if x["y"] <= 2 else 1. if (x["a"] or 26) < 30 else .95          # young players miss a forecast by more, so their upside counts more
 P = keep; SL = 12 * 10; S = lambda x, k: x["s"][E.ST.index(k)]; repl = sorted((x["fp"] for x in P), reverse=True)[SL]
 CATS = ("fg", "ft", "tpm", "pts", "reb", "ast", "stl", "blk", "to"); soft = lambda z: z if abs(z) <= 3 else math.copysign(3 + (abs(z) - 3) * .5, z); pool = P[:156]
 for _ in range(3):
@@ -99,10 +102,10 @@ for _ in range(3):
 zr = sorted((x["z9"] for x in P), reverse=True)[SL]
 for x in P:
     x["v0"] = max(0, x["fp"] - repl) * x["eg"]; x["v2"] = max(0, x["z9"] - zr) * x["eg"]; x["v1"] = dyn = 0
-    x["v1"] = E.over(x["fp"], 1, repl, 3.5) * x["eg"] + sum(.85 ** h * E.over(max(x["fp"], 8) * r, 1, repl, .9 * model["sig"][h - 1]) * g for h, (r, g) in enumerate(x["f"], 1))
+    x["v1"] = E.over(x["fp"], 1, repl, 3.5) * x["eg"] + sum(.85 ** h * E.over(max(x["fp"], 8) * r, 1, repl, .9 * UP(x) * model["sig"][h - 1]) * g for h, (r, g) in enumerate(x["f"], 1))
 top = [max(x["v%d" % k] for x in P) for k in range(3)]
 for x in P: x["v"] = [round(x["v%d" % k] / top[k] * 10000) for k in range(3)]
-out = dict(date=TODAY.isoformat(), season=str(season - 1), engine=1, through=max(d[-1] for d in teams.values()), links=datetime.datetime.now(datetime.timezone.utc).date().isoformat() if os.path.exists(W("players.json")) else old.get("links"), sig=model["sig"], stats=E.ST[:13], players=[{k: x[k] for k in ("id", "n", "t", "p", "a", "y", "no", "i", "gp", "eg", "s", "c", "f", "v")} for x in P])
+out = dict(date=TODAY.isoformat(), season=str(season - 1), engine=2, through=max(d[-1] for d in teams.values()), links=datetime.datetime.now(datetime.timezone.utc).date().isoformat() if os.path.exists(W("players.json")) else old.get("links"), sig=model["sig"], stats=E.ST[:13], players=[{k: x[k] for k in ("id", "n", "t", "p", "a", "y", "no", "i", "gp", "eg", "s", "c", "f", "v")} for x in P])
 out["stats"] = ["pts", "reb", "ast", "stl", "blk", "to", "tpm", "fgm", "fga", "ftm", "fta", "dd", "td"]
 json.dump(out, open(out_p, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 print("nba: our engine, games through %s, %d players, %d linked to Sleeper, %d hurt" % (out["through"], len(P), sum(1 for x in P if not x["id"].startswith("e")), sum(1 for x in P if x["i"])))
