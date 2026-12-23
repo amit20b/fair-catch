@@ -13,7 +13,8 @@ Nothing breaks if this is late: the site keeps the last season's values until it
    the example league address and the two years in "No game stats for him".
 4. Raise `VERSION` in `scripts/engine/run.py`, so that the first run may move every value.
 5. Start a fresh `site/history.json`, so the new values do not look like huge moves.
-6. Optional, once every few years: train again. Compare with the version before on seasons neither of them saw.
+6. `scripts/engine/weekly.json` (this week's projections) needs nothing: it was trained on 2011-2026 and reads the new season by itself.
+7. Optional, once every few years: train again. Compare with the version before on seasons neither of them saw.
 
 ## Basketball (October, before opening night)
 

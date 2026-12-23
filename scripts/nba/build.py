@@ -1,7 +1,7 @@
 """Basketball values from our own engine and open data.
 
   python scripts/nba/build.py <work folder> <site/nba/values.json now> <new values.json>
-The folder holds this season's SportsDataverse files (CC BY 4.0): player_box.csv, rosters.csv, core.csv and, when the runner can
+The folder holds this season's SportsDataverse files (CC BY 4.0): player_box.csv, rosters.csv, core.csv, schedule.csv and, when the runner can
 read it, injuries.parquet. An optional players.json (Sleeper's list, once a day) only links players to people's Sleeper leagues:
 their ids there, the way their names are written and the positions they may play. It is never part of a value.
 The page itself turns the predicted statistics into values for each league's own scoring."""
@@ -85,7 +85,7 @@ for i, f in q.items():
     sid = str(m[0]) if m and m[0] not in used else "e%d" % i; used.add(sid)
     cur = [sum(x[3][k] for x in g) / len(g) for k in range(13)] if g else None; now = E.fp(st)
     res.append(dict(id=sid, n=m[3] if m and sid == str(m[0]) else p["name"], t=t, p=(m[1] if m and m[1] else POS.get(p["pa"], ["SF"])), a=round(p["age"], 1) if E.ok(p["age"]) else None, y=p["exp"], no=str(p["no"]).split(".")[0] if p["no"] not in ("", None) else None,
-                    i=h[0] if h else None, gp=len(g), eg=round(eg, 1), s=[round(v, 2) for v in st], c=[round(v, 1) for v in cur] if cur else None, f=[[round(max(0., a / max(now, 8.)), 3), round(b * 82, 1)] for a, b in fut], fp=now))
+                    i=h[0] if h else None, r=str(h[1])[:10] if h and h[0] == "Out" and h[1] else None, gp=len(g), eg=round(eg, 1), s=[round(v, 2) for v in st], c=[round(v, 1) for v in cur] if cur else None, f=[[round(max(0., a / max(now, 8.)), 3), round(b * 82, 1)] for a, b in fut], fp=now))
 res.sort(key=lambda x: -x["fp"]); keep = [x for x in res if x["fp"] > 8 or (x["y"] <= 1 and x["f"][1][0] * max(x["fp"], 8) > 12)]
 if len(keep) < 250 or keep[0]["fp"] < 30: sys.exit("nba: values look wrong (%d players), not written" % len(keep))
 
@@ -105,7 +105,18 @@ for x in P:
     x["v1"] = E.over(x["fp"], 1, repl, 3.5) * x["eg"] + sum(.85 ** h * E.over(max(x["fp"], 8) * r, 1, repl, .9 * UP(x) * model["sig"][h - 1]) * g for h, (r, g) in enumerate(x["f"], 1))
 top = [max(x["v%d" % k] for x in P) for k in range(3)]
 for x in P: x["v"] = [round(x["v%d" % k] / top[k] * 10000) for k in range(3)]
-out = dict(date=TODAY.isoformat(), season=str(season - 1), engine=2, through=max(d[-1] for d in teams.values()), links=datetime.datetime.now(datetime.timezone.utc).date().isoformat() if os.path.exists(W("players.json")) else old.get("links"), sig=model["sig"], stats=E.ST[:13], players=[{k: x[k] for k in ("id", "n", "t", "p", "a", "y", "no", "i", "gp", "eg", "s", "c", "f", "v")} for x in P])
+out = dict(date=TODAY.isoformat(), season=str(season - 1), engine=2, through=max(d[-1] for d in teams.values()), links=datetime.datetime.now(datetime.timezone.utc).date().isoformat() if os.path.exists(W("players.json")) else old.get("links"), sig=model["sig"], stats=E.ST[:13], players=[{k: x[k] for k in ("id", "n", "t", "p", "a", "y", "no", "i", "gp", "eg", "s", "c", "f", "v")} | ({"r": x["r"]} if x["r"] else {}) for x in P])
+# every team's game days from Monday of this week to the end of the season, as days after that Monday (US Eastern dates), for
+# "this week" and the title odds: on past seasons the number of games said more about a week than who the players are
+if os.path.exists(W("schedule.csv")):
+    mon = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=5)).date(); mon -= datetime.timedelta(days=mon.weekday()); g = {}
+    for r in rows("schedule.csv"):
+        if r["season_type"] != "2" or "Championship" in r.get("notes_headline", "") or r["status_type_name"] in ("STATUS_POSTPONED", "STATUS_CANCELED"): continue
+        d = (datetime.date.fromisoformat(r["game_date"][:10]) - mon).days
+        for t in (r["home_abbreviation"], r["away_abbreviation"]):
+            if d >= 0: g.setdefault(TF.get(t, t), set()).add(d)
+    if len(g) >= 30: out["sched"] = {"from": mon.isoformat(), "t": {t: sorted(d) for t, d in sorted(g.items())}}
+if "sched" not in out and old.get("sched"): out["sched"] = old["sched"]
 out["stats"] = ["pts", "reb", "ast", "stl", "blk", "to", "tpm", "fgm", "fga", "ftm", "fta", "dd", "td"]
 json.dump(out, open(out_p, "w", encoding="utf-8"), separators=(",", ":"), ensure_ascii=False)
 print("nba: our engine, games through %s, %d players, %d linked to Sleeper, %d hurt" % (out["through"], len(P), sum(1 for x in P if not x["id"].startswith("e")), sum(1 for x in P if x["i"])))

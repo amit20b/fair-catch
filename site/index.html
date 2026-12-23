@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-BgfuLAeNnMgaB4510N3iFfo1LZpKoBBYogiQaeJlMhE=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3SinoAUzKD1t+g0LTrG81vW+GlV4DEf+u4V8pwILCqA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -3354,10 +3354,10 @@ function renderStartSit(el){
   const lbl=s=>s==='DST'?'D/ST':s==='SF'?'SFLX':s;
   const gain=R.curTotal!=null?R.bestTotal-R.curTotal:null;
   let h=`<div class="box"><h3>Week ${W} lineup</h3>
-    <p class="muted" style="margin:0 0 10px">Projected points in your scoring (${SCORE_LBL()}) from our weekly model: each player's games and role, how many points Vegas expects his team to score, the defense he faces and his chance to play. The small range runs from a bad week to a great week: 6 weeks in 10 end inside it. Players whose game already started are locked.</p>
+    <p class="muted" style="margin:0 0 10px">Projected points in your scoring (${SCORE_LBL()}) from our weekly model: his role and form, what Vegas expects his team to score, the defense he faces and his chance to play. 6 weeks in 10 land inside the small range.</p>
     <div class="ss-sum"><div><span>Best lineup</span><b>${f1(R.bestTotal)}</b></div>${R.curTotal!=null?`<div><span>Your lineup now</span><b>${f1(R.curTotal)}</b></div><div><span>Gain</span><b class="${gain>.05?'up':''}">${gain>.05?'+'+f1(gain):'—'}</b></div>`:''}</div>`;
   if(R.curTotal!=null){
-    h+=R.swaps.length?`<div class="ss-moves"><div class="ss-mh">Make ${R.swaps.length===1?'this change':'these '+R.swaps.length+' changes'} in ${esc(LEAGUE.platform||'Sleeper')}</div>${R.swaps.map(([i,o])=>`<div class="ss-move"><span class="lbl get">Start</span>${nameChip(i).replace(/<i class="num">.*?<\/i>/,'')}<b class="num">${f1(R.P[i].pts)}</b>${o==null?'<span class="muted">in your empty spot</span>':`<span class="lbl give">Bench</span>${nameChip(o).replace(/<i class="num">.*?<\/i>/,'')}<b class="num">${f1(R.P[o].pts)}</b>`}</div>`).join('')}</div>`
+    h+=R.swaps.length?`<div class="ss-moves"><div class="ss-mh">Make ${R.swaps.length===1?'this change':'these '+R.swaps.length+' changes'} in ${esc(LEAGUE.platform||'Sleeper')}</div>${R.swaps.map(([i,o])=>`<div class="ss-move"><span class="lbl get">Start</span>${nameChip(i).replace(/<i class="num">.*?<\/i>/,'')}<b class="num">${f1(R.P[i].pts)}</b>${o==null?'<span class="lbl"></span><span class="muted">Into your empty spot</span><b></b>':`<span class="lbl give">Bench</span>${nameChip(o).replace(/<i class="num">.*?<\/i>/,'')}<b class="num">${f1(R.P[o].pts)}</b>`}</div>`).join('')}</div>`
       :`<p class="ss-ok">Your current lineup is already the best one. Nothing to change.</p>`;
   }else h+=`<p class="note" style="text-align:left">${LEAGUE.man?'Compare this with the lineup you set now.':esc(LEAGUE.platform||'')+" doesn't share your current lineup with the app, so compare this with yours."}</p>`;
   h+=`<ul class="ssl">${R.best.map(s=>s.id!=null?ssRow(lbl(s.k),s.id,R.P):`<li class="ssr"><span class="ss-slot">${lbl(s.k)}</span><div class="ss-p muted">Nobody available: pick up a player</div></li>`).join('')}</ul></div>`;

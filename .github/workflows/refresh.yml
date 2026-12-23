@@ -61,6 +61,7 @@ jobs:
           curl -fsSL "$B/espn_nba_player_boxscores/player_box_$Y.csv" -o player_box.csv
           curl -fsSL "$B/espn_nba_rosters/rosters_$Y.csv" -o rosters.csv
           curl -fsSL "$B/espn_nba_player_core/player_core_$Y.csv" -o core.csv
+          curl -fsSL "$B/espn_nba_schedules/nba_schedule_$Y.csv" -o schedule.csv || echo "no schedule this run"
           { pip install -q pyarrow && curl -fsSL "$B/espn_nba_injuries/injuries_$Y.parquet" -o injuries.parquet; } || echo "no injury list this run"
           # Sleeper's player list, at most once a day as they ask: only links players to people's Sleeper leagues
           if [ "$(jq -r '.links // ""' ../../site/nba/values.json)" != "$(date -u +%F)" ]; then
