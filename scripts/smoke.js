@@ -73,7 +73,7 @@ async function run(browser) {
     await step('football league added by hand', async () => {
       const names = await page.evaluate(() => JSON.parse(document.getElementById('data').textContent).players.filter(p => /^(QB|RB|WR|TE)$/.test(p.p)).slice(0, 16).map(p => p.n));
       await byHand(names, async () => { await page.locator('.maintabs [role=tab]').nth(2).click(); await page.waitForTimeout(400);
-        await page.evaluate(() => { const b = document.createElement('button'); b.dataset.lgadd = '1'; document.body.appendChild(b); b.click(); b.remove(); }); await page.click('[data-manadd]', { timeout: 5000 }); },
+        await page.evaluate(() => { const b = document.createElement('button'); b.dataset.lgadd = '1'; document.body.appendChild(b); b.click(); b.remove(); }); await page.click('[data-cnplat="espn"]', { timeout: 5000 }); await page.click('[data-manadd]', { timeout: 5000 }); },
         () => (JSON.parse(localStorage.getItem('faircatch-connected') || '[]')[0] || {}).man && !!document.querySelector('[data-manedit]'));
     });
     await wide('football league added by hand');
@@ -103,7 +103,7 @@ async function run(browser) {
     });
     await step('basketball league added by hand', async () => {
       const names = await page.evaluate(async () => (await (await fetch('nba/values.json')).json()).players.filter(p => p.gp > 10).slice(0, 16).map(p => p.n));
-      await byHand(names, async () => { await page.click('[data-tab="league"]'); await page.click('[data-man="0"]', { timeout: 5000 }); }, () => !!document.querySelector('#lgx') && !!document.querySelector('.mancard'));
+      await byHand(names, async () => { await page.click('[data-tab="league"]'); await page.click('[data-cxp="espn"]', { timeout: 5000 }); await page.click('[data-man="0"]', { timeout: 5000 }); }, () => !!document.querySelector('#lgx') && !!document.querySelector('.mancard'));
     });
     await wide('basketball league added by hand');
     await ctx.close();

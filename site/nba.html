@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bn42yZbvIjgcGR4KvJ/FSLYsGFXQTXyFZ7hdwPWd7xs=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-z+yviKF7y5RIu+laQyysZ4ODsn/j00FU/yHTFzRrNPE=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -113,10 +113,8 @@ h2{font:400 30px/1 var(--fd);letter-spacing:.02em;margin:0;text-transform:upperc
 .fine{color:var(--muted);font-size:12.5px;margin:12px 2px 0}
 .fine.top{margin:0 2px 10px}
 .empty{color:var(--muted);text-align:center;padding:22px 8px;margin:0}
-.err,.connect .err{color:var(--lose);font-size:13.5px;font-weight:600;margin:10px 0 0}
+.err{color:var(--lose);font-size:13.5px;font-weight:600;margin:10px 0 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:15px}
-.hero-ic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:var(--accent-soft);border:1.5px solid var(--accent-line);color:var(--accent);margin:0 auto 14px}
-.hero-ic svg{width:30px;height:30px}
 
 /* players */
 .av{position:relative;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 var(--f);background:var(--card-3);border:2.5px solid var(--c);color:var(--ink)}
@@ -259,8 +257,6 @@ button.tr-r:active{background:var(--card-2)}
 @media (max-width:380px){.th,.tr-r{grid-template-columns:28px minmax(0,1fr) 76px;gap:6px}.tr-r .av{width:40px;height:40px}}
 
 /* my league */
-.connect{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 18px 20px;text-align:center}
-.connect p{color:var(--muted);margin:10px auto 16px;max-width:38ch}
 .cn{display:flex;gap:8px;flex-wrap:wrap}
 .cn input{flex:1 1 200px;min-width:0;min-height:48px;background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:0 14px;outline:none;font-size:16px}
 .cn input:focus{border-color:var(--accent-line)}
@@ -275,8 +271,6 @@ button.tr-r:active{background:var(--card-2)}
 .bl .bl-yd{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.02em;min-height:18px;font-variant-numeric:tabular-nums}
 .mancard{display:flex;align-items:center;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.mancard>div{flex:1;min-width:0}.mancard b{display:block}.mancard span{color:var(--muted);font-size:13px}.mancard .btn{flex:none}
 .fxk{margin-top:14px}.fxk>b{display:block;margin-bottom:8px}.fxs{margin:10px 0 0;padding-left:20px;font-size:13.5px;line-height:1.5;color:var(--muted)}.fxs li+li{margin-top:8px}.fx-ask{display:block;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font-size:13px;user-select:all;-webkit-user-select:all}
-.xc{margin-top:22px;padding-top:6px;border-top:1px solid var(--line);text-align:left}
-.xc .sec{margin-top:14px}
 .lg-pick button{display:flex;flex-direction:column;gap:2px;min-height:56px;padding:10px 14px;border:1px solid var(--line);background:var(--card-2);border-radius:12px}
 .lg-pick small{color:var(--muted)}
 .lg-sel{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:6px 14px;font-weight:700;font-size:15px;text-align:left}
@@ -792,6 +786,31 @@ footer a{color:var(--muted)}
 .vch{margin:2px 0 0}.vch+.srch{margin-top:12px}#posF{flex-wrap:nowrap;gap:5px}#posF button{flex:1 1 0;min-width:0;padding:0;min-height:42px;font-size:14px;text-align:center}#posF button.w{flex:0 0 46px;font-size:17px}
 @media (min-width:601px){.wrl{display:grid;grid-template-columns:1fr 1fr}.wrw+.wrw{border-top:0}.wrw{border-bottom:1px solid var(--line)}.vcr .v{width:200px}.bch .in{justify-content:space-between}}
 @media (max-width:350px){.hq .jp .sp-w svg{width:54px;height:64px}.hq .rw+.rw{padding-inline:24px}.jmb-r b{font-size:36px}.d7{gap:3px}.jp .sp-w svg{width:47px;height:56px}.lkr .jp .sp-w svg{width:48px;height:57px}.tpc .sp-w svg{width:66px;height:78px}.tpc.p1 .sp-w svg{width:82px;height:97px}.stg-p:not(.two) span{width:56px}.stg-p.two{grid-template-columns:1fr}.g2 .pnt{width:36px}}
+:root{--ntd:var(--fd)}
+/* ---------- the stadium at night: the board over My League and the connect screen ---------- */
+.nt{position:relative;isolation:isolate;display:block;width:100%;height:236px;margin:0;padding:0;border:0;border-radius:22px;overflow:hidden;background:#070B1A;color:#F3F6FF;font:inherit;text-align:center}
+.nt-bg{position:absolute;z-index:-1;inset:0;width:100%;height:100%}
+.nt-b{position:absolute;left:44px;right:44px;top:24px;height:134px;box-sizing:border-box;padding:13px 10px 10px;border:3px solid #33407A;border-radius:15px;background:radial-gradient(circle,rgba(255,255,255,.055) 1px,transparent 1.3px) 0 0/6px 6px,#04060E;box-shadow:0 0 34px rgba(110,140,255,.28),inset 0 0 24px rgba(90,120,255,.14);display:flex;flex-direction:column;justify-content:center}
+.nt-t{display:block;margin:0;font:400 27px/1.05 var(--ntd);letter-spacing:.03em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#F3F6FF}
+.nt-r{position:absolute;left:44px;right:44px;top:164px;height:27px;box-sizing:border-box;padding:0 10px;border-radius:8px;background:#04060E;border:1.5px solid #33407A;font:800 13px/24px var(--f);color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt.big{height:154px}.nt.big .nt-bg{top:auto;height:236px;bottom:-6px}.nt.big .nt-b{top:16px;height:74px;padding:6px 10px}.nt.big .nt-r{top:98px}.nt.big .nt-t{font-size:35px;line-height:.98;white-space:normal;letter-spacing:.02em}.nt.big .nt-t em{font-style:normal;color:#FFC24B;text-shadow:0 0 14px rgba(255,194,75,.45)}
+/* pick where you play */
+.cx{display:flex;flex-direction:column;gap:12px;width:100%;max-width:640px;margin-inline:auto}
+.cx-p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cx-p button{min-width:0;min-height:60px;padding:8px 4px 7px;border:1.5px solid var(--line);border-radius:15px;background:var(--card);color:var(--ink);font:700 15px/1.15 var(--f);text-align:center;cursor:pointer}.cx-p button.w{grid-column:1/-1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px}
+.cx-p small{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:6px;font:500 12px/1.15 var(--f);color:var(--muted)}.cx-p .w small{margin:0}.cx-p small svg{flex:none;width:13px;height:13px}.cx-p small.lv::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--win)}
+.cx-p button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 .5px var(--accent)}.cx-p button[aria-pressed="true"] small{color:var(--ink)}
+.cx-b{margin:0;padding:18px 16px;border:1px solid var(--line);border-radius:20px;background:var(--card);text-align:left}
+.cx-b h3,.cx-b .cn-y>.sh-lbl:first-child{margin:0 0 6px;font:400 27px/1 var(--ntd);letter-spacing:.025em;text-transform:uppercase;color:var(--ink)}
+.cx-b>p,.cx-b .cn-y>p.muted{max-width:none;margin:0 0 14px!important;font-size:14px;line-height:1.45;color:var(--muted)}.cx-b>p b{color:var(--ink)}
+.cx-b input[type=text],.cx-b input:not([type]){min-height:50px;box-sizing:border-box;border-radius:13px;font-size:16px}
+.cx-b .cn-row input{flex:1 1 150px}.cx-b .cn-row .btn,.cx-b .cx-go{min-height:50px;border-radius:13px;font-weight:800;font-size:15.5px}.cx-b .cx-go{display:flex;align-items:center;justify-content:center;width:100%;margin:0}
+.cx-t{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 0;padding:0;font-size:12.5px;color:var(--muted)}.cx-t li{display:flex;align-items:center;gap:6px}.cx-t svg{width:13px;height:13px;color:var(--win)}
+.cx-s{list-style:none;counter-reset:s;margin:0 0 16px;padding:0;display:grid;gap:10px}.cx-s li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:12px;font-size:14.5px;line-height:1.35}.cx-s li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--card-3);font:400 19px/1 var(--ntd);color:var(--accent)}
+@media (max-width:350px){.nt-b,.nt-r{left:30px;right:30px}.nt-n b{font-size:32px}.nt-t{font-size:23px}.nt.big .nt-t{font-size:29px}.cx-p{gap:6px}.cx-p button{font-size:13.5px}.cx-p button:not(.w) small svg{display:none}.cx-b{padding:16px 13px}}
+.cx .cn .btn{flex:0 1 auto}.cx .err{margin:10px 0 0}.cx-b .lg-pick{margin-top:14px}
+.cx-b h3{color:var(--ink)}.cx-b .fine{margin:14px 0 0;text-align:left;max-width:none}
+@media (max-width:374px){.cx .cn .btn{flex:1 1 auto}}
 :root{--pzd:var(--fd);--slate:#7C89B8}
 /* ---------- the player window ---------- */
 .sheet.pz{padding:0;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}.sheet.pz[hidden]{display:none}
@@ -1691,18 +1710,36 @@ function weekHtml(lg,me,roster,fa){
   return h+'<p class="fine">'+(S.fmt==='cat'?'The score is his 9-cat level, put on the points scale. ':'')+'Expected '+(S.fmt==='cat'?'score':'points')+' = his level in your scoring times his games'+(lock?' (your league counts one game a week, so extra games matter less)':'')+'. Day-to-day players count a bit less. Days are US dates.</p>';
 }
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-wk]');if(b){WKK=+b.dataset.wk;buzz(6);renderLeague()}});
+// ---------- connect a league: an arena at night with an empty board, pick where you play, one short form ----------
+var CXP='', NIGHT=(function(){
+  var c='',r=7,i,rnd=function(){return (r=(r*16807)%2147483647)/2147483647};
+  for(i=0;i<250;i++){var x=rnd()*361,k=rnd(),y=126+Math.pow((x-180)/180,2)*20+k*52;c+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.6" fill="'+['#33437F','#33437F','#4A5CA0','#5F74BD','#C6FF3D','#F3F6FF'][Math.floor(Math.pow(rnd(),1.7)*6)]+'" opacity=".8"/>'}
+  var spot=function(x,d){return '<path d="M'+(x-9)+' 86L'+(x+d*230)+' 236H'+(x+d*30)+'L'+(x+9)+' 86Z" fill="url(#ntb)"/><rect x="'+(x-13)+'" y="74" width="26" height="15" rx="5" fill="#26336B"/><circle cx="'+(x-6)+'" cy="83" r="4" fill="#FBFDFF"/><circle cx="'+(x+6)+'" cy="83" r="4" fill="#FBFDFF"/><circle cx="'+x+'" cy="83" r="34" fill="url(#ntg)"/>'};
+  var hoop=function(x,d){return '<g transform="translate('+x+' 168) scale('+d+' 1)"><path d="M-17 50V6H-6" fill="none" stroke="#4A5CA0" stroke-width="4"/><rect x="-7" y="-14" width="5" height="30" rx="1.5" fill="#F3F6FF"/><path d="M-2 10H16" stroke="#FF7A1A" stroke-width="3"/><path d="M0 11L4 25H11L15 11M5 11L8 25M10 11L6 25" fill="none" stroke="#F3F6FF" stroke-width="1.1" opacity=".8"/></g>'};
+  return '<svg class="nt-bg" viewBox="0 0 361 236" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="nts" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060A1C"/><stop offset=".8" stop-color="#18265C"/></linearGradient><linearGradient id="ntb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCE6FF" stop-opacity=".34"/><stop offset="1" stop-color="#DCE6FF" stop-opacity="0"/></linearGradient><radialGradient id="ntg"><stop offset="0" stop-color="#E8EFFF" stop-opacity=".6"/><stop offset="1" stop-color="#E8EFFF" stop-opacity="0"/></radialGradient></defs>'+
+    '<rect width="361" height="236" fill="url(#nts)"/><path d="M0 134Q180 110 361 134V240H0Z" fill="#111B42"/>'+c+'<path d="M120 60V110M241 60V110" stroke="#33407A" stroke-width="3"/>'+
+    '<path d="M0 198H361V240H0Z" fill="#2340B8"/><path d="M118 198H243L262 240H99Z" fill="#C6FF3D" opacity=".9"/><path d="M0 198H361M180 198V240" stroke="#F3F6FF" stroke-width="2.2"/><ellipse cx="180.500" cy="240" rx="58" ry="24" fill="none" stroke="#F3F6FF" stroke-width="2.2"/>'+spot(21,1)+spot(340,-1)+hoop(26,1)+hoop(335,-1)+'</svg>'})();
+var CX_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg>', CX_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>';
+function connectHtml(k){
+  var u=ls.get('user')||'', trust=function(l){return '<ul class="cx-t">'+l.map(function(x){return '<li>'+CX_OK+x+'</li>'}).join('')+'</ul>'};
+  var P=[['slp','Sleeper',1],['espn','ESPN',0],['yh','Yahoo',0],['ff','Fleaflicker',1],['fx','Fantrax',1],['man','Other site',0]], go=function(id,t){return '<button class="btn sbtn" id="'+id+'"><span class="lab">'+t+'</span><span class="spin" aria-hidden="true"></span><span class="ok">'+ICON.check+'Found</span></button>'};
+  var shots=function(n,t){return '<h3>'+n+'</h3><p>'+t+'</p>'+(k==='espn'&&ESPNOLD?'<p class="err" style="margin:0 0 14px">'+esc((ESPNOLD.name?ESPNOLD.name+': ':'')+'ESPN leagues no longer load by themselves. Add yours from screenshots once, and it stays here.')+'</p>':'')+
+    '<ol class="cx-s"><li>Take a screenshot of each team\'s roster</li><li>We read the names on your phone and fill in the teams</li><li>Check, save, and your league is ready</li></ol><button class="btn sbtn cx-go" data-man="0"><span class="lab">Add my league from screenshots</span></button>'+trust(['No password','Nothing is uploaded','You can also type or paste names'])};
+  var body=k==='slp'?'<h3>Sleeper</h3><p>Type your username, then pick your league.</p><div class="cn cn-row"><input id="su" placeholder="Your username" aria-label="Sleeper username" value="'+esc(u)+'" autocapitalize="off" autocomplete="username" spellcheck="false" enterkeyhint="go">'+go('sgo','Find my leagues')+'</div><div id="sres"></div>'+trust(['No password','Read-only'])
+    :k==='ff'?'<h3>Fleaflicker</h3><p>Type the email of your Fleaflicker account to see all your leagues, or paste a league link or ID.</p><div class="cn cn-row"><input id="xq" placeholder="Email, link or ID" aria-label="Fleaflicker email, league link or ID" autocapitalize="off" spellcheck="false" enterkeyhint="go" value="'+esc(ls.get('xq')||'')+'">'+go('xgo','Find my league')+'</div><div id="xres"></div>'+trust(['No password','Read-only'])
+    :k==='fx'?'<h3>Fantrax</h3><p>Paste your league link. Fantrax asks for a free key for each league, and we show you how to get it.</p><div class="cn cn-row"><input id="xq" placeholder="League link or ID" aria-label="Fantrax league link or ID" autocapitalize="off" spellcheck="false" enterkeyhint="go" value="'+esc(ls.get('xq')||'')+'">'+go('xgo','Find my league')+'</div><div id="xres"></div>'+trust(['No password','Read-only'])
+    :k==='yh'?shots('Yahoo','Connecting Yahoo directly is coming soon. Until then, your league comes in from screenshots.'):k==='espn'?shots('ESPN','ESPN does not let other apps read leagues, so yours comes in from screenshots. It works with public and private leagues.'):shots('Any other site','Works with any site or app, even a league you run on paper.');
+  return '<div class="cx"><div class="nt big">'+NIGHT+'<div class="nt-b"><h2 class="nt-t" id="cxT">Bring your league</h2></div><div class="nt-r" id="cxR">Pick where you play</div></div><div class="cx-p" role="group" aria-label="Where do you play?">'+P.map(function(x){return '<button data-cxp="'+x[0]+'" aria-pressed="'+(x[0]===k)+'">'+x[1]+'<small class="'+(x[2]?'lv':'')+'">'+(x[2]?'Live':CX_CAM+'Screenshots')+'</small></button>'}).join('')+'</div><section class="cx-b">'+body+'</section></div>'}
 function renderLeague(){
   var lg=S.league, app=$('#app');
   if(!lg&&LOADING){if($('#ldc'))return;app.innerHTML='<div class="ldwrap"><div class="ldcard" id="ldc"></div></div>';
     LGL=BL.mount($('#ldc'),{msg:'Crunching your league…',sub:'Lining up every roster in '+LOADING.name});return}
   if(!lg){
-    var u=ls.get('user')||'';
-    app.innerHTML='<div class="connect"><div class="hero-ic">'+ICON.league+'</div><h2>Connect your league</h2><p>Enter your Sleeper username. Fair Catch only reads your league: your roster, every trade, and who is on waivers.</p><div class="cn"><input id="su" placeholder="Sleeper username" value="'+esc(u)+'" autocapitalize="off" autocomplete="username" enterkeyhint="go"><button class="btn sbtn" id="sgo"><span class="lab">Find my leagues</span><span class="spin" aria-hidden="true"></span><span class="ok">'+ICON.check+'Found</span></button></div><div id="sres"></div>'+
-      '<div class="xc"><h3 class="sec">ESPN, Yahoo or any other site</h3>'+(ESPNOLD?'<p class="err" style="margin:0 0 10px">'+esc((ESPNOLD.name?ESPNOLD.name+': ':'')+'ESPN leagues no longer load by themselves. Add yours from screenshots once, and it stays here.')+'</p>':'')+'<p style="margin:0 0 12px">Add your league from screenshots. Works with any site or app: screenshot each team\'s roster and we read the names on your device. Nothing is uploaded, no password.</p><button class="btn sbtn" data-man="0"><span class="lab">Add my league from screenshots</span></button></div>'+
-      '<div class="xc"><h3 class="sec">Fleaflicker or Fantrax</h3><div class="cn"><input id="xq" placeholder="League link or ID, or Fleaflicker email" autocapitalize="off" spellcheck="false" enterkeyhint="go" value="'+esc(ls.get('xq')||'')+'"><button class="btn sbtn" id="xgo"><span class="lab">Find my league</span><span class="spin" aria-hidden="true"></span><span class="ok">'+ICON.check+'Found</span></button></div><div id="xres"></div>'+
-      '<p class="fine">Fantrax asks for a free key for each league: paste your league link and we show you how to get it. Read-only, no password. Yahoo basketball leagues are coming soon: until then, add yours from screenshots.</p></div></div>';
-    var go=function(){findLeagues($('#su').value.trim())};$('#sgo').onclick=go;$('#su').onkeydown=function(e){if(e.key==='Enter')go()};
-    var xgo=function(){xFind($('#xq').value.trim())};$('#xgo').onclick=xgo;$('#xq').onkeydown=function(e){if(e.key==='Enter')xgo()};
+    if(FXWAIT)CXP='fx';else if(ESPNOLD&&!CXP)CXP='espn';
+    app.innerHTML=connectHtml(CXP||'slp');
+    $$('[data-cxp]').forEach(function(b){b.onclick=function(){var i=$('#su');if(i)ls.set('user',i.value.trim());CXP=b.dataset.cxp;if(CXP!=='fx')FXWAIT=null;renderLeague();var x=$('[data-cxp="'+CXP+'"]');if(x)x.focus({preventScroll:true})}});
+    var on=function(btn,inp,go){if(!$(btn))return;$(btn).onclick=go;$(inp).onkeydown=function(e){if(e.key==='Enter')go()}};
+    on('#sgo','#su',function(){findLeagues($('#su').value.trim())});on('#xgo','#xq',function(){xFind($('#xq').value.trim())});
     if(FXWAIT){$('#xq').value=FXWAIT.id;fxAsk(FXWAIT.id,$('#xres'),$('#xgo'),(FXWAIT.name?FXWAIT.name+': ':'')+FXWAIT.msg);setTimeout(function(){var k=$('#fxk');if(k)k.scrollIntoView({block:'center'})},60)}return;
   }
   var me=myRoster(), owned={}; lg.rosters.forEach(function(r){r.players.forEach(function(id){owned[id]=1})});
@@ -1860,6 +1897,7 @@ function findLeagues(u){
     return fetch(SLEEPER+'user/'+us.user_id+'/leagues/nba/'+D.season).then(function(r){return r.json()}).then(function(L){
       if(!L||!L.length){fail('No basketball leagues for '+u+' this season.');return}
       btn.classList.remove('busy');btn.classList.add('ok');buzz();setTimeout(function(){btn.classList.remove('ok');btn.disabled=false},1600);
+      if($('#cxT')){$('#cxT').innerHTML='<em>'+L.length+' league'+(L.length>1?'s':'')+'</em> found';$('#cxR').textContent='Pick the one to connect'}
       res.innerHTML='<div class="lg-pick">'+L.map(function(l){return '<button data-lg="'+l.league_id+'"><b>'+esc(l.name)+'</b><small>'+l.total_rosters+' teams · '+(l.settings&&l.settings.type===2?'Dynasty':l.settings&&l.settings.type===1?'Keeper':'Redraft')+'</small></button>'}).join('')+'</div>';
       $$('[data-lg]',res).forEach(function(b){b.onclick=function(){loadLeague(b.dataset.lg,us.user_id,b.querySelector('b').textContent)}});
     });
