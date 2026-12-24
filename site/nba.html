@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sp2ATSWqjD1Vwp89S7jZqZrPamyOa9CS8snW5zPWzD4=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lcudn87fbX15bE8dvBmssmmeYcIXy96SCysqVu04n3E=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -387,8 +387,6 @@ button.tr-r:active{background:var(--card-2)}
 [data-hold]::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.32);transform:scaleX(0);transform-origin:left;pointer-events:none}
 [data-hold].holding::after{transform:scaleX(1);transition:transform .9s linear}
 [data-hold] .hl{position:relative;z-index:1}
-/* grows from the tapped row */
-.sheet.grow{animation:none!important}
 /* plus menu */
 .pfab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
 .pfab[hidden]{display:none!important}
@@ -960,12 +958,6 @@ function holdify(root){(root||document).querySelectorAll('[data-hold]:not([data-
   ['pointerup','pointerleave','pointercancel'].forEach(function(x){b.addEventListener(x,stop)});b.addEventListener('contextmenu',function(e){e.preventDefault()})})}
 function holdOk(b,e){if(!b.hasAttribute('data-hold')||b.dataset.held==='1'||(e&&e.detail===0))return true;var l=b.querySelector('.hl');if(l){l.textContent='Keep holding…';setTimeout(function(){l.textContent=b.dataset.hold},1400)}shake(b);return false}
 new MutationObserver(function(){holdify()}).observe(document.body,{childList:true,subtree:true});
-/* a card that grows from the row you tapped into the full sheet */
-function grow(sheet,from){if(!from||RM||!sheet.animate){sheet.classList.remove('grow');return}
-  var a=from.getBoundingClientRect(),s=sheet.getBoundingClientRect();if(!a.height){sheet.classList.remove('grow');return}
-  var dy=a.top-s.top, ins='inset(0px '+Math.max(0,s.right-a.right)+'px '+Math.max(0,s.height-a.height)+'px '+Math.max(0,a.left-s.left)+'px round 16px)';
-  var an=sheet.animate([{transform:'translateY('+dy+'px)',clipPath:ins},{transform:'none',clipPath:'inset(0px 0px 0px 0px round 22px)'}],{duration:480,easing:'cubic-bezier(.16,1,.3,1)'});
-  an.onfinish=an.oncancel=function(){sheet.classList.remove('grow')}}
 function posRanks(){var c={};VAL.rank.forEach(function(p){var k=(p.p||[])[0]||'';c[k]=(c[k]||0)+1;p.pr=k+' '+c[k]})}
 /* Player faces: a basketball jersey in the team's colors with his number (no logos, no photos), team code on a tag. The shape is #jy at the top of the page */
 var TEAMC={ATL:['#C8102E','#FFFFFF'],BKN:['#000000','#FFFFFF'],BOS:['#007A33','#FFFFFF'],CHA:['#1D1160','#00788C'],CHI:['#CE1141','#000000'],CLE:['#860038','#FDBB30'],
@@ -2123,7 +2115,7 @@ function openSettings(){
 }
 
 // ---------- player sheet ----------
-function openPlayer(id,from){
+function openPlayer(id){
   var p=IDX[id];if(!p)return;
   var c=p.c||p.s, g=function(k){return c[ST[k]]||0}, fg=g('fga')?(g('fgm')/g('fga')*100).toFixed(1):'–', ft=g('fta')?(g('ftm')/g('fta')*100).toFixed(1):'–';
   var zc=CATS.map(function(k){var z=p.z[k];return '<div><b class="'+(z>0.5?'up':z<-0.5?'dn':'')+'">'+(z>0?'+':'')+z.toFixed(1)+'</b><small>'+CATN[k]+'</small></div>'}).join('');
@@ -2135,14 +2127,14 @@ function openPlayer(id,from){
     '<p class="fine">'+p.gp+' games played'+(p.eg?', about '+Math.round(p.eg)+' more expected':'')+'. FT% '+ft+'.'+(p.gp<15?' Few games so far, so his value leans on his last seasons.':'')+'</p>'+
     '<h3 class="sec">9-Cat profile</h3><div class="sgrid z">'+zc+'</div><p class="fine">Compared with the players rostered in a '+S.teams+'-team league. Above zero helps you.</p>'+
     (WATCH[id]&&wChange(p)?'<p class="fine">On your watchlist: '+wChip(p).replace(/<[^>]+>/g,'')+'.</p>':'')+
-    '<div class="sh-acts">'+(inTrade?'':'<button class="btn" id="tAdd">Add to trade</button>')+'<button class="btn ghost'+(WATCH[id]?' on':'')+'" id="wBtn" aria-pressed="'+!!WATCH[id]+'">'+(WATCH[id]?'★ Watching':'☆ Watch')+'</button></div>',from);
+    '<div class="sh-acts">'+(inTrade?'':'<button class="btn" id="tAdd">Add to trade</button>')+'<button class="btn ghost'+(WATCH[id]?' on':'')+'" id="wBtn" aria-pressed="'+!!WATCH[id]+'">'+(WATCH[id]?'★ Watching':'☆ Watch')+'</button></div>');
   $('#wBtn').onclick=function(){var on=wToggle(id);this.classList.toggle('on',!!on);this.setAttribute('aria-pressed',String(!!on));this.textContent=on?'★ Watching':'☆ Watch';if(S.tab==='rank')renderRank()};
   if($('#tAdd'))$('#tAdd').onclick=function(){var key='get';if(S.league){var me=myRoster();if(me&&me.players.indexOf(id)>=0)key='give';else{var o=S.league.rosters.filter(function(r){return r.players.indexOf(id)>=0})[0];if(o&&o.roster_id!==S.opp){S.opp=o.roster_id;S.get=[];S.tpk=[]}}}
     S[key].push(id);JUST=id;buzz();closeSheet();S.tab='trade';render()};
 }
 
 // ---------- sheet ----------
-function openSheet(html,from){var sh=$('#sheet');sh.classList.remove('tall');sh.innerHTML='<div class="grab" aria-hidden="true"></div><button class="sh-x" aria-label="Close">'+ICON.x+'</button>'+html;sh.scrollTop=0;$('#scrim').hidden=false;if(from&&!RM)sh.classList.add('grow');sh.hidden=false;if(from)grow(sh,from);$('.sh-x',sh).onclick=closeSheet;document.body.classList.add('lock')}
+function openSheet(html){var sh=$('#sheet');sh.classList.remove('tall');sh.innerHTML='<div class="grab" aria-hidden="true"></div><button class="sh-x" aria-label="Close">'+ICON.x+'</button>'+html;sh.scrollTop=0;$('#scrim').hidden=false;sh.hidden=false;$('.sh-x',sh).onclick=closeSheet;document.body.classList.add('lock')}
 function closeSheet(){$('#sheet').hidden=true;$('#scrim').hidden=true;document.body.classList.remove('lock')}
 $('#scrim').onclick=closeSheet;
 (function(){var y0=null,sh=$('#sheet');sh.addEventListener('touchstart',function(e){y0=sh.scrollTop<=0?e.touches[0].clientY:null},{passive:true});sh.addEventListener('touchend',function(e){if(y0!=null&&e.changedTouches[0].clientY-y0>70)closeSheet();y0=null},{passive:true})})();
@@ -2156,7 +2148,7 @@ document.addEventListener('click',function(e){
   if(t.dataset.add){var a=t.dataset.add.split('|');if(S[a[0]].indexOf(a[1])<0)S[a[0]].push(a[1]);JUST=a[1];buzz();closeSheet();renderTrade();return}
   if(t.dataset.rm){var r=t.dataset.rm.split('|'),card=t.closest('.pc,.sp');if(card&&!RM){card.classList.add('out');setTimeout(function(){S[r[0]]=S[r[0]].filter(function(x){return x!==r[1]});renderTrade()},170)}else{S[r[0]]=S[r[0]].filter(function(x){return x!==r[1]});renderTrade()}return}
   if(t.dataset.rmp){var q=t.dataset.rmp.split('|');S[q[0]].splice(+q[1],1);renderTrade();return}
-  if(t.dataset.p)openPlayer(t.dataset.p,t.closest('.tr-r,.pc,.sp,.pr,.grd-s')||t);
+  if(t.dataset.p)openPlayer(t.dataset.p);
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
 $('#setBtn').onclick=openSettings;

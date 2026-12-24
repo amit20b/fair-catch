@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jsX0pgspBYTP1yt/C8ljmSKPPQzgXuZcPoI4Uv1beSM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0LJjHKW2kPa0sEVvX211Vjf/wHXaWaEWxvE+OOFfPvg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1438,7 +1438,6 @@ html.boot.sp-in .sportnav .sp-pill{transition:transform .42s cubic-bezier(.3,1.3
 [data-hold]::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.3);transform:scaleX(0);transform-origin:left;pointer-events:none}
 [data-hold].holding::after{transform:scaleX(1);transition:transform .9s linear}
 [data-hold] .hl{position:relative;z-index:1}
-.sheet.grow,.psheet.grow{animation:none!important}
 /* plus menu on the Trade screen (phones) */
 /* ---------- the trade on a football field (same idea as the basketball page) ---------- */
 .trade{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
@@ -3256,7 +3255,7 @@ function rangeBar(a,o){
   <div class="rlab"><div><span>Bad week</span><b>${f1(o.fl)}</b></div><div><span>Typical week</span><b>${f1(o.md)}</b></div><div><span>Great week</span><b>${f1(o.cl)}</b></div></div>`;
 }
 let PP=null;
-function openPlayer(id,from){const a=byId[+id];if(!a)return;PP=a.id;renderPlayer();document.getElementById('pscrim').hidden=false;const ps=document.getElementById('psheet');if(from&&!FC_RM)ps.classList.add('grow');ps.hidden=false;document.getElementById('psBody').scrollTop=0;if(from)fcGrow(ps,from);}
+function openPlayer(id){const a=byId[+id];if(!a)return;PP=a.id;renderPlayer();document.getElementById('pscrim').hidden=false;document.getElementById('psheet').hidden=false;document.getElementById('psBody').scrollTop=0;}
 function closePlayer(){PP=null;document.getElementById('pscrim').hidden=true;document.getElementById('psheet').hidden=true;}
 /* ---------- value history: day-by-day values kept by the hourly refresh (history.json next to the page) ---------- */
 let HIST=null, HIST_P=null;
@@ -5622,12 +5621,6 @@ function fcHoldify(){document.querySelectorAll('[data-hold]:not([data-hw])').for
   ['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,stop));b.addEventListener('contextmenu',e=>e.preventDefault());});}
 function fcHoldOk(b,e){if(!b.hasAttribute('data-hold')||b.dataset.held==='1'||(e&&e.detail===0))return true;const l=b.querySelector('.hl');if(l){l.textContent='Keep holding…';setTimeout(()=>{l.textContent=b.dataset.hold;},1400);}fcShake(b);return false;}
 new MutationObserver(fcHoldify).observe(document.body,{childList:true,subtree:true});
-/* the player card grows from the row you tapped */
-function fcGrow(sheet,from){if(!from||FC_RM||!sheet.animate){sheet.classList.remove('grow');return;}
-  const a=from.getBoundingClientRect(),s=sheet.getBoundingClientRect();if(!a.height){sheet.classList.remove('grow');return;}
-  const ins=`inset(0px ${Math.max(0,s.right-a.right)}px ${Math.max(0,s.height-a.height)}px ${Math.max(0,a.left-s.left)}px round 16px)`;
-  const an=sheet.animate([{transform:`translateY(${a.top-s.top}px)`,clipPath:ins},{transform:'none',clipPath:'inset(0px 0px 0px 0px round 22px)'}],{duration:480,easing:'cubic-bezier(.16,1,.3,1)'});
-  an.onfinish=an.oncancel=()=>sheet.classList.remove('grow');}
 let tt;function toast(m,undo){const t=document.getElementById('toast');t.textContent=m;
   if(undo){const u=document.createElement('button');u.type='button';u.className='t-undo';u.textContent='Undo';u.onclick=()=>{undo();t.hidden=true;};t.appendChild(u);}
   t.hidden=false;t.classList.remove('in');void t.offsetWidth;t.classList.add('in');clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?4500:1500);}
@@ -5650,7 +5643,7 @@ document.addEventListener('click',e=>{
   const sca=t.closest('[data-scadd]'); if(sca){if(!isPro()){openPro();return;}const id=+sca.dataset.scadd;if(!isScouted(id))toggleScout(id);SC_Q='';toast('Scouting '+byId[id].n);renderLeague();return;}
   const scd=t.closest('[data-scdel]'); if(scd){const id=+scd.dataset.scdel;if(isScouted(id))toggleScout(id);toast('Removed '+byId[id].n);renderLeague();return;}
   const sct=t.closest('[data-scout]'); if(sct){if(!isPro()){closePlayer();openPro();return;}const id=+sct.dataset.scout,on=toggleScout(id);toast(on?'Scouting '+byId[id].n+': see the Scouting tab':'Removed '+byId[id].n+' from Scouting');renderPlayer();if(mtab==='league'&&LSUB==='scout')renderLeague();return;}
-  const ppl=t.closest('[data-pp]'); if(ppl&&!t.closest('[data-ftpick],[data-pick],[data-hsel],[data-scadd]')){openPlayer(ppl.dataset.pp,ppl.closest('.sp,li,tr,.te-p')||ppl);return;}
+  const ppl=t.closest('[data-pp]'); if(ppl&&!t.closest('[data-ftpick],[data-pick],[data-hsel],[data-scadd]')){openPlayer(ppl.dataset.pp);return;}
   const ppf=t.closest('[data-ppfind]'); if(ppf){const id=+ppf.dataset.ppfind;closePlayer();FT_ID=id;FT_Q='';FT_LIMIT=4;LSUB='trades';setMain('league');setTimeout(()=>{const s=document.getElementById('ftSearch');if(s)s.scrollIntoView({block:'start',behavior:'smooth'});},350);return;}
   const ppa=t.closest('[data-ppadd]'); if(ppa){const [s,id]=ppa.dataset.ppadd.split(':');closePlayer();addAsset(s,id);toast(s==='A'?'Added to what you get':'Added to what you give');return;}
   const sr=t.closest('[data-star]'); if(sr){const [sd,id]=sr.dataset.star.split(':');addAsset(sd,id);return;}
