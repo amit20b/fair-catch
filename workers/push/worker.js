@@ -338,8 +338,9 @@ async function freshen(env, now = Date.now()) {
   if (!env.GH_REFRESH_TOKEN) return 'no key yet';
   const wf = 'https://api.github.com/repos/amit20b/fair-catch/actions/workflows/refresh.yml';
   const headers = { Authorization: 'Bearer ' + env.GH_REFRESH_TOKEN.trim(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': UA };
-  const l = await fetch(wf + '/runs?per_page=1', { headers });
-  if (l.ok) { const r = ((await l.json()).workflow_runs || [])[0]; if (r && now - new Date(r.created_at) < 40 * 60e3) return 'one ran a short while ago'; }
+  // a "push" run only puts a design change online and leaves the data as it was, so it does not count as a refresh
+  const l = await fetch(wf + '/runs?per_page=20', { headers });
+  if (l.ok) { const r = ((await l.json()).workflow_runs || []).find((x) => x.event !== 'push'); if (r && now - new Date(r.created_at) < 40 * 60e3) return 'one ran a short while ago'; }
   const d = await fetch(wf + '/dispatches', { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{"ref":"main"}' });
   return d.ok ? 'started' : 'GitHub answered ' + d.status;
 }

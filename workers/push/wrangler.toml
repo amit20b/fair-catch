@@ -2,6 +2,7 @@ name = "fair-catch-push"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
+keep_vars = true            # a deploy never removes values set by hand in Cloudflare
 
 # the same database as the main account server (fair-catch-yahoo): read-only use of sessions and user_data,
 # plus its own push_ tables
