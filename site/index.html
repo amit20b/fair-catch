@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-N5YO3qjlivkLE6NrVTlrkiGzUUQQCXPK82lPn4zON+M=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-15mXLrTNMLZQe3q3XJM49Yz8hfuX00xXQau3Zv4D+q8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-yahoo.amitibaum.workers.dev https://fair-catch-push.amitibaum.workers.dev https://api.lemonsqueezy.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -2654,7 +2654,30 @@ function leagueTeams(){
     return {...t,ids:tids,me:t.rid===meId,prof:teamProfile(tids)};
   });
 }
-function lineupGain(before,after){return after.total-before.total;}
+// both lineups after the offer. myGain/thGain: whole roster, bench included. thS: their starters only, which is what makes a manager say yes
+function offerGains(o,myIds,myBase,thIds,thBase){
+  const m=hprof([...myIds.filter(id=>!o.give.includes(id)),...o.get]), t=hprof([...thIds.filter(id=>!o.get.includes(id)),...o.give]);
+  o.myGain=m.total-myBase.total; o.thGain=t.total-thBase.total; o.thS=t.start-thBase.start; return o;
+}
+// redraft: points a week each lineup gains or loses (worked out only for offers that passed everything else)
+let PB={k:null,m:{}};
+function offerPts(o){
+  if(o.mp!=null||!HAS_E||S.mode!=='redraft'||!LCACHE) return o;
+  if(PB.k!==LCACHE) PB={k:LCACHE,m:{}};
+  const me=LCACHE.myT, t=LCACHE.teams.find(x=>x.rid===o.team.rid)||o.team, base=x=>PB.m[x.rid]==null?(PB.m[x.rid]=expPts(x.ids)):PB.m[x.rid];
+  o.mp=expPts([...me.ids.filter(id=>!o.give.includes(id)),...o.get])-base(me); o.tp=expPts([...t.ids.filter(id=>!o.get.includes(id)),...o.give])-base(t); return o;
+}
+// an offer we are ready to suggest: the other manager gets something he can use, and you do not lose points for it
+function makesSense(o){
+  if(S.mode!=='redraft') return o.thGain>=-50&&(o.thS>=40||o.r.b.s>=o.r.a.s*1.03||!!(o.fit&&o.fit.acc>=10));
+  if(!(o.thS>=40&&o.thGain>=0)) return false;
+  offerPts(o); return o.mp==null||(o.mp>=.1&&o.tp>=.1);
+}
+// nothing passes: the offers that come nearest, never one that clearly costs a side points
+function nearOffers(all){
+  const miss=o=>{offerPts(o);return o.r.pct*400+Math.max(0,40-o.thS)*.12+Math.max(0,-o.thGain)*.12+Math.max(0,60-o.myGain)*.12+(o.mp==null?0:30*Math.max(0,-o.mp)+22*Math.max(0,-o.tp));};
+  return all.filter(o=>o.thGain>=-200&&o.myGain>=-60&&o.acc>=15).sort((a,b)=>a.r.pct-b.r.pct).slice(0,300).filter(o=>{offerPts(o);return o.mp==null||(o.mp>=-.2&&o.tp>=-1);}).map(o=>[miss(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,14).map(x=>x[1]);
+}
 // the headline player of an offer: the most valuable one you receive
 function mainGet(it){return it.get.map(id=>byId[id]).sort((a,b)=>val(b)-val(a))[0];}
 const MG=.25;
@@ -2675,11 +2698,13 @@ const sick=a=>!!(a&&hurtNow(a));
 function tradeWhy(o,L){
   const t=o.team, me=L.myT, mine=[], theirs=[];
   const wk=p=>{const arr=L.teams.map(x=>x.prof.pos[p]).sort((a,b)=>a-b);return x=>arr.indexOf(x)/Math.max(1,arr.length-1);}; // 0 = weakest in the league
-  const gp=[...new Set(o.give.map(id=>byId[id].p))], rp=[...new Set(o.get.map(id=>byId[id].p))];
+  const net=p=>o.get.reduce((s,id)=>s+(byId[id].p===p?val(byId[id]):0),0)-o.give.reduce((s,id)=>s+(byId[id].p===p?val(byId[id]):0),0);
+  const gp=[...new Set(o.give.map(id=>byId[id].p))].filter(p=>net(p)<0), rp=[...new Set(o.get.map(id=>byId[id].p))].filter(p=>net(p)>0);
   for(const p of gp){const f=wk(p)(t.prof.pos[p]); if(f<=.4) theirs.push(`fills their weak ${p} spot`);}
   const lostStart=o.get.filter(id=>t.prof.startIds.includes(id)).length;
   if(!lostStart) theirs.push('they give up bench depth, not a starter');
-  else if(o.thGain>0) theirs.push('their lineup still gets better');
+  else if((o.thS==null?o.thGain:o.thS)>=40) theirs.push('their lineup still gets better');
+  if(o.thS>=40){const aft=hprof([...t.ids.filter(id=>!o.get.includes(id)),...o.give]).startIds, st=o.give.filter(id=>aft.includes(id)).sort((a,b)=>val(byId[b])-val(byId[a]))[0]; if(st!=null) theirs.unshift(`${byId[st].n} starts for them right away`);}
   for(const p of rp){const f=wk(p)(me.prof.pos[p]); if(f<=.4) mine.push(`fixes your weak ${p} spot`);}
   const mylost=o.give.filter(id=>me.prof.startIds.includes(id)).length;
   if(!mylost) mine.push('you only give up bench depth');
@@ -2687,11 +2712,15 @@ function tradeWhy(o,L){
   if(hurtTheirs.length&&gp.includes(byId[hurtTheirs[0]].p)) theirs.unshift(`${byId[hurtTheirs[0]].n} is out, so they need ${anP(byId[hurtTheirs[0]].p)}`);
   const f=o.fit||(()=>{try{return tradeFit(o);}catch(e){return null;}})();
   if(f){const th2=theirs.filter(x=>!f.theirs.some(y=>y.startsWith("they're thin at ")&&x.endsWith(y.slice(-2)+' spot')));theirs.length=0;theirs.push(...f.theirs,...th2.filter(x=>!f.theirs.includes(x)));mine.unshift(...f.mine.filter(x=>!mine.some(m=>m.includes(x.slice(-6)))));}
-  return {mine:[...new Set(mine)].slice(0,2),theirs:[...new Set(theirs)].slice(0,2),warn:f?f.warn.slice(0,1):[]};
+  const no=[]; if(o.thS!=null&&o.thS<40) no.push('it does not make their lineup better, so a yes is unlikely');
+  if(o.mp!=null&&o.mp<=-.1) no.push(`you lose about ${f1(-o.mp)} points a week`);
+  return {mine:[...new Set(mine)].slice(0,2),theirs:[...new Set(theirs)].slice(0,2),warn:[...no,...(f?f.warn:[])].slice(0,no.length||1)};
 }
 // chance the other manager says yes: close value, a better lineup for them, filling a need and not being asked for their best player
 function acceptScore(o){
-  let s=50+Math.max(-25,Math.min(35,o.thGain/10));
+  // no better lineup, no reason to say yes: it starts low and grows with what their starters gain
+  const g=o.thS==null?o.thGain:o.thS+.5*(o.thGain-o.thS), red=S.mode==='redraft';
+  let s=(red?18:28)+(g>0?(red?54:44)*(1-Math.exp(-g/260)):Math.max(-14,g/12));
   if(o.r.diff>0) s-=Math.min(25,o.r.pct*300); else s+=Math.min(15,o.r.pct*200);
   if(o.get.length>=2&&o.give.length<o.get.length) s-=6;
   try{const f=tradeFit(o);o.fit=f;s+=f.acc;}catch(e){}
@@ -2720,16 +2749,14 @@ function leagueData(){
       const r=evaluate(get,give);                       // A = what I receive
       if(r.pct>.08) continue;                           // near-even on value: a deal the other manager can actually accept
       if(marketGap(get,give)>MG) continue;           // and near-even in the eyes of the other manager too
-      const myAfter=hprof([...myT.ids.filter(id=>!give.includes(id)),...get]);
-      const thAfter=hprof([...t.ids.filter(id=>!get.includes(id)),...give]);
-      const myGain=lineupGain(myHP,myAfter), thGain=lineupGain(tHP,thAfter);
-      if(myGain<60||thGain<0) continue;               // must help both lineups, so the other manager has a reason to say yes
-      found.push({team:t,give,get,r,myGain,thGain});
+      const f=offerGains({team:t,give,get,r},myT.ids,myHP,t.ids,tHP);
+      if(f.myGain<60||f.thGain<0||f.thS<40) continue;  // must help both lineups, so the other manager has a reason to say yes
+      found.push(f);
     }
     let list=found;
     if(HAS_E&&S.mode==='redraft'){const m0=expPts(myT.ids), t0=expPts(t.ids);
       found.sort((a,b)=>(b.myGain+.5*Math.max(0,b.thGain))-(a.myGain+.5*Math.max(0,a.thGain)));
-      list=found.slice(0,400).filter(f=>{f.mp=expPts([...myT.ids.filter(id=>!f.give.includes(id)),...f.get])-m0;f.tp=expPts([...t.ids.filter(id=>!f.get.includes(id)),...f.give])-t0;return f.mp>=0&&f.tp>=-.3;});}
+      list=found.slice(0,400).filter(f=>{f.mp=expPts([...myT.ids.filter(id=>!f.give.includes(id)),...f.get])-m0;f.tp=expPts([...t.ids.filter(id=>!f.get.includes(id)),...f.give])-t0;return f.mp>=.1&&f.tp>=.1;});}
     const rk=f=>f.mp!=null?f.mp*900+450*Math.max(0,f.tp)+f.myGain+.5*Math.max(0,f.thGain):f.myGain+.5*Math.max(0,f.thGain);
     list.sort((a,b)=>rk(b)-rk(a));
     // keep the two best, avoiding near-duplicates
@@ -2800,7 +2827,9 @@ function tradeFit(o){
   const th=M.by[o.team.rid], me=Object.values(M.by).find(m=>m.me); if(!th||!me) return {acc:0,my:0,theirs:[],mine:[],warn:[]};
   let acc=0, my=0; const theirs=[], mine=[], warn=[];
   const recv=o.give.map(id=>byId[id]).filter(Boolean), send=o.get.map(id=>byId[id]).filter(Boolean);
-  const rp=[...new Set(recv.map(a=>a.p))], sp=[...new Set(send.map(a=>a.p))];
+  // a position on both sides of the deal counts only for whoever comes out ahead there
+  const net=p=>recv.reduce((t,a)=>t+(a.p===p?val(a):0),0)-send.reduce((t,a)=>t+(a.p===p?val(a):0),0);
+  const rp=[...new Set(recv.map(a=>a.p))].filter(p=>net(p)>0), sp=[...new Set(send.map(a=>a.p))].filter(p=>net(p)<0);
   rp.forEach(p=>{ if(!SLOT_POS.includes(p)) return;
     if(th.need[p]>0){acc+=14*th.need[p]; if(th.need[p]>=.5) theirs.push(`they're thin at ${p}`);}
     if(th.hunt[p]){acc+=6; theirs.push(`they've added ${th.adds[p]} ${p}s this season`);}
@@ -2842,14 +2871,13 @@ function improveOffer(src){
   const get=ids(src.get), give=ids(src.give);
   if(get.length<src.get.length||give.length<src.give.length||!get.every(id=>t.ids.includes(id))||!give.every(id=>L.myT.ids.includes(id))) return null; // players have moved since
   const myB=hprof(L.myT.ids), thB=hprof(t.ids);
-  const r=evaluate(get,give), base={team:t,give,get,r,mg:marketGap(get,give),
-    myGain:hprof([...L.myT.ids.filter(id=>!give.includes(id)),...get]).total-myB.total,thGain:hprof([...t.ids.filter(id=>!get.includes(id)),...give]).total-thB.total};
+  const r=evaluate(get,give), base=offerGains({team:t,give,get,r,mg:marketGap(get,give)},L.myT.ids,myB,t.ids,thB);
   base.acc=acceptScore(base);
   const main=get.slice().sort((a,b)=>val(byId[b])-val(byId[a]))[0];
   const res=finderOffers(main); const pool=res?res.all:[];
   const key=o=>[...o.give].sort().join()+'|'+[...o.get].sort().join(), bk=key(base);
   const shared=o=>o.give.filter(id=>give.includes(id)).length+o.get.filter(id=>get.includes(id)).length;
-  const better=o=>key(o)!==bk&&o.r.pct<=.12&&o.thGain>=-150&&((o.myGain>=base.myGain+60&&o.acc>=base.acc-4)||(o.acc>=base.acc+8&&o.myGain>=base.myGain-40));
+  const better=o=>key(o)!==bk&&o.r.pct<=.12&&o.thGain>=Math.min(0,base.thGain)&&((o.myGain>=base.myGain+60&&o.acc>=base.acc-4)||(o.acc>=base.acc+8&&o.myGain>=base.myGain-40))&&(offerPts(o).mp==null||o.mp>=Math.min(0,offerPts(base).mp)-.3);
   const sc=o=>Math.min(o.myGain-base.myGain,500)+10*Math.min(o.acc-base.acc,25)+220*shared(o)-15*(o.give.length+o.get.length);
   const kept=[];
   for(const o of pool.filter(better).sort((a,b)=>sc(b)-sc(a))){ if(kept.length>=2) break;
@@ -2904,17 +2932,14 @@ function finderOffers(tid){
     if(r.pct>.15) continue;
     const mg=marketGap(get,give);
     if(mg>.25) continue;
-    const myAfter=hprof([...myT.ids.filter(id=>!give.includes(id)),...get]);
-    const thAfter=hprof([...t.ids.filter(id=>!get.includes(id)),...give]);
-    const o={team:t,give,get,r,mg,myGain:myAfter.total-myBase.total,thGain:thAfter.total-thBase.total}; o.acc=acceptScore(o); all.push(o);
+    const o=offerGains({team:t,give,get,r,mg},myT.ids,myBase,t.ids,thBase); o.acc=acceptScore(o); all.push(o);
   }
   const score=o=>{const f=o.fit||{acc:0,my:0};return FT_SORT==='accept'?o.acc*20+.3*o.myGain-1500*o.r.pct:o.myGain+.6*Math.min(o.thGain,400)-2500*o.r.pct-25*(o.give.length+o.get.length)+120*f.my+6*f.acc;};
   const pickDistinct=(list,n)=>{const kept=[];for(const o of list.sort((a,b)=>score(b)-score(a))){if(kept.length>=n)break;
     if(kept.some(k=>k.give.join()===o.give.join()||(k.get.join()===o.get.join()&&k.give.every(id=>o.give.includes(id)))))continue;kept.push(o);}return kept;};
-  // fair = the same bar as the trade ideas on value, and it must not hurt their lineup much
-  // a fair offer must also help your lineup (not just be even), and the other side must not get worse
-  const fair=pickDistinct(all.filter(o=>o.r.pct<=.08&&o.mg<=MG&&o.thGain>=-50&&o.myGain>=60),16);
-  const close=fair.length?[]:pickDistinct(all.filter(o=>o.thGain>=-300&&o.myGain>=-100).sort((a,b)=>a.r.pct-b.r.pct).slice(0,60),4);
+  // fair = the same bar as the trade ideas: close on value, and both lineups get better (makesSense)
+  const fair=pickDistinct(all.filter(o=>o.r.pct<=.08&&o.mg<=MG&&o.myGain>=60&&makesSense(o)),16);
+  const close=fair.length?[]:pickDistinct(nearOffers(all),4);
   return {team:t,fair,close,all};
 }
 function faMove(tid){ // the target is a free agent: best player to drop for him
@@ -2926,14 +2951,17 @@ function whyHtml(o){
   const w=LCACHE?tradeWhy(o,LCACHE):{mine:[],theirs:[],warn:[]},ac=acceptLbl(o.acc==null?(o.acc=acceptScore(o)):o.acc);
   return `<div class="idea-why"><span class="tag ${ac[0]==='good'?'win':ac[0]==='bad'?'lose':'even'}">${ac[1]}</span>${w.theirs.length?`<span><b>For them:</b> ${esc(w.theirs.join('; '))}</span>`:''}${w.mine.length?`<span><b>For you:</b> ${esc(w.mine.join('; '))}</span>`:''}${w.warn&&w.warn.length?`<span><b>Heads up:</b> ${esc(w.warn.join('; '))}</span>`:''}</div>`;
 }
+function gainLine(o){
+  offerPts(o); const pts=o.mp!=null, v=pts?[o.mp,o.tp].map(x=>Math.abs(x)<.05?0:x):[o.myGain,o.thGain], sg=x=>`<b class="${x>=0?'up':'down'}">${x>=0?'+':'−'}${pts?f1(Math.abs(x)):fmt(Math.abs(x))}</b>`;
+  return `Your lineup ${sg(v[0])} · Their lineup ${sg(v[1])}${pts?' points a week':o.thGain>=0?' <em>they gain too</em>':''}`;
+}
 function finderCard(o,i){
   const fairTxt=o.r.pct<=.05?['even','Fair on value']:o.r.diff>0?['win','Slightly in your favor']:['lose','Slightly in their favor'];
   const lbl=o.r.pct>.08?(o.r.diff>0?['win',`You win by ${Math.round(o.r.pct*100)}%`]:['lose',`You overpay ${Math.round(o.r.pct*100)}%`]):fairTxt;
-  const sg=v=>`<b class="${v>=0?'up':'down'}">${v>=0?'+':'−'}${fmt(Math.abs(v))}</b>`;
   return `<li class="idea dlc"><div class="idea-h"><span>with <b>${esc(o.team.name)}</b>${o.team.rec?` <small>(${esc(o.team.rec)})</small>`:''}</span><span class="tag ${lbl[0]}">${lbl[1]}</span></div>
     ${dealField(o.give,o.get)}${yesBar(o)}
     ${whyHtml(o)}
-    <div class="idea-f"><span>Your lineup ${sg(o.myGain)} · Their lineup ${sg(o.thGain)}${o.thGain>=0?' <em>they gain too</em>':''}</span><span class="rd-acts"><button class="btn" type="button" data-pitch="f${i}">Write a pitch</button><button class="btn primary" type="button" data-ftload="${i}">Open trade</button></span></div></li>`;
+    <div class="idea-f"><span>${gainLine(o)}</span><span class="rd-acts"><button class="btn" type="button" data-pitch="f${i}">Write a pitch</button><button class="btn primary" type="button" data-ftload="${i}">Open trade</button></span></div></li>`;
 }
 /* ---------- someone wants your player: what to ask for back, three ways ---------- */
 let AK={id:null,rid:null,res:null,key:'',shown:[]};
@@ -2948,9 +2976,7 @@ function askOffers(give,rid){
         if(rid!=null&&j<12) for(let k=j+1;k<Math.min(pool.length,12);k++) gets.push([pool[i],pool[j],pool[k]]);}}
     for(const get of gets){
       const r=evaluate(get,give); if(r.pct>.2) continue;
-      const o={team:t,give:give.slice(),get,r,mg:marketGap(get,give),
-        myGain:hprof([...myT.ids.filter(id=>!give.includes(id)),...get]).total-myBase.total,
-        thGain:hprof([...t.ids.filter(id=>!get.includes(id)),...give]).total-thBase.total};
+      const o=offerGains({team:t,give:give.slice(),get,r,mg:marketGap(get,give)},myT.ids,myBase,t.ids,thBase);
       o.acc=acceptScore(o); out.push(o);
     }
   }
@@ -2961,11 +2987,11 @@ function askOffers(give,rid){
   const myFit=o=>o.fit?o.fit.my:0, edge=o=>o.r.diff>0?o.r.diff:0;
   const L3={
     // what you need: fills your weak spots and helps your lineup, close to fair so he can say yes
-    need:sane.filter(o=>o.myGain>0&&o.r.pct<=.1&&o.acc>=40).sort((a,b)=>(myFit(b)*900+b.myGain-250*extra(b))-(myFit(a)*900+a.myGain-250*extra(a))),
+    need:sane.filter(o=>o.myGain>0&&o.r.pct<=.1&&o.acc>=35&&makesSense(o)).sort((a,b)=>(myFit(b)*900+b.myGain-250*extra(b))-(myFit(a)*900+a.myGain-250*extra(a))),
     // what you want: the most you can ask for that is still a real offer (up to 15% your way)
-    want:sane.filter(o=>o.myGain>-100&&(o.r.diff>=0||o.r.pct<=.04)&&o.r.pct<=.15&&o.acc>=30).sort((a,b)=>(b.myGain+edge(b)*.4-200*extra(b))-(a.myGain+edge(a)*.4-200*extra(a))),
+    want:sane.filter(o=>o.myGain>-100&&(o.r.diff>=0||o.r.pct<=.04)&&o.r.pct<=.15&&o.acc>=20).sort((a,b)=>(b.myGain+edge(b)*.4-200*extra(b))-(a.myGain+edge(a)*.4-200*extra(a))),
     // what he will probably say yes to: the best chance, still fair for you
-    yes:sane.filter(o=>o.myGain>=-50&&o.r.pct<=.1&&o.acc>=35).sort((a,b)=>((b.acc-4*extra(b))-(a.acc-4*extra(a)))||(b.myGain-a.myGain))};
+    yes:sane.filter(o=>o.myGain>=-50&&o.r.pct<=.1&&o.acc>=30&&(S.mode!=='redraft'||offerPts(o).mp==null||o.mp>=-.5)).sort((a,b)=>((b.acc-4*extra(b))-(a.acc-4*extra(a)))||(b.myGain-a.myGain))};
   // share the options out fairly: one card per list at a time, no repeats, a different main player first
   const res={need:[],want:[],yes:[]};
   for(const pass of [1,2]) for(let round=0;round<3;round++) for(const k of ['need','want','yes']){
@@ -3016,17 +3042,15 @@ async function shopOffers(give,prog){
     for(const get of gets){
       const r=evaluate(get,give); if(r.pct>.15) continue;
       const mg=marketGap(get,give); if(mg>.25) continue;
-      const myAfter=hprof([...myT.ids.filter(id=>!give.includes(id)),...get]);
-      const thAfter=hprof([...t.ids.filter(id=>!get.includes(id)),...give]);
-      const o={team:t,give:give.slice(),get,r,mg,myGain:myAfter.total-myBase.total,thGain:thAfter.total-thBase.total}; o.acc=acceptScore(o); all.push(o);
+      const o=offerGains({team:t,give:give.slice(),get,r,mg},myT.ids,myBase,t.ids,thBase); o.acc=acceptScore(o); all.push(o);
     }
   }
   const score=o=>{const f=o.fit||{acc:0,my:0};return FT_SORT==='accept'?o.acc*20+.3*o.myGain-1500*o.r.pct:o.myGain+.6*Math.min(o.thGain,400)-2500*o.r.pct-25*o.get.length+120*f.my+6*f.acc;};
   // at most two offers per team, so you see the whole league
   const pick=(list,n)=>{const kept=[],per={};for(const o of list.sort((a,b)=>score(b)-score(a))){if(kept.length>=n)break;
     const k=o.team.rid;if((per[k]||0)>=2)continue;if(kept.some(x=>x.team===o.team&&x.get.every(id=>o.get.includes(id))))continue;per[k]=(per[k]||0)+1;kept.push(o);}return kept;};
-  const fair=pick(all.filter(o=>o.r.pct<=.08&&o.mg<=MG&&o.thGain>=-50&&o.myGain>=60),16);
-  const close=fair.length?[]:pick(all.filter(o=>o.thGain>=-300&&o.myGain>=-100).sort((a,b)=>a.r.pct-b.r.pct).slice(0,80),4);
+  const fair=pick(all.filter(o=>o.r.pct<=.08&&o.mg<=MG&&o.myGain>=60&&makesSense(o)),16);
+  const close=fair.length?[]:pick(nearOffers(all),4);
   return {fair,close,all};
 }
 async function tradeFor(give,wants,prog){
@@ -3046,17 +3070,15 @@ async function tradeFor(give,wants,prog){
       if(gv.length>=4&&gt.length<=1) continue;
       const r=evaluate(gt,gv); if(r.pct>.15) continue;
       const mg=marketGap(gt,gv); if(mg>.25) continue;
-      const myAfter=hprof([...myT.ids.filter(id=>!gv.includes(id)),...gt]);
-      const thAfter=hprof([...t.ids.filter(id=>!gt.includes(id)),...gv]);
-      const o={team:t,give:gv,get:gt,r,mg,myGain:myAfter.total-myBase.total,thGain:thAfter.total-thBase.total,exact:gv.length===give.length&&gt.length===mustGet.length}; o.acc=acceptScore(o); all.push(o);
+      const o=offerGains({team:t,give:gv,get:gt,r,mg,exact:gv.length===give.length&&gt.length===mustGet.length},myT.ids,myBase,t.ids,thBase); o.acc=acceptScore(o); all.push(o);
     }
   }
   const score=o=>(FT_SORT==='accept'?o.acc*20+.3*o.myGain-1500*o.r.pct:o.myGain+.6*Math.min(o.thGain,400)-2500*o.r.pct-25*(o.give.length+o.get.length))+(o.exact?100000:0);
   const pick=(list,n)=>{const kept=[],per={};for(const o of list.sort((a,b)=>score(b)-score(a))){if(kept.length>=n)break;
     const k=o.team.rid;if((per[k]||0)>=5)continue;if(kept.some(x=>x.team===o.team&&x.give.join()===o.give.join()))continue;
     if(kept.some(x=>x.team===o.team&&x.get.join()===o.get.join()&&x.give.every(id=>o.give.includes(id))))continue;per[k]=(per[k]||0)+1;kept.push(o);}return kept;};
-  const fair=pick(all.filter(o=>o.r.pct<=.08&&o.mg<=MG&&o.thGain>=-50&&o.myGain>=60),16);
-  const close=fair.length?[]:pick(all.filter(o=>o.thGain>=-300&&o.myGain>=-100).sort((a,b)=>a.r.pct-b.r.pct).slice(0,80),4);
+  const fair=pick(all.filter(o=>o.r.pct<=.08&&o.mg<=MG&&o.myGain>=60&&makesSense(o)),16);
+  const close=fair.length?[]:pick(nearOffers(all),4);
   return {fair,close,all};
 }
 function shopBox(){
@@ -3102,8 +3124,8 @@ function renderShop(){
       +(R.fair.length>SH_LIMIT?`<div style="text-align:center;margin-top:10px"><button class="btn" type="button" data-shmore="1">Show more offers (${R.fair.length-SH_LIMIT} more)</button></div>`:'');
   }else if(R.close.length){
     SH_SHOWN=R.close;
-    out.innerHTML=`<p class="muted" style="margin:10px 0 8px">No fully fair deal for ${nm} that also helps your lineup. These are the closest: open one and use Balance to even it out.</p><ul class="ideas">${SH_SHOWN.map(card).join('')}</ul>`;
-  }else{SH_SHOWN=[];out.innerHTML=`<p class="muted" style="margin:10px 0 0">No team has a fair package for ${nm} right now. Try fewer or different players.</p>`;}
+    out.innerHTML=`<p class="muted" style="margin:10px 0 8px">No deal for ${nm} is fair and makes both teams better right now. These come closest: open one and change it.</p><ul class="ideas">${SH_SHOWN.map(card).join('')}</ul>`;
+  }else{SH_SHOWN=[];out.innerHTML=`<p class="muted" style="margin:10px 0 0">No trade for ${nm} makes sense right now. Try fewer or different players.</p>`;}
 }
 function renderFinder(){
   document.querySelectorAll('#ftStars .star').forEach(b=>{const on=+b.dataset.ftpick===FT_ID;if(on!==b.classList.contains('on')){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const k=b.querySelector('.ck');if(k)k.remove();else if(on)b.insertAdjacentHTML('beforeend',CK);}});
@@ -3131,12 +3153,12 @@ function renderFinder(){
   const sortBar=`<div class="ft-sort" role="group" aria-label="Sort offers"><button type="button" data-ftsort="me" aria-pressed="${FT_SORT==='me'}">Best for my lineup</button><button type="button" data-ftsort="accept" aria-pressed="${FT_SORT==='accept'}">Most likely to be accepted</button></div>`;
   if(R.fair.length){
     FT_SHOWN=R.fair.slice(0,FT_LIMIT);
-    body=warn+sortBar+`<p class="muted" style="margin:0 0 8px">${R.fair.length} fair offer${R.fair.length>1?'s':''} for ${esc(a.n)}, all of them make your lineup better. Offers that help their lineup too are the easiest to get accepted.</p><ul class="ideas">${FT_SHOWN.map(finderCard).join('')}</ul>`
+    body=warn+sortBar+`<p class="muted" style="margin:0 0 8px">${R.fair.length} fair offer${R.fair.length>1?'s':''} for ${esc(a.n)}, ${S.mode==='redraft'?'and every one makes both lineups better':'all of them make your lineup better. Offers that help their lineup too are the easiest to get accepted'}.</p><ul class="ideas">${FT_SHOWN.map(finderCard).join('')}</ul>`
       +(R.fair.length>FT_LIMIT?`<div style="text-align:center;margin-top:10px"><button class="btn" type="button" data-ftmore="1">Show more offers (${R.fair.length-FT_LIMIT} more)</button></div>`:'');
   }else if(R.close.length){
     FT_SHOWN=R.close;
-    body=`<p class="muted" style="margin:0 0 8px">No offer from your roster is fully fair for ${esc(a.n)}. These are the closest, but a bit uneven: open one in the Trade builder and use Balance to even it out.</p><ul class="ideas">${FT_SHOWN.map(finderCard).join('')}</ul>`;
-  }else{FT_SHOWN=[];body=`<p class="muted" style="margin:0">Nothing on your roster adds up to ${esc(a.n)}'s value in a deal ${esc(own.name)} would take. Try a cheaper target at the same position.</p>`;}
+    body=`<p class="muted" style="margin:0 0 8px">No trade for ${esc(a.n)} is fair and makes both teams better right now. These come closest: open one in the Trade builder and change it.</p><ul class="ideas">${FT_SHOWN.map(finderCard).join('')}</ul>`;
+  }else{FT_SHOWN=[];body=`<p class="muted" style="margin:0">No trade for ${esc(a.n)} makes sense right now: every fair price would cost you or ${esc(own.name)} points. Try another player at his position.</p>`;}
   out.innerHTML=head+body;
 }
 function loadTrade(it){PARTNER=it.team.rid;LOADED_K=trK({rid:it.team.rid,get:names(it.get),give:names(it.give)});TL={A:it.get.slice(),B:it.give.slice(),example:false};LSUB='builder';if(mtab==='league'){T=TL;}setMain('league');window.scrollTo(0,0);toast('Trade loaded in Trade builder');}
@@ -3206,7 +3228,7 @@ function renderLeague(){
     return `<li class="idea dlc"><div class="idea-h"><span>with <b>${esc(it.team.name)}</b>${it.team.rec?` <small>(${esc(it.team.rec)})</small>`:''}</span><span class="tag ${lbl[0]}">${lbl[1]}</span></div>
       ${dealField(it.give,it.get)}${yesBar(it)}
       ${whyHtml(it)}
-      <div class="idea-f"><span>Your lineup <b class="up">+${fmt(it.myGain)}</b> · Their lineup <b class="${it.thGain>=0?'up':'down'}">${it.thGain>=0?'+':'−'}${fmt(Math.abs(it.thGain))}</b></span><span class="rd-acts"><button class="btn" type="button" data-pitch="l${i}">Write a pitch</button><button class="btn primary" type="button" data-load="${i}">Open trade</button></span></div></li>`;};
+      <div class="idea-f"><span>${gainLine(it)}</span><span class="rd-acts"><button class="btn" type="button" data-pitch="l${i}">Write a pitch</button><button class="btn primary" type="button" data-load="${i}">Open trade</button></span></div></li>`;};
   const sw=LEAGUES.length>1?`<div class="lg-switch" role="group" aria-label="Choose league">${LEAGUES.map((l,i)=>`<button type="button" data-lg="${i}" aria-pressed="${l===LEAGUE}"><small>${esc(l.platform||'')}</small>${esc(l.name)}</button>`).join('')}</div>`:'';
   const SEC={
     overview:()=>`${espnStale()}${fxStale()}${manStale()}${!CONN.length?`<div class="box cn-banner"><div><b>This is a demo league.</b><span class="muted"> Connect your own Sleeper league to see your team, trade ideas and offers.</span></div><button type="button" class="btn primary" data-lgadd="1">Connect my league</button></div>`:''}
@@ -3905,9 +3927,8 @@ function solveOffer(){
   if(!give.length||!get.length||!team) return {...base,err:!team?'Which team sent it? Pick the team below.':!give.length?"We couldn't find any of your players in the offer.":"We couldn't find the players you would get."};
   const askQ=(OF_ASK.find(x=>x[0]===OFS.ask)||[])[2]||''; const I=ofIntent((askQ+' '+(OFS.q||'')).trim(),OFS.text);
   const myIds=L.myT.ids, after=ids=>[...myIds.filter(id=>!give.includes(id)),...ids];
-  const myB=hprof(myIds).total, thB=hprof(team.ids).total;
-  const mk=(gt,gv)=>{const r=evaluate(gt,gv);const o={team,give:gv,get:gt,r,mg:marketGap(gt,gv),
-    myGain:hprof([...myIds.filter(id=>!gv.includes(id)),...gt]).total-myB,thGain:hprof([...team.ids.filter(id=>!gt.includes(id)),...gv]).total-thB};o.acc=acceptScore(o);return o;};
+  const myB=hprof(myIds), thB=hprof(team.ids);
+  const mk=(gt,gv)=>{const r=evaluate(gt,gv);const o=offerGains({team,give:gv,get:gt,r,mg:marketGap(gt,gv)},myIds,myB,team.ids,thB);o.acc=acceptScore(o);return o;};
   const o0=mk(get,give), d0=ofDepth(myIds,L), d1=ofDepth(after(get),L);
   // positions this trade leaves weak (a starter below a normal starter, or fewer good players than before)
   const holes=SLOT_POS.filter(p=>(d1[p].weak.length>d0[p].weak.length)||(d1[p].good<d1[p].req&&d1[p].good<d0[p].good));
@@ -4733,9 +4754,8 @@ function radarSearch(L,t,fits){
   const myHP=hprof(L.myT.ids), tHP=hprof(t.ids), G=sets(mine), H=sets(theirs); let best=null;
   for(const give of G) for(const get of H){
     const f=fits({give,get}); if(!f) continue; const r=evaluate(get,give); if(r.pct>.1||marketGap(get,give)>MG) continue;
-    const myGain=lineupGain(myHP,hprof([...L.myT.ids.filter(id=>!give.includes(id)),...get])); if(myGain<0) continue;
-    const thGain=lineupGain(tHP,hprof([...t.ids.filter(id=>!get.includes(id)),...give])); if(thGain<0) continue;
-    const sc=f*150+Math.min(myGain,600)+.7*Math.min(thGain,600)-20*(give.length+get.length); if(!best||sc>best.sc) best={team:t,give,get,r,myGain,thGain,sc};
+    const o=offerGains({team:t,give,get,r},L.myT.ids,myHP,t.ids,tHP); if(o.myGain<0||o.thGain<0) continue;
+    o.sc=f*150+Math.min(o.myGain,600)+.7*Math.min(o.thGain,600)-20*(give.length+get.length); if((!best||o.sc>best.sc)&&makesSense(o)) best=o;
   }
   return best;
 }
@@ -4785,8 +4805,7 @@ function radarOne(){
 function pitchText(give,get,rid,tone){
   const L=leagueData(), th=L.teams.find(t=>t.rid===+rid); if(!th) return '';
   const o={team:th,give,get,r:evaluate(get,give)};
-  const thHP=hprof(th.ids), thAfter=hprof([...th.ids.filter(id=>!get.includes(id)),...give]); o.thGain=lineupGain(thHP,thAfter);
-  const myHP=hprof(L.myT.ids), myAfter=hprof([...L.myT.ids.filter(id=>!give.includes(id)),...get]); o.myGain=lineupGain(myHP,myAfter);
+  offerGains(o,L.myT.ids,hprof(L.myT.ids),th.ids,hprof(th.ids));
   let w={theirs:[]}; try{w=tradeWhy(o,L);}catch(e){}
   const nm=ids=>{const n=ids.map(id=>byId[id].n);return n.length>1?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n[0];};
   const lines=[];
@@ -4794,7 +4813,7 @@ function pitchText(give,get,rid,tone){
   lines.push(`You get ${nm(give)}, I get ${nm(get)}.`);
   const why=[];
   (w.theirs||[]).forEach(t=>why.push(t.replace(/\bthey're thin at (\w+)/gi,'it fills your thin $1 spot').replace(/\bthey're\b/gi,"you're").replace(/\bthey\b/gi,'you').replace(/\btheir\b/gi,'your').replace(/\bthem\b/gi,'you')));
-  if(o.thGain>0&&!why.some(x=>/lineup/.test(x))) why.push('your starting lineup gets stronger');
+  if(o.thS>=40&&!why.some(x=>/lineup/.test(x))) why.push('your starting lineup gets stronger');
   give.forEach(id=>{const a=byId[id],s=poSched(a);if(s&&s.cls==='up')why.push(`${a.n} has an easy playoff schedule`);});
   try{const d=tradeOddsDelta(give,get,rid);if(d&&d.th.ch1-d.th.ch0>=.01)why.push(`it raises your title odds from ${opct(d.th.ch0)} to ${opct(d.th.ch1)}`);}catch(e){}
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1), uniq=[...new Set(why)].slice(0,3), list=uniq.length>1?uniq.slice(0,-1).join(', ')+' and '+uniq[uniq.length-1]:uniq[0];
