@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0w97Xsq65qVaKdfKKkOtSHSuxG4QKYPMV0HletQMSy0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-voZFQ44uxBB/3Rk9pXXVt4OkwFSTwq0RYDXzO1yOx2Y=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -200,6 +200,7 @@ h2{font:400 30px/1 var(--fd);letter-spacing:.02em;margin:0;text-transform:upperc
 .sp-w .tb{left:-9px;right:auto;top:-2px;min-width:28px;height:16px;padding:0 4px;font-size:9.5px;line-height:16px;box-shadow:0 0 0 1.5px var(--bg),inset 0 0 0 1px rgba(255,255,255,.2)}
 .sp-n{max-width:100%;padding:4px 9px 5px;border-radius:10px;background:var(--bg);font-size:13.5px;line-height:1.2;font-weight:700}
 .sp-n b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-n small{font-size:12.5px;color:#C3CCEA;white-space:nowrap}.sp-n i{font-style:normal;font-weight:800;color:var(--even)}.sp-n i.o{color:var(--lose)}
+.sp-n{position:relative}.sp-n .ist{position:absolute;z-index:2;top:-18px;inset-inline-end:-5px;padding:2px 6px;border-radius:7px;background:var(--even);color:#070B1A;font:800 11px/1.25 var(--f);letter-spacing:.02em;box-shadow:0 0 0 2px var(--bg)}.sp-n .ist.o{background:#FF7488}
 .sp-x{position:absolute;right:8px;top:-3px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--ink)}.sp-x::after{content:"";position:absolute;inset:-9px}
 .sp-a{color:var(--sc)}.sp-a i{display:grid;place-items:center;width:calc(70px*var(--k,1));height:calc(70px*var(--k,1));border-radius:50%;background:var(--bg)}.sp-a i svg{width:24px;height:24px}
 .sp-a .sp-n{color:var(--sc)}.sp-a:active i{background:var(--card-3)}
@@ -744,7 +745,7 @@ footer a{color:var(--muted)}
 .rcx .t>i,.rcx .t>u,.rcx .t>em{transition:left .9s cubic-bezier(.3,1.1,.5,1),width .9s cubic-bezier(.3,1.1,.5,1)}
 @media (min-width:601px){.rcx li{grid-template-columns:210px 1fr}.deals{margin-inline:0;padding-inline:0}}
 @media (max-width:350px){.jp .sp-w svg{width:52px;height:50px}.jp .sp-n{font-size:11.5px;padding:3px 4px}.trp .n{font-size:66px}.trp svg{width:98px}.rcx li{grid-template-columns:92px 1fr}}
-.jp .sp-w svg{width:54px;height:64px}.jp i.q-pg{color:var(--pg)}.jp i.q-sg{color:var(--sg)}.jp i.q-sf{color:var(--sf)}.jp i.q-pf{color:var(--pf)}.jp i.q-c{color:var(--c)}.jp .sp-n i{font-weight:800}.jp .sp-n i.o{color:var(--lose)}.jp .sp-n i.w{color:var(--even)}
+.jp .sp-w svg{width:54px;height:64px}.sp-n i.q-pg{color:var(--pg)}.sp-n i.q-sg{color:var(--sg)}.sp-n i.q-sf{color:var(--sf)}.sp-n i.q-pf{color:var(--pf)}.sp-n i.q-c{color:var(--c)}.jp .sp-n i{font-weight:800}.jp .sp-n i.o{color:var(--lose)}.jp .sp-n i.w{color:var(--even)}
 .lhd{margin-top:22px}.lgbody>.lhd:first-child,.lgbody>.hq:first-child{margin-top:0}
 .lgbody .dl{margin:0 0 14px}
 /* a trade on a small court: they get on the left, you get on the right */
@@ -960,7 +961,7 @@ function compute(){
   P.forEach(function(p){p.vr=Math.round(p.ros/mx.ros*10000);p.vd=Math.round(p.dyn/mx.dyn*10000)});
   VAL.dsSorted=P.slice().sort(function(a,b){return b.vd-a.vd});
   VAL.rank=P.slice().sort(function(a,b){return val(b)-val(a)});
-  VAL.rank.forEach(function(p,i){p.rk=i+1});
+  VAL.rank.forEach(function(p,i){p.rk=i+1});VAL.dl=null;
   var t0=today0();EGM=1;VAL.rank.slice(0,150).forEach(function(p){EGM=Math.max(EGM,p.eg||0)});
   P.forEach(function(p){p.od=outDays(p,t0);p.pm=(p.p||[]).reduce(function(m,x){return m|(SLM[x]||0)},0)});
   var lg=S.league;if(lg){lg.bc=null;lg.foe=null;lg.fa1=undefined;lg.lk=null}BD_K='';BD=[];FTC=null;
@@ -1113,9 +1114,10 @@ var BBS='<svg viewBox="-54 -54 108 108" aria-hidden="true"><g transform="rotate(
 var TROPHY='<svg viewBox="0 0 132 150" aria-hidden="true"><path d="M30 26H10c0 26 10 41 30 45M102 26h20c0 26-10 41-30 45" fill="none" stroke="#C98A12" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 12h78v28c0 31-16 50-39 50S27 71 27 40z" fill="#FFC83D"/><path d="M83 12h22v28c0 31-16 50-39 50 13-10 17-27 17-50z" fill="#E8A41E"/><path d="M36 20h9v24c0 12 3 21 8 28-11-6-17-17-17-32z" fill="#FFE9A8"/><path d="M58 88h16v18H58z" fill="#E8A41E"/><path d="M46 106h40l5 14H41z" fill="#FFC83D"/><path d="M32 120h68v20a4 4 0 0 1-4 4H36a4 4 0 0 1-4-4z" fill="#1B2547"/><path d="M48 128h36v7H48z" fill="#FFC83D"/><rect x="22" y="7" width="88" height="10" rx="5" fill="#FFDB73"/><g transform="translate(66 48) scale(.36)" color="#8A5A05">BALLX</g></svg>'.replace('BALLX','<g transform="rotate(-18)"><circle r="48" fill="#8A5A05"/><path d="M-48 0H48M0-48V48M32.5 -35A45 45 0 0 0 32.5 35M-32.5 -35A45 45 0 0 1 -32.5 35" stroke="#FFC83D" stroke-width="5.5" fill="none"/></g>');
 var CROWN='<svg class="cr" viewBox="0 0 44 26" aria-hidden="true"><path d="M4 23L2 6l10 7L22 2l10 11 10-7-2 17z" fill="#FFC83D"/><path d="M4 23h36v-5H4.5z" fill="#E8A41E"/></svg>';
 function posC(p){return POSC[(p.p||[])[0]]||'c'}
-function injI(p){if(!p.i)return '';return '<i class="'+(/Out|IR|Sus/.test(p.i)?'o':'w')+'">'+esc(p.i==='GTD'?'DTD':p.i)+'</i> '}
+function injI(p){if(!p.i)return '';return '<em class="ist'+(/Out|IR|Sus/.test(p.i)?' o':'')+'">'+esc(p.i==='GTD'?'DTD':p.i)+'</em>'}
+function posI(p){return '<i class="q-'+posC(p)+'">'+esc((p.p||[''])[0])+'</i> '}
 // a player on the small courts: his jersey and a name tag
-function jp(p,sub,tag){return '<button class="jp" data-p="'+p.id+'" aria-label="'+esc(p.n)+'">'+(tag||'')+floorJersey(p)+'<span class="sp-n"><b>'+esc(shortName(p.n,9))+'</b><small>'+(sub!=null?sub:(injI(p)||'<i class="q-'+posC(p)+'">'+esc((p.p||[''])[0])+'</i> ')+(val(p)>=10?num(val(p)):p.lv.toFixed(1)))+'</small></span></button>'}
+function jp(p,sub,tag){return '<button class="jp" data-p="'+p.id+'" aria-label="'+esc(p.n)+(sub==null?', '+esc((p.p||[''])[0])+(p.i?', '+esc(p.i):''):'')+'">'+(tag||'')+floorJersey(p)+'<span class="sp-n">'+(sub!=null?'':injI(p))+'<b>'+esc(shortName(p.n,9))+'</b><small>'+(sub!=null?sub:posI(p)+(val(p)>=10?num(val(p)):p.lv.toFixed(1)))+'</small></span></button>'}
 function jpPick(k){return '<span class="jp"><span class="sp-k" style="width:46px;height:56px;font-size:20px">'+(k.slot[0]==='1'?'1st':'2nd')+'<small>'+k.yr+'</small></span><span class="sp-n"><b>Pick</b><small>'+num(pickVal(k))+'</small></span></span>'}
 function court(a,b,za,zb){return '<div class="ctc">'+za+'<div class="dls">'+a+'</div><i class="cl"></i><span class="dlb" aria-hidden="true">'+BBS+'</span><div class="dls">'+b+'</div>'+zb+'</div>'}
 var ZGET=['<span class="pnt"><span>They get</span></span>','<span class="pnt r"><span>You get</span></span>'];
@@ -1127,7 +1129,7 @@ function vRow(p,rk,max,extra){return '<button class="vcr '+posC(p)+'" data-p="'+
 var TIERS=[['Elite',7000],['Stars',5000],['Starters',2500],['Depth',1000],['Bench',0]];
 function tierOf(v){for(var i=0;i<TIERS.length;i++)if(v>=TIERS[i][1])return i;return TIERS.length-1}
 var FLOOR='<svg viewBox="0 0 361 220" aria-hidden="true"><path d="M26 0V34C40 122 110 172 180.5 172S321 122 335 34V0Z" fill="#263FB0"/><path d="M122 0H239V96H122ZM138.5 96A42 42 0 0 0 222.5 96Z" fill="var(--sc)"/><g fill="none" stroke="#F3F6FF" stroke-width="2.5"><path d="M122 0V96H239V0M138.5 96A42 42 0 0 0 222.5 96"/><path d="M26 0V34C40 122 110 172 180.5 172S321 122 335 34V0"/></g><g fill="none" stroke="#070B1A" stroke-width="3"><path d="M158 11H203"/><circle cx="180.5" cy="21" r="8.5"/></g></svg>';
-function spot(p,rm){return '<div class="sp'+(p.id===JUST?' pop':'')+'"><button class="sp-j" data-p="'+p.id+'" aria-label="'+esc(p.n)+', '+num(val(p))+'">'+floorJersey(p)+'<span class="sp-n"><b>'+esc(shortName(p.n,9))+'</b><small>'+num(val(p))+(p.i?' <i'+(/Out|IR|Sus/.test(p.i)?' class="o"':'')+'>'+esc(p.i==='GTD'?'DTD':p.i)+'</i>':'')+'</small></span></button><button class="sp-x" data-rm="'+rm+'" aria-label="Remove '+esc(p.n)+'">'+ICON.x+'</button></div>'}
+function spot(p,rm){return '<div class="sp'+(p.id===JUST?' pop':'')+'"><button class="sp-j" data-p="'+p.id+'" aria-label="'+esc(p.n)+', '+esc((p.p||[''])[0])+', '+num(val(p))+(p.i?', '+esc(p.i):'')+'">'+floorJersey(p)+'<span class="sp-n">'+injI(p)+'<b>'+esc(shortName(p.n,9))+'</b><small>'+posI(p)+num(val(p))+'</small></span></button><button class="sp-x" data-rm="'+rm+'" aria-label="Remove '+esc(p.n)+'">'+ICON.x+'</button></div>'}
 function pickSpot(k,rm){return '<div class="sp"><span class="sp-j"><span class="sp-k">'+(k.slot[0]==='1'?'1st':'2nd')+'<small>'+k.yr+'</small></span><span class="sp-n"><b>'+({E:'Early',M:'Mid',L:'Late'})[k.slot[1]]+' pick</b><small>'+num(pickVal(k))+'</small></span></span><button class="sp-x" data-rmp="'+rm+'" aria-label="Remove '+esc(pickName(k))+'">'+ICON.x+'</button></div>'}
 function sideBlock(key,pk,label,cls,dim){
   var ids=S[key].filter(function(id){return IDX[id]}), pks=S[pk], n=ids.length+pks.length, tot=tradeScore(sideVals(ids,pks),[]).a;
@@ -1877,7 +1879,7 @@ function grpOf(p){var x=(p.p||[])[0];return x==='C'?'C':x==='PG'||x==='SG'?'G':'
 function andList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
 function numWord(n){return ['no','one','two','three','four','five','six','seven','eight'][n]||String(n)}
 function depthAt(lg,g,ps){ // players who can hold down that spot, best first: healthy or back within a week, and better than a free agent
-  var fa=freeAgent(lg), bar=S.fmt==='cat'?1:fa?fa.lv*.97:0, G=GRP[g];
+  var fa=freeAgent(lg), L=VAL.dl||(VAL.dl=VAL.rank.map(function(p){return p.lv}).sort(function(a,b){return b-a})), bar=.85*Math.min(fa?fa.lv:99,L[Math.min(L.length-1,S.teams*S.starters)]||0), G=GRP[g];
   return ps.filter(function(p){return (p.p||[]).some(function(x){return G[1].indexOf(x)>=0})&&p.od<=7&&(S.fmt==='cat'?val(p)>0:p.lv>=bar)}).sort(function(a,b){return b.lv-a.lv})}
 function cn(p){return shortName(p.n,11)}
 function dealWords(lg,give,get,w){ // what you get and what you give up, position by position
@@ -1986,10 +1988,10 @@ function findTrades0(lg,me){
     })});
   });
   out.sort(function(a,b){return b.score-a.score});
-  var perTeam={}, perGet={}, perOne={}, perKind={}, res=[];
+  var perTeam={}, perGet={}, perOne={}, perKind={}, wait=0, res=[];
   out.forEach(function(x){
-    var kd=x.give.length+'-'+x.get.length;if(res.length>=8||(perTeam[x.rid]||0)>=2||byLine&&(perKind[kd]||0)>=3||x.get.some(function(p){return perGet[p.id]})||x.give.some(function(p){return (perOne[p.id]||0)>=2}))return;
-    perTeam[x.rid]=(perTeam[x.rid]||0)+1;perKind[kd]=(perKind[kd]||0)+1;x.get.forEach(function(p){perGet[p.id]=1});x.give.forEach(function(p){perOne[p.id]=(perOne[p.id]||0)+1});res.push(x)});
+    var kd=x.give.length+'-'+x.get.length, wt=timed&&x.get.some(function(p){return p.od>3});if(res.length>=8||wt&&wait>=2||(perTeam[x.rid]||0)>=2||byLine&&(perKind[kd]||0)>=3||x.get.some(function(p){return perGet[p.id]})||x.give.some(function(p){return (perOne[p.id]||0)>=2}))return;
+    perTeam[x.rid]=(perTeam[x.rid]||0)+1;perKind[kd]=(perKind[kd]||0)+1;if(wt)wait++;x.get.forEach(function(p){perGet[p.id]=1});x.give.forEach(function(p){perOne[p.id]=(perOne[p.id]||0)+1});res.push(x)});
   if(timed)res.forEach(function(x){x.t=dealWords(lg,x.give,x.get,x.w)});
   // 9-cat: which categories the trade wins you more often, and which less
   if(byCat)res.forEach(function(x){var t1=catLine(meP.filter(function(p){return x.give.indexOf(p)<0}).concat(x.get,x.give.length>x.get.length&&fa?[fa]:[])),t0=CL[me.roster_id];
