@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-z+yviKF7y5RIu+laQyysZ4ODsn/j00FU/yHTFzRrNPE=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0w97Xsq65qVaKdfKKkOtSHSuxG4QKYPMV0HletQMSy0=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -809,6 +809,15 @@ footer a{color:var(--muted)}
 .cx-s{list-style:none;counter-reset:s;margin:0 0 16px;padding:0;display:grid;gap:10px}.cx-s li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:12px;font-size:14.5px;line-height:1.35}.cx-s li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--card-3);font:400 19px/1 var(--ntd);color:var(--accent)}
 @media (max-width:350px){.nt-b,.nt-r{left:30px;right:30px}.nt-n b{font-size:32px}.nt-t{font-size:23px}.nt.big .nt-t{font-size:29px}.cx-p{gap:6px}.cx-p button{font-size:13.5px}.cx-p button:not(.w) small svg{display:none}.cx-b{padding:16px 13px}}
 .cx .cn .btn{flex:0 1 auto}.cx .err{margin:10px 0 0}.cx-b .lg-pick{margin-top:14px}
+/* what a trade means for you, before and after an injured player is back */
+.tw{max-width:560px;margin:16px auto 4px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;--tc:var(--even)}.tw.up{--tc:var(--win)}.tw.dn{--tc:var(--lose)}
+.tw h3{margin:0 0 8px;font:400 25px/1.05 var(--fd);letter-spacing:.02em;text-transform:uppercase;color:var(--tc);text-wrap:balance}.tw p{margin:0;font-size:15px;line-height:1.45}.tw .tw-l{color:var(--muted);font-size:14px}
+.tw b.up{color:var(--win)}.tw b.dn{color:var(--lose)}.tw b.ev{color:var(--even)}
+.tw-t{display:flex;gap:4px;margin:14px 0 12px}.tw-t>div{min-width:min-content;padding:11px 12px;background:var(--card-2);border-top:4px solid var(--lose);border-radius:4px}.tw-t>div.g{border-top-color:var(--win)}.tw-t>div:first-child{border-end-start-radius:12px}.tw-t>div:last-child{border-end-end-radius:12px}
+.tw-t b{display:block;font:400 30px/1 var(--fd);letter-spacing:.02em}.tw-t span{display:block;margin-top:5px;font-size:13px;line-height:1.35}.tw-t small{display:block;color:var(--muted);font-size:12.5px}
+.tw h4{margin:16px 0 8px;font:700 13.5px/1.2 var(--f);color:#5FE3F0}.tw-b{display:grid;gap:8px}.tw-b button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:10px 12px;border-radius:12px;background:var(--card-2);border:1px solid var(--line);color:var(--ink);text-align:start;font-size:14.5px;line-height:1.35}.tw-b button span{min-width:0}.tw-b small{display:block;margin-top:2px;color:var(--muted);font-size:13px}.tw-b svg{flex:none;width:18px;height:18px;transform:rotate(-90deg);color:var(--muted)}
+.dl-w{display:grid;gap:5px;font-size:14px;color:var(--ink)}.dl-w b{display:inline-block;min-width:36px;margin-inline-end:7px;font:400 21px/1 var(--fd);letter-spacing:.02em;vertical-align:-1px}.dl-w b.up{color:var(--win)}.dl-w b.dn{color:var(--lose)}.dl-w b.ev{color:var(--even)}
+@media (hover:hover){.tw-b button:hover{border-color:#5FE3F0}}
 .cx-b h3{color:var(--ink)}.cx-b .fine{margin:14px 0 0;text-align:left;max-width:none}
 @media (max-width:374px){.cx .cn .btn{flex:1 1 auto}}
 :root{--pzd:var(--fd);--slate:#7C89B8}
@@ -952,6 +961,9 @@ function compute(){
   VAL.dsSorted=P.slice().sort(function(a,b){return b.vd-a.vd});
   VAL.rank=P.slice().sort(function(a,b){return val(b)-val(a)});
   VAL.rank.forEach(function(p,i){p.rk=i+1});
+  var t0=today0();EGM=1;VAL.rank.slice(0,150).forEach(function(p){EGM=Math.max(EGM,p.eg||0)});
+  P.forEach(function(p){p.od=outDays(p,t0);p.pm=(p.p||[]).reduce(function(m,x){return m|(SLM[x]||0)},0)});
+  var lg=S.league;if(lg){lg.bc=null;lg.foe=null;lg.fa1=undefined;lg.lk=null}BD_K='';BD=[];FTC=null;
 }
 // dynasty plan: win now counts this season more; rebuild favors youth and picks (same idea as the football page)
 function agem(a){a=a||26;return a<=22?1.15:a<=24?1.08:a<=26.5?1:a<=28.5?.92:a<=30.5?.82:a<=32.5?.7:.58}
@@ -1274,9 +1286,10 @@ function renderTrade(){
     (empty?'':'<div class="acts"><button class="act" id="clr">'+ICON.trash+'Clear</button><button class="act" id="swp">'+ICON.swap+'Swap</button><button class="act" id="shr"><span class="lab">'+ICON.share+'Share</span><span class="ok">'+ICON.check+'Copied</span></button></div>')+
     (empty?'<div class="starts"><button class="start" id="ex"><b>Try an example</b><span>See a full verdict in one tap</span></button><button class="start" id="goLg"><b>Trades in my league</b><span>'+(S.league?'Fair offers from every team':'Connect it to trade from real rosters')+'</span></button></div>':'')+'</div>'+
     (!empty&&A.length&&B.length?'<p class="fine">Within 10% counts as fair. Values show what a player adds over a free agent, so they add up.'+consNote(A,B)+'</p>':'')+
-    (A.length&&B.length?'<div class="tt" id="tt">'+ttHtml(A,B)+'</div>':'');
+    (A.length&&B.length?talkHtml()+'<div class="tt" id="tt">'+ttHtml(A,B)+'</div>':'');
   fitCourt();
   if($('#tt'))ttBind(A,B);
+  bdRun();
   if(lg)$('#oppSel').onchange=function(){S.opp=+this.value;S.get=[];S.tpk=[];renderTrade()};
   if($('#clr'))$('#clr').onclick=function(){var keep={give:S.give,get:S.get,gpk:S.gpk,tpk:S.tpk};S.give=[];S.get=[];S.gpk=[];S.tpk=[];renderTrade();buzz();
     toast('Trade cleared',function(){S.give=keep.give;S.get=keep.get;S.gpk=keep.gpk;S.tpk=keep.tpk;renderTrade()})};
@@ -1373,7 +1386,7 @@ function poPhi(x){var t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p
 function playoffOdds(){
   var lg=S.league;if(!lg||!lg.pws||!lg.rec||!Array.isArray(lg.sched))return null;
   var key=lg.id+'|'+lg.week+'|'+lg.sched.length+'|'+S.fmt+'|'+S.type+'|'+S.strat+'|'+JSON.stringify(S.punt)+'|'+JSON.stringify(S.sc||'');if(PO&&POK===key)return PO;
-  var cat=S.fmt==='cat', played=Math.max(0,(+lg.week||1)-1);
+  var cat=S.fmt==='cat', played=Math.max(0,(+lg.week||1)-Math.max(1,lg.sw||1));
   var T=lg.rosters.map(function(r){var rc=lg.rec[r.roster_id]||{w:0,l:0,t:0,pf:0};
     // the lineup each team can field now: its best players by value, leaving out anyone listed Out, IR or suspended
     var top=r.players.map(function(id){return IDX[id]}).filter(function(p){return p&&!(p.i&&/Out|IR|Sus/.test(p.i))}).sort(function(a,b){return val(b)-val(a)}).slice(0,S.starters), cz=null;
@@ -1387,7 +1400,7 @@ function playoffOdds(){
      then a whole season's guess misses by about 7%. The games on the schedule are added week by week. */
   avgW=avgW||avgF*3.1;
   var sc=hasSched(), cur=+lg.week||1, un=avgW*.073, sd=avgW*(sc?.126:.15), csd=5.44, cats=CATS.filter(function(c){return !S.punt[c]}), W={}, now=lg.now||{};
-  var lockin=false;if(sc&&!cat&&wk.length){var fw=T.reduce(function(s,x){return s+teamWk(x.r,1).pts},0)/T.length;lockin=fw>0&&avgW<.55*fw}
+  var lockin=false;if(sc&&!cat&&wk.length){var fw=T.reduce(function(s,x){return s+teamWk(x.r,1).pts},0)/T.length;lockin=fw>0&&avgW<.55*fw}if(lg.gm!=null&&!cat)lockin=+lg.gm===1;
   T.forEach(function(x){x.rel=x.fp/avgF-1;x.mu=avgW*(1+(.68-.27*Math.min(1,played/6))*x.rel+(played&&x.pf?.5*played/(played+3)*(x.pf/played/avgW-1):0))});
   // what the schedule adds in week w: his team's games against everybody else's. This week: points so far plus the games left
   var week=function(w){if(W[w])return W[w];var o={mu:{},g:{},sd:sd,now:false};W[w]=o;var k=w-cur;
@@ -1806,44 +1819,180 @@ function lineupPts(ps){var m=1;VAL.rank.slice(0,150).forEach(function(p){m=Math.
 function catLine(ps){var m=1;VAL.rank.slice(0,150).forEach(function(p){m=Math.max(m,p.eg||0)});var t={};CATS.forEach(function(c){t[c]=0});
   ps.slice().sort(function(a,b){return val(b)-val(a)||b.z9-a.z9}).forEach(function(p,i){var w=Math.min(1,(p.eg||0)/m)*(i<S.starters?1:.35);CATS.forEach(function(c){t[c]+=(p.z[c]-VAL.z0[c])*w})});return t}
 function catWins(t,opp){var s=0;CATS.forEach(function(c){if(!S.punt[c])opp.forEach(function(o){s+=phi(.13*(t[c]-o[c]))})});return s/Math.max(1,opp.length)}
-function findTrades(lg,me){
+// ---------- before and after the injured are back ----------
+// A trade with a hurt player is really two trades: the weeks until he is back, and the rest of the season. Both come from the
+// best lineup each roster can put on the floor (the league's own positions), so how deep a team is at a spot counts too
+var SLM={PG:1,SG:2,SF:4,PF:8,C:16,G:3,F:12,UTIL:31};
+function isOut(p){return !!p.i&&/Out|IR|Sus/.test(p.i)}
+function today0(){return Date.parse(new Date(Date.now()-5*36e5).toISOString().slice(0,10))}
+// days until he is expected back. No date given: three weeks, or the whole season if he has almost no games left
+function outDays(p,t0){if(!isOut(p))return 0;if(!p.r)return (p.eg||0)<4?999:21;return Math.max(1,Math.round((Date.parse(p.r)-t0)/864e5))}
+function backOn(p){return p.r?new Date(p.r+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}
+function dayName(n){return new Date(today0()+n*864e5+432e5).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}
+// days of this fantasy season still to play, to the end of the league's playoffs
+function daysLeft(lg){var d=100;if(hasSched()){var m=0;Object.keys(D.sched.t).forEach(function(k){var g=D.sched.t[k];m=Math.max(m,g[g.length-1]||0)});d=m-dToday()+1}
+  if(lg&&lg.pws&&lg.week){var r=Math.ceil(Math.log(Math.max(2,lg.pteams||4))/Math.LN2);d=Math.min(d,(lg.pws+r-lg.week)*7-(hasSched()?((dToday()%7)+7)%7:0))}
+  return Math.max(7,d)}
+// Sleeper's lock-in leagues count one game a week from each starter, so the bench adds nothing
+function lockIn(lg){if(lg.lk!=null)return lg.lk;var v=false;
+  if(lg.gm!=null)v=+lg.gm===1;
+  else if(S.fmt!=='cat'&&lg.rec&&hasSched()){var n=0,s=0,f=0,pl=Math.max(0,(+lg.week||1)-Math.max(1,lg.sw||1));lg.rosters.forEach(function(r){var x=lg.rec[r.roster_id];if(x&&x.pf>0&&pl){s+=x.pf/pl;n++}f+=teamWk(r,1).pts});if(n&&f)v=s/n<.55*f/lg.rosters.length}
+  return lg.lk=v}
+function rosPs(r){return r?r.players.map(function(id){return IDX[id]}).filter(Boolean):[]}
+var EGM=1;
+function lineAt(lg,ps,day,late,show){ // points a game day: starters in the league's spots, best first (a better player already in always keeps a spot)
+  var SL=lg.slots&&lg.slots.length?lg.slots:null, N=SL?SL.length:S.starters, bw=lockIn(lg)?0:.35, t=0, u=0, M=[], L=[];
+  ps.forEach(function(p){if(p.od&&p.od+late>day)return;L.push({m:p.pm||31,v:p.lv*(show?1:p.od?Math.max(.8,Math.min(1,(p.eg||0)/EGM)):Math.min(1,(p.eg||0)/EGM))})});
+  L.sort(function(a,b){return b.v-a.v});
+  var seen=0, put=function(i){for(var s=0;s<N;s++)if(!(seen>>s&1)&&(SL[s]&L[i].m)){seen|=1<<s;if(M[s]==null||put(M[s])){M[s]=i;return true}}return false};
+  for(var i=0;i<L.length;i++){seen=0;if(u<N&&(!SL||put(i))){u++;t+=L[i].v}else t+=bw*L[i].v}
+  return t}
+function catAt(ps,day,late){return catLine(ps.filter(function(p){return !(p.od&&p.od+late>day)}).map(function(p){return p.od?Object.assign({},p,{eg:Math.max(p.eg||0,.8*EGM)}):p}))}
+// what a team gains from a change of roster, day by day: [from,to,gain] until the season ends
+function swing(lg,rid,out,inn,late,show){
+  var r=rosterOf(rid), W=daysLeft(lg), base=rosPs(r), aft=base.filter(function(p){return out.indexOf(p)<0}).concat(inn), cut={0:1}, cat=S.fmt==='cat', foes=null, key=rid+'|'+late+'|'+(show?1:0);
+  lg.bc=lg.bc||{};
+  if(cat)foes=lg.foe=lg.foe||{};if(cat&&!foes[rid])foes[rid]=lg.rosters.filter(function(q){return q.roster_id!==rid}).map(function(q){return catLine(rosPs(q))});
+  var at=function(ps,d){return cat?catWins(catAt(ps,d,late),foes[rid]):lineAt(lg,ps,d,late,show)};
+  base.concat(inn).forEach(function(p){if(p.od&&p.od+late<W)cut[p.od+late]=1});
+  var c=Object.keys(cut).map(Number).sort(function(a,b){return a-b});
+  return c.map(function(d,i){var k=key+'|'+d,b=lg.bc[k];if(b==null)b=lg.bc[k]=at(base,d);return [d,c[i+1]||W,at(aft,d)-b]})}
+function avgOf(sg,a,b){var s=0,n=0;sg.forEach(function(x){var d=Math.min(x[1],b)-Math.max(x[0],a);if(d>0){s+=d*x[2];n+=d}});return n?s/n:(sg[sg.length-1]||[0,0,0])[2]}
+function unitOf(lg){return S.fmt==='cat'?1:lockIn(lg)?1:3.1}           // a week holds about three game days, or one in a lock-in league
+function freeAgent(lg){if(lg.partial)return null;if(lg.fa1!==undefined)return lg.fa1;var o={};lg.rosters.forEach(function(r){r.players.forEach(function(id){o[id]=1})});return lg.fa1=VAL.rank.filter(function(p){return !o[p.id]&&!isOut(p)})[0]||null}
+function lowest(ps,n){return ps.slice().sort(function(a,b){return a.lv*(a.eg||0)-b.lv*(b.eg||0)}).slice(0,n)}
+// one offer, both teams: all in points (or categories) a week. now / later = before and after the hurt player in it is back
+function weigh(lg,rid,give,get,show){
+  var me=lg.my, u=unitOf(lg), W=daysLeft(lg), fa=freeAgent(lg), d=give.length-get.length, th=rid!=null&&rosterOf(rid);
+  var hurt=give.concat(get).filter(function(p){return p.od>3&&p.od<W-6}).sort(function(a,b){return b.lv-a.lv})[0]||null, K=hurt?hurt.od:0;
+  var fill=function(n){return n>0&&fa?[fa]:[]}, drop=function(r,out,inn,n){return n>0?lowest(rosPs(r).filter(function(p){return out.indexOf(p)<0}).concat(inn),n):[]};
+  var side=function(id,out,inn,n,late){var x=drop(rosterOf(id),out,inn,-n);return swing(lg,id,out.concat(x.filter(function(p){return inn.indexOf(p)<0})),inn.filter(function(p){return x.indexOf(p)<0}).concat(fill(n)),late,show)};
+  var a=side(me,give,get,d,0), o={hurt:hurt,K:K,W:W,now:u*avgOf(a,0,K||W),later:u*avgOf(a,K,W),all:u*avgOf(a,0,W)};
+  if(hurt&&!show){o.slow=u*avgOf(side(me,give,get,d,21),0,W)}else o.slow=o.all;
+  if(th){var b=side(rid,get,give,-d,0);o.tn=u*avgOf(b,0,K||W);o.ta=u*avgOf(b,0,W)}
+  return o}
+// ---------- the trade in plain words ----------
+var GRP={G:['guard',['PG','SG'],3],F:['forward',['SF','PF'],3],C:['center',['C'],1]};
+function grpOf(p){var x=(p.p||[])[0];return x==='C'?'C':x==='PG'||x==='SG'?'G':'F'}
+function andList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function numWord(n){return ['no','one','two','three','four','five','six','seven','eight'][n]||String(n)}
+function depthAt(lg,g,ps){ // players who can hold down that spot, best first: healthy or back within a week, and better than a free agent
+  var fa=freeAgent(lg), bar=S.fmt==='cat'?1:fa?fa.lv*.97:0, G=GRP[g];
+  return ps.filter(function(p){return (p.p||[]).some(function(x){return G[1].indexOf(x)>=0})&&p.od<=7&&(S.fmt==='cat'?val(p)>0:p.lv>=bar)}).sort(function(a,b){return b.lv-a.lv})}
+function cn(p){return shortName(p.n,11)}
+function dealWords(lg,give,get,w){ // what you get and what you give up, position by position
+  var L=[], me=rosterOf(lg.my), aft=rosPs(me).filter(function(p){return give.indexOf(p)<0}).concat(get), best=function(ps,g){return ps.filter(function(p){return grpOf(p)===g}).sort(function(a,b){return b.lv-a.lv})[0]};
+  var nm=function(p){return shortName(p.n,11)}, big=S.fmt==='cat'?2.5:1.5, used=[], parts=[], note='';
+  ['G','F','C'].forEach(function(g){var i=best(get,g), o=best(give,g), G=GRP[g][0];if(!i)return;
+    if(o){used.push(o);var d=i.lv-o.lv, wait=o.od>3&&!(i.od>3), late=i.od>3&&!(o.od>3);
+      parts.push(d>=big?'a better '+G+(late?' once '+cn(i)+' is back':' ('+cn(i)+')'):d>-big?(wait?'a '+G+' just as good who plays right now':'a '+G+' at about the same level ('+cn(i)+')'):wait?'a '+G+' who plays right now':'a '+G+' a step below '+cn(o)+' ('+cn(i)+')');
+      if(wait&&d<=-big)note+=' '+cn(o)+' is '+(d>-4*big?'a little':'much')+' better when healthy.'}
+    else parts.push('a '+G+' ('+cn(i)+')'+(i.od>3?' once he is back':''));
+    var ex=get.filter(function(p){return p!==i&&grpOf(p)===g});if(ex.length)parts[parts.length-1]+=(/ once /.test(parts[parts.length-1])?', plus ':' plus ')+andList(ex.map(cn))});
+  var lose=[];['G','F','C'].forEach(function(g){var o=give.filter(function(p){return grpOf(p)===g}).sort(function(a,b){return a.lv-b.lv}), n=o.length-get.filter(function(p){return grpOf(p)===g}).length;if(n>0)lose=lose.concat(o.slice(0,n))});
+  var say='You get '+andList(parts)+'.'+note, lg1={}, more=[];
+  var also='';lose.forEach(function(p){var g=grpOf(p);(lg1[g]=lg1[g]||[]).push(p)});
+  ['G','F','C'].forEach(function(g){var x=lg1[g];if(!x)return;var G=GRP[g], need=lg.slots&&lg.slots.length?Math.max(1,lg.slots.filter(function(m){return m!==31&&(g==='G'?m&3:g==='F'?m&12:m&16)}).length):G[2], dp=depthAt(lg,g,aft), n=dp.length, top=dp.slice(0,3).map(nm), what=x.length>1?numWord(x.length)+' '+G[0]+'s':'a '+G[0];
+    more.push('You '+also+'give up '+what+(n>=need+2?', but you have plenty of those: '+(n>3?top.join(', ')+' and '+numWord(n-3)+' more':andList(top))+". You're covered."
+      :n>need?', and '+andList(top)+' still cover that spot.':n===need?'. '+andList(top)+(n>1?' are':' is')+' just enough for that spot.':' and get thin there'+(n?': only '+andList(top)+(n>1?' are':' is')+' left':'')+'. Plan to add one.'));also='also '});
+  return {get:say,give:more,thin:more.some(function(x){return /get thin/.test(x)})?['G','F','C'].filter(function(g){return lg1[g]&&more.some(function(x){return x.indexOf(GRP[g][0])>=0&&/get thin/.test(x)})}).map(function(g){return GRP[g][0]})[0]:null}}
+function pw(v){var a=Math.abs(v);return S.fmt==='cat'?a.toFixed(1):a<1?a.toFixed(1):String(Math.round(a))}
+function unitName(v){return S.fmt==='cat'?(pw(v)==='1.0'?'category':'categories'):pw(v)==='1'?'point':'points'}
+function verdictOf(w){var e=S.fmt==='cat'?.06:.8, a=w.now>e, b=w.later>e, x=w.now<-e, y=w.later<-e, h=w.hurt&&cn(w.hurt);
+  if(!w.hurt)return w.all>e?['up','This makes your team '+(w.all<3*e?'a little ':'')+'better']:w.all<-e?['dn','This makes your team '+(w.all>-3*e?'a little ':'')+'weaker']:['ev','This changes little for your team'];
+  if(!x&&!y&&(a||b))return ['up','Good for you, with '+h+' out and after he is back'];
+  if(!a&&!b&&(x||y))return ['dn','Not worth it, before or after '+h+' is back'];
+  if(a&&y)return w.all>e?['up','Good for you, even with '+h+' back later']:w.all>-e?['ev','More now, less later: about even']:['wa','Helps now, costs you once '+h+' is back'];
+  if(x&&b)return w.all>e?['up','Worth the wait for '+h]:w.all>-e?['ev','Less now, more later: about even']:['wa',h+' is out too long for this one'];
+  return ['ev','This changes little for your team']}
+function evenDay(w){return w.now*w.later<0?Math.round(w.W*w.later/(w.later-w.now)):null}   // out until this day, the two parts cancel out
+// better trades than the one on the page: the same players you want for something else, something else for the players you give,
+// or your main player with another team. Fair on value, both lineups gain, and it must hold up even if a hurt player is late
+function betterDeals(lg,give,get,rid,done){
+  var me=rosPs(rosterOf(lg.my)), out=[], cat=S.fmt==='cat', u=unitOf(lg), e=cat?.06:.8, key=function(ps){return ps.map(function(p){return p.id}).sort().join()}, kg=key(give), kt=key(get), byv=function(a,b){return val(b)-val(a)};
+  var top=function(ps){return ps.filter(function(p){return val(p)>0&&!(p.od>45)}).sort(byv).slice(0,13)}, mine=top(me), main=give.slice().sort(byv)[0];
+  var combos=function(L,n){var r=[];(function f(i,c){if(c.length)r.push(c);if(c.length<n)for(var j=i;j<L.length;j++)f(j+1,c.concat(L[j]))})(0,[]);return r};
+  var cur=weigh(lg,rid,give,get,true).all, teams=lg.rosters.filter(function(r){return r.roster_id!==lg.my}).sort(function(a,b){return (b.roster_id===rid)-(a.roster_id===rid)}), k=0, me2=combos(mine.filter(function(p){return p!==main}),1);
+  var step=function(){if(S.league!==lg)return;var r=teams[k++];if(!r){end();return}
+    var th=top(rosPs(r)), C=[], id=r.roster_id, seen={};
+    var test=function(g,t){var q=key(g)+'>'+key(t);if(seen[q]||key(g)===kg&&key(t)===kt)return;seen[q]=1;var d=tradeScore(t.map(val),g.map(val)).d;if(d<-.08||d>.1)return;C.push({g:g,t:t,d:d,rid:id,team:r.team})};
+    var two=combos(th,2);
+    if(id===rid){if(get.length<=2)combos(mine,3).forEach(function(g){test(g,get)});two.forEach(function(t){test(give,t)})}
+    if(main&&val(main)>0){two.forEach(function(t){test([main],t)});me2.forEach(function(x){two.forEach(function(t){test([main].concat(x),t)})})}
+    C.forEach(function(x){var q=weigh(lg,id,x.g,x.t,false);x.my=(q.all+q.slow)/2;x.sc=x.my+.3*Math.min(q.ta,x.my)+(id===rid?e:0);if(Math.min(q.all,q.slow)>0&&x.my>=e&&(q.ta>=-e/2||q.hurt&&q.tn>=e))out.push(x)});
+    setTimeout(step,0)};
+  var end=function(){var res=[],n={},g0={};out.sort(function(a,b){return b.sc-a.sc}).slice(0,40).forEach(function(x){if(res.length>=3)return;var a=key(x.t);if(n[a]||(g0[x.rid]||0)>=2)return;x.v=weigh(lg,x.rid,x.g,x.t,true);
+      if(x.v.all<Math.max(2*e,cur+e)||x.v.later<-e/2||x.v.ta<(cat?-.05:-1.5*u)&&!(x.v.hurt&&x.v.tn>=e))return;n[a]=1;g0[x.rid]=(g0[x.rid]||0)+1;res.push(x)});
+    if(res.length<3)findTrades(lg,rosterOf(lg.my)).ideas.forEach(function(x){if(res.length>=3||!x.w||n[key(x.get)]||key(x.give)===kg&&key(x.get)===kt||x.w.all<Math.max(cat?e:1.8*e,cur+e))return;n[key(x.get)]=1;res.push({g:x.give,t:x.get,rid:x.rid,team:x.team,d:x.d,v:x.w})});done(res.sort(function(a,b){return b.v.all-a.v.all}))};
+  setTimeout(step,30)}
+var BD=[], BD_K='', BD_ON='';
+function pmN(v){return '<b class="'+(+pw(v)===0?'ev':v>0?'up':'dn')+'">'+(+pw(v)===0?'0':(v>0?'+':'\u2212')+pw(v))+'</b>'}
+function talkHtml(){
+  var lg=S.league, me=lg&&myRoster();if(!me||!S.give.length||!S.get.length||S.gpk.length||S.tpk.length)return '';
+  var give=S.give.map(function(id){return IDX[id]}).filter(Boolean), get=S.get.map(function(id){return IDX[id]}).filter(Boolean), own=function(r,ps){return ps.every(function(p){return r&&r.players.indexOf(p.id)>=0})};
+  if(!own(me,give)||!give.length||!get.length)return '';
+  var rid=own(rosterOf(S.opp),get)?S.opp:null, w=weigh(lg,rid,give,get,true), v=verdictOf(w), T=dealWords(lg,give,get,w), h=w.hurt&&cn(w.hurt), ev=evenDay(w), L='';
+  var when=h?(w.hurt.r?'about '+backOn(w.hurt):'date not known yet'):'';
+  var bar=h?'<div class="tw-t"><div style="flex:'+Math.max(w.K,w.W*.42).toFixed(0)+'" class="'+(w.now>0?'g':'r')+'">'+pmN(w.now)+'<span>'+unitName(w.now)+' a week until '+esc(h)+' is back<small>'+when+'</small></span></div><div style="flex:'+Math.max(w.W-w.K,w.W*.42).toFixed(0)+'" class="'+(w.later>0?'g':'r')+'">'+pmN(w.later)+'<span>'+unitName(w.later)+' a week after that<small>to the end of the season</small></span></div></div>'
+    :'<div class="tw-t"><div style="flex:1" class="'+(w.all>0?'g':'r')+'">'+pmN(w.all)+'<span>'+unitName(w.all)+' a week for your best lineup</span></div></div>';
+  if(v[0]==='up')L=!h?'You can say yes with confidence.':ev&&w.later<0?'It pays off as long as '+h+' is out until about '+dayName(ev)+'.':ev?'You are fine as long as '+h+' is back by about '+dayName(ev)+'.':'You can say yes with confidence, whenever '+h+' is back.';
+  else if(v[0]==='wa')L=w.now>0?'It pays off only if '+h+' stays out until about '+dayName(ev)+'. No rush to accept.':h+' would have to be back by about '+dayName(ev)+'. No rush to accept.';
+  else if(v[0]==='dn')L='No rush. You are better off keeping your players or asking for more.';
+  else L=ev?(w.now>0?'It works out for you if '+h+' stays out past about '+dayName(ev)+'. Fine either way.':'It works out for you if '+h+' is back by about '+dayName(ev)+'. Take it only if you can wait.'):'Nothing to worry about either way. Take it if you like the player more.';
+  if(S.type==='dyn')L+=' This counts this season only.';
+  if(v[0]==='up'&&T.thin)L='Good for you. Just pick up a '+T.thin+' afterwards.';
+  if(v[0]==='wa'&&w.now>0&&give.indexOf(w.hurt)>=0)L='It pays off only if '+h+' stays out until about '+dayName(ev)+'. If you can wait, keeping him is the better move.';
+  return '<section class="tw '+v[0]+'" aria-label="What this trade means for you"><h3>'+esc(v[1])+'</h3><p>'+esc(T.get)+' '+esc(T.give.join(' '))+'</p>'+bar+'<p class="tw-l">'+esc(L)+'</p>'+
+    '<div id="twb">'+bdHtml()+'</div></section>'}
+function bdKey(){return [S.give.join('.'),S.get.join('.'),S.opp,S.fmt,S.type,S.strat,(S.league||{}).id,D.date].join('|')}
+function bdHtml(){if(BD_K!==bdKey()||!BD.length)return '';
+  var nm=function(ps){return esc(ps.map(cn).join(' + '))};
+  return '<h4>Better trades for you</h4><div class="tw-b">'+BD.map(function(x,i){var q=x.v;return '<button data-bd="'+i+'"><span><b>'+nm(x.g)+'</b> for <b>'+nm(x.t)+'</b><small>'+(q.hurt?pmN(q.now)+' a week now, '+pmN(q.later)+' once '+esc(cn(q.hurt))+' is back':pmN(q.all)+' '+unitName(q.all)+' a week')+(x.rid!==S.opp?' · with '+esc(x.team):'')+'</small></span>'+ICON.chev+'</button>'}).join('')+'</div>'}
+function bdBind(){$$('#twb [data-bd]').forEach(function(b){b.onclick=function(){var x=BD[+b.dataset.bd];if(!x)return;var keep={give:S.give,get:S.get,opp:S.opp};S.give=x.g.map(function(p){return p.id});S.get=x.t.map(function(p){return p.id});S.opp=x.rid;buzz();renderTrade();
+  toast('Trade changed',function(){S.give=keep.give;S.get=keep.get;S.opp=keep.opp;renderTrade()})}})}
+function bdRun(){var lg=S.league;if(!$('#twb')||!lg)return;bdBind();var k=bdKey();if(BD_K===k||BD_ON===k)return;BD_ON=k;
+  var P=function(id){return IDX[id]}, th=rosterOf(S.opp);
+  betterDeals(lg,S.give.map(P),S.get.map(P),th&&S.get.every(function(id){return th.players.indexOf(id)>=0})?S.opp:null,function(r){BD_ON='';if(k!==bdKey())return;BD=r;BD_K=k;var e=$('#twb');if(e){e.innerHTML=bdHtml();bdBind()}})}
+var FTC=null;
+function findTrades(lg,me){var k=[lg.id,lg.my,D.date,S.fmt,S.type,S.strat,JSON.stringify(S.punt),lg.rosters.map(function(r){return r.players.join('.')}).join('|')].join('/');if(FTC&&FTC.k===k)return FTC.v;FTC={k:k,v:findTrades0(lg,me)};return FTC.v}
+function findTrades0(lg,me){
   var cat=S.fmt==='cat', out=[], hurt=function(p){return p.i&&/Out|IR|Sus/.test(p.i)};
   var mine=me.players.map(function(id){return IDX[id]}).filter(function(p){return p&&val(p)>0}).sort(function(a,b){return val(b)-val(a)}).slice(0,13);
-  var owned={};lg.rosters.forEach(function(r){r.players.forEach(function(id){owned[id]=1})});
-  var fa=lg.partial?null:VAL.rank.filter(function(p){return !owned[p.id]&&!hurt(p)})[0];
-  var byLine=!cat&&!(S.type==='dyn'&&S.strat==='reb'), all=function(r){return r.players.map(function(id){return IDX[id]}).filter(Boolean)}, meP=all(me), me0=byLine?lineupPts(meP):0;
-  var byCat=cat&&!(S.type==='dyn'&&S.strat==='reb'), CL={}; if(byCat)lg.rosters.forEach(function(r){CL[r.roster_id]=catLine(all(r))});
-  var foes=function(rid){return lg.rosters.filter(function(r){return r.roster_id!==rid}).map(function(r){return CL[r.roster_id]})}, meF=byCat?foes(me.roster_id):null, meW=byCat?catWins(CL[me.roster_id],meF):0;
-  var worst=function(ps){var lo=ps.reduce(function(a,b){return val(b)<val(a)||(val(b)===val(a)&&b.lv<a.lv)?b:a});return ps.filter(function(p){return p!==lo})};
+  var fa=freeAgent(lg), u=unitOf(lg);
+  var byLine=!cat&&!(S.type==='dyn'&&S.strat==='reb'), all=function(r){return r.players.map(function(id){return IDX[id]}).filter(Boolean)}, meP=all(me);
+  var byCat=cat&&!(S.type==='dyn'&&S.strat==='reb'), timed=byLine||byCat, CL={}; if(byCat)lg.rosters.forEach(function(r){CL[r.roster_id]=catLine(all(r))});
+  var foes=function(rid){return lg.rosters.filter(function(r){return r.roster_id!==rid}).map(function(r){return CL[r.roster_id]})}, meF=byCat?foes(me.roster_id):null;
   var W=cat?catWeights(lg,me.roster_id):null, gives=mine.map(function(p){return [p]});
   for(var i=0;i<mine.length;i++)for(var j=i+1;j<Math.min(mine.length,10);j++)gives.push([mine[i],mine[j]]);
   lg.rosters.forEach(function(r){if(r.roster_id===me.roster_id)return;
-    var TW=cat?catWeights(lg,r.roster_id):null, thP=all(r), th0=byLine?lineupPts(thP):0, thF=byCat?foes(r.roster_id):null, thW=byCat?catWins(CL[r.roster_id],thF):0;
-    var theirs=r.players.map(function(id){return IDX[id]}).filter(function(p){return p&&val(p)>0&&!hurt(p)}).sort(function(a,b){return val(b)-val(a)}).slice(0,13);
-    theirs.forEach(function(t){gives.forEach(function(g){
-      var sc=tradeScore([val(t)],g.map(val)); if(sc.d<(byLine||byCat?-0.05:-0.02)||sc.d>0.1)return;           // fair, or a little in your favor
-      var got=[t].concat(g.length>1&&fa?[fa]:[]), mineG=0, theirG=0, best=[], need=[];
-      if(cat){CATS.forEach(function(c){var dm=zSum(got,c)-zSum(g,c), dt=zSum(g,c)-t.z[c];mineG+=W.w[c]*dm;theirG+=TW.w[c]*dt;
+    var TW=cat?catWeights(lg,r.roster_id):null;
+    var theirs=r.players.map(function(id){return IDX[id]}).filter(function(p){return p&&val(p)>0&&(!hurt(p)||timed&&p.od<=42)}).sort(function(a,b){return val(b)-val(a)}).slice(0,13);
+    var gets=theirs.map(function(p){return [p]});if(byLine)for(var a=0;a<theirs.length;a++)for(var b=a+1;b<Math.min(theirs.length,10);b++)gets.push([theirs[a],theirs[b]]);
+    gets.forEach(function(t){gives.forEach(function(g){
+      var sc=tradeScore(t.map(val),g.map(val)); if(sc.d<(byLine||byCat?-0.05:-0.02)||sc.d>0.1)return;           // fair, or a little in your favor
+      var got=t.concat(g.length>t.length&&fa?[fa]:[]), mineG=0, theirG=0, best=[], need=[], seen=null;
+      if(cat){CATS.forEach(function(c){var dm=zSum(got,c)-zSum(g,c), dt=zSum(g,c)-zSum(t,c);mineG+=W.w[c]*dm;theirG+=TW.w[c]*dt;
           if(dm>0.4&&W.w[c]>1)best.push([dm,c]);if(TW.w[c]>1&&dt>0.4)need.push([dt,c])});
-        if(byCat){mineG=catWins(catLine(meP.filter(function(p){return g.indexOf(p)<0}).concat(got)),meF)-meW;if(mineG<.03)return;
-          var th2=thP.filter(function(p){return p!==t}).concat(g);if(g.length>1)th2=worst(th2);theirG=catWins(catLine(th2),thF)-thW;if(theirG<-.03)return;}
+        if(byCat){var q=weigh(lg,r.roster_id,g,t,false);mineG=(q.all+q.slow)/2;theirG=q.ta;if(Math.min(q.all,q.slow)<.03||theirG<-.03&&!(q.hurt&&q.tn>=.06))return;seen=weigh(lg,r.roster_id,g,t,true);if(seen.all<.03||seen.later<-.03||seen.ta<-.05&&!(seen.hurt&&seen.tn>=.06))return;mineG=(mineG+seen.all)/2}
         else if(mineG<0.8)return;}
       else if(byLine){ // tested on past seasons: ideas picked by what both lineups gain brought about 70% more points than ideas picked by price alone
-        mineG=lineupPts(meP.filter(function(p){return g.indexOf(p)<0}).concat(got))-me0;if(mineG<.5)return;
-        var th1=thP.filter(function(p){return p!==t}).concat(g);if(g.length>1){var lo=th1.reduce(function(a,b){return b.lv*(b.eg||0)<a.lv*(a.eg||0)?b:a});th1=th1.filter(function(p){return p!==lo})}
-        theirG=lineupPts(th1)-th0;if(theirG<-.5)return;}
-      else{var up=g.length>1?val(t)/Math.max.apply(null,g.map(val))-1:0;mineG=2*Math.min(up,.6)+5*sc.d;theirG=(g.length>1?1:0)+(0.1-sc.d)*10;if(mineG<=0.05)return;}
-      out.push({rid:r.roster_id,team:r.team,give:g,get:[t],d:sc.d,score:byCat?mineG+.7*Math.min(theirG,.3):byLine?mineG+.7*Math.min(theirG,4):mineG+0.35*Math.max(-3,theirG),gain:byLine?mineG:0,
+        // and an injured player counts from the day he is expected back: the idea must help you on time and three weeks late
+        var q=weigh(lg,r.roster_id,g,t,false);mineG=(q.all+q.slow)/2/u;theirG=q.ta/u;if(Math.min(q.all,q.slow)/u<.5)return;
+        if(theirG<-.5){if(!(q.hurt&&q.tn/u>=1))return;theirG=Math.min(1,.3*q.tn/u)}
+        seen=weigh(lg,r.roster_id,g,t,true);if(seen.all<1||seen.all/u<.4||seen.later/u<-.2||seen.ta/u<-1.5&&!(seen.hurt&&seen.tn/u>=1))return;mineG=(mineG+seen.all/u)/2}
+      else{var up=g.length>1?val(t[0])/Math.max.apply(null,g.map(val))-1:0;mineG=2*Math.min(up,.6)+5*sc.d;theirG=(g.length>1?1:0)+(0.1-sc.d)*10;if(mineG<=0.05)return;}
+      out.push({rid:r.roster_id,team:r.team,give:g,get:t,d:sc.d,score:byCat?mineG+.7*Math.min(theirG,.3):byLine?mineG+.7*Math.min(theirG,4):mineG+0.35*Math.max(-3,theirG),gain:byLine?mineG:0,w:seen,
         best:best.sort(function(a,b){return b[0]-a[0]}).slice(0,2).map(function(x){return x[1]}),need:need.sort(function(a,b){return b[0]-a[0]}).slice(0,1).map(function(x){return x[1]})});
     })});
   });
   out.sort(function(a,b){return b.score-a.score});
-  var perTeam={}, perGet={}, perOne={}, res=[];
-  out.forEach(function(x){var k=x.get[0].id;
-    if(res.length>=8||(perTeam[x.rid]||0)>=2||perGet[k]||x.give.some(function(p){return (perOne[p.id]||0)>=2}))return;
-    perTeam[x.rid]=(perTeam[x.rid]||0)+1;perGet[k]=1;x.give.forEach(function(p){perOne[p.id]=(perOne[p.id]||0)+1});res.push(x)});
+  var perTeam={}, perGet={}, perOne={}, perKind={}, res=[];
+  out.forEach(function(x){
+    var kd=x.give.length+'-'+x.get.length;if(res.length>=8||(perTeam[x.rid]||0)>=2||byLine&&(perKind[kd]||0)>=3||x.get.some(function(p){return perGet[p.id]})||x.give.some(function(p){return (perOne[p.id]||0)>=2}))return;
+    perTeam[x.rid]=(perTeam[x.rid]||0)+1;perKind[kd]=(perKind[kd]||0)+1;x.get.forEach(function(p){perGet[p.id]=1});x.give.forEach(function(p){perOne[p.id]=(perOne[p.id]||0)+1});res.push(x)});
+  if(timed)res.forEach(function(x){x.t=dealWords(lg,x.give,x.get,x.w)});
   // 9-cat: which categories the trade wins you more often, and which less
-  if(byCat)res.forEach(function(x){var t1=catLine(meP.filter(function(p){return x.give.indexOf(p)<0}).concat(x.get,x.give.length>1&&fa?[fa]:[])),t0=CL[me.roster_id];
+  if(byCat)res.forEach(function(x){var t1=catLine(meP.filter(function(p){return x.give.indexOf(p)<0}).concat(x.get,x.give.length>x.get.length&&fa?[fa]:[])),t0=CL[me.roster_id];
     var d=CATS.filter(function(c){return !S.punt[c]}).map(function(c){return [meF.reduce(function(s,o){return s+phi(.13*(t1[c]-o[c]))-phi(.13*(t0[c]-o[c]))},0)/meF.length,c]}).sort(function(a,b){return b[0]-a[0]});
     x.best=d.filter(function(y){return y[0]>=.02}).slice(0,3).map(function(y){return y[1]});x.cost=d.slice().reverse().filter(function(y){return y[0]<=-.02}).slice(0,2).map(function(y){return y[1]})});
   return {ideas:res,W:W}
@@ -1853,16 +2002,19 @@ function findHtml(lg,me){
   var head=deadlineHtml(lg);
   if(cat){var weak=CATS.filter(function(c){return F.W.w[c]>1}).map(function(c){return CATN[c]+' '+ord(F.W.rk[c])}), strong=CATS.filter(function(c){return F.W.w[c]>0&&F.W.w[c]<1}).map(function(c){return CATN[c]}), sp=function(a,none){return a.length?a.map(function(x){return '<span>'+esc(x)+'</span>'}).join(''):'<b>'+none+'</b>'};
     head+='<div class="chps"><div><small>Your team needs</small>'+sp(weak,'Nothing big')+'</div><div class="ok"><small>You can spare</small>'+sp(strong,'Nothing much')+'</div></div>';}
-  head+=lhd('Best deals right now','Fair on value, and your team gets better.');
+  var away=rosPs(me).filter(function(p){return p.od>3&&p.od<daysLeft(lg)-14&&p.lv>=(freeAgent(lg)||{lv:0}).lv}).sort(function(a,b){return b.lv-a.lv}).slice(0,2);
+  head+=lhd('Best deals for you','Fair on value, and your team gets better'+(away.length?'. '+andList(away.map(function(p){return esc(cn(p))+(p.r?' (back about '+backOn(p)+')':'')}))+(away.length>1?' count':' counts')+' at full strength once healthy, so nothing here sells '+(away.length>1?'them':'him')+' cheap':'')+'.');
   if(!IDEAS.length)return head+'<p class="empty">No fair trade helps your team right now. Check back after the next games.</p>';
   return head+'<ul class="deals">'+IDEAS.map(function(x,i){
     var why=cat?(x.best.length?'Helps your '+x.best.map(function(c){return CATN[c]}).join(', ').replace(/, ([^,]*)$/,' and $1'):'Adds value across your categories')+(x.cost&&x.cost.length?', costs you some '+x.cost.map(function(c){return CATN[c]}).join(' and '):'')+(x.need.length?'. They need '+CATN[x.need[0]]+', which you send.':'.')
       :(x.give.length>1?(x.gain?'Two of yours for one better player: he fills one spot, and the open one goes to a free agent. Both lineups should gain.':'Two of yours for one better player: your lineup gets stronger and a roster spot opens.'):x.d>0.02?'A fair swap that leaves you a little ahead.':'An even swap: about the same value both ways.');
+    if(x.t)why=cat?why+' '+x.t.give.join(' '):x.t.get+' '+x.t.give.join(' ');
+    var num2=x.w?'<div class="dl-w">'+(x.w.hurt?'<span>'+pmN(x.w.now)+'until '+esc(cn(x.w.hurt))+' is back'+(x.w.hurt.r?', about '+backOn(x.w.hurt):'')+'</span><span>'+pmN(x.w.later)+'after that</span>':'<span>'+pmN(x.w.all)+unitName(x.w.all)+' a week for your lineup</span>')+'</div>':'';
     var pct=Math.round(Math.abs(x.d)*100);
     var P=function(ps){return ps.map(function(p){return jp(p)}).join('')};
     return '<li class="dlc"><div class="d-h"><span>with <b>'+esc(x.team)+'</b></span><em class="'+(x.d>0.02?'up':'')+'">'+(x.d>0.02?'You +'+pct+'%':'Even')+'</em></div>'+court(P(x.give),P(x.get),ZGET[0],ZGET[1])+
-      '<p>'+esc(why)+'</p><button class="btn" data-idea="'+i+'">Open trade</button></li>'}).join('')+'</ul>'+
-    '<p class="fine">Ideas use today\'s values'+(cat?' and each team\'s category ranks (its top '+S.starters+' players)':'')+'. Within 10% counts as fair. In a 2-for-1, your open roster spot goes to the best free agent.</p>';
+      '<p>'+esc(why)+'</p>'+num2+'<button class="btn" data-idea="'+i+'">Open trade</button></li>'}).join('')+'</ul>'+
+    '<p class="fine">Ideas use today\'s values'+(cat?' and each team\'s category ranks (its top '+S.starters+' players)':'')+'. Within 10% counts as fair. In a 2-for-1, the open roster spot goes to the best free agent.</p>';
 }
 function gradeLetter(d){return d>=0.25?['A+','g-a']:d>=0.1?['A','g-a']:d>-0.1?['B','g-b']:d>-0.25?['C','g-c']:['D','g-d']}
 // trades of this season only (some sites hand over every trade the league ever made), and only those where both sides got something we can value
@@ -2014,8 +2166,8 @@ function loadLeague(id,uid,name){
       var trades=[].concat.apply([],T).filter(function(t){return t&&t.type==='trade'&&t.status==='complete'}).sort(function(a,b){return (b.status_updated||0)-(a.status_updated||0)});
       var rosters=ro.map(function(r){return {roster_id:r.roster_id,owner:r.owner_id,co:r.co_owners||[],team:un[r.owner_id]||('Team '+r.roster_id),players:(r.players||[]).map(String)}});
       var mine=rosters.filter(function(r){return r.owner===uid||r.co.indexOf(uid)>=0})[0];
-      var ls0=l.settings||{},rec={};ro.forEach(function(r){var s=r.settings||{};rec[r.roster_id]={w:+s.wins||0,l:+s.losses||0,t:+s.ties||0,pf:(+s.fpts||0)+(+s.fpts_decimal||0)/100}});
-      var lg={id:id,uid:uid,name:l.name,ltype:(l.settings||{}).type,deadline:(l.settings||{}).trade_deadline,week:wk,rosters:rosters,my:mine?mine.roster_id:null,trades:trades,rec:rec,pws:+ls0.playoff_week_start||0,pteams:+ls0.playoff_teams||0,median:!!ls0.league_average_match,sched:null,sc:scOk(l.scoring_settings)?l.scoring_settings:DEF_SC,cat:!scOk(l.scoring_settings),
+      var ls0=l.settings||{},rec={},rp=(l.roster_positions||[]).filter(function(p){return !/^(BN|IR|TAXI)$/.test(p)});ro.forEach(function(r){var s=r.settings||{};rec[r.roster_id]={w:+s.wins||0,l:+s.losses||0,t:+s.ties||0,pf:(+s.fpts||0)+(+s.fpts_decimal||0)/100}});
+      var lg={id:id,uid:uid,name:l.name,ltype:(l.settings||{}).type,deadline:(l.settings||{}).trade_deadline,week:wk,rosters:rosters,my:mine?mine.roster_id:null,trades:trades,rec:rec,pws:+ls0.playoff_week_start||0,pteams:+ls0.playoff_teams||0,sw:+ls0.start_week||1,gm:ls0.game_mode,slots:rp.map(function(p){return SLM[p]||31}),median:!!ls0.league_average_match,sched:null,sc:scOk(l.scoring_settings)?l.scoring_settings:DEF_SC,cat:!scOk(l.scoring_settings),
         starters:(l.roster_positions||[]).filter(function(p){return p!=='BN'&&p!=='IR'}).length||10,teams:l.total_rosters||12};
       ls.set('league',{id:id,uid:uid,name:l.name,fmt:String(sv.id)===String(id)?sv.fmt:undefined});lgLoaded(function(){applyLeague(lg);poLoad(lg)});
     });
