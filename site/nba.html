@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7zN7Ny3lBksR0VxF+5+Z+AQVGHaIXBYLufEcrFB9dp8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cPb6BqalgLjJ+gePI0lcvAW4rfXsLSR7FIwpmZMZUKA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -826,7 +826,7 @@ footer a{color:var(--muted)}
 .ms-t{width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font:500 16px/1.5 var(--f);resize:vertical;outline:none}.ms-t:focus{border-color:#5FE3F0}.ms-a{display:flex;gap:8px;margin-top:12px}.ms-a .btn{flex:1}#sheet .seg{margin-top:14px}
 .otb{margin:0 0 6px;padding:13px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.otb>b{font:400 22px/1 var(--fd);letter-spacing:.03em;text-transform:uppercase}.otb ul{list-style:none;margin:4px 0 0;padding:0}.otb li button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:42px;font-weight:700;font-size:15px;text-align:start}.otb li+li{border-top:1px solid var(--line)}.otb li span{flex:none;color:#FF8F9F;font-weight:600;font-size:13.5px}.otb p{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
 /* an injured player in a trade: when he should be back, as the bottom edge of his name plate */
-.sp-n .bk{display:block;margin:5px -9px -5px;padding:3px 7px 4px;border-radius:0 0 10px 10px;background:#FFC24B;color:#1B1303;font:800 11.5px/1.25 var(--f);letter-spacing:.01em;white-space:nowrap}.sp-n .bk.o{background:#FF7488;color:#1C060B}.many .sp-n .bk{margin:4px -7px -4px;font-size:11px;padding:2px 4px 3px}.jp .sp-n .bk{letter-spacing:0;margin:4px -6px -4px;border-radius:0 0 9px 9px;font-size:11px;padding:2px 4px 3px}
+.sp-n .bk{display:block;margin:5px -9px -5px;padding:3px 7px 4px;border-radius:0 0 10px 10px;background:#FFC24B;color:#1B1303;font:800 11.5px/1.25 var(--f);letter-spacing:.01em;white-space:nowrap}.sp-n .bk.o{background:#FF7488;color:#1C060B}.many .sp-n .bk{margin:4px -7px -4px;font-size:11px;padding:2px 4px 3px}.sp-n .bk u{text-decoration:none}.many .sp-n .bk u{display:none}.jp .sp-n .bk{letter-spacing:0;margin:4px -6px -4px;border-radius:0 0 9px 9px;font-size:11px;padding:2px 5px 3px}.ctc .jp{max-width:112px;flex-basis:auto;min-width:74px}.sp-n:has(.bk){max-width:none}.sp .bk.l{font-size:10.5px;letter-spacing:-.01em;padding-inline:4px}
 @media (max-width:350px){.jp .sp-n .bk{margin-inline:-4px;padding-inline:2px;font-size:10.5px;letter-spacing:0}.many .sp-n .bk{padding-inline:2px;font-size:10.5px;letter-spacing:0}}
 /* what a trade means for you, before and after an injured player is back */
 .tw{max-width:560px;margin:16px auto 4px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;--tc:var(--even)}.tw.up{--tc:var(--win)}.tw.dn{--tc:var(--lose)}
@@ -1383,7 +1383,7 @@ function hasSched(){return !!(D&&D.sched&&D.sched.t)}
 // his game days in week k from now (0 = this week). left: only the ones still to come
 function gDays(p,k,left){
   if(!hasSched())return [];var G=D.sched.t[p.t];if(!G)return [];
-  var t=dToday(), a=(Math.floor(t/7)+k)*7, from=left?Math.max(a,t):a, back=p.r?dOff(p.r):p.i&&/Out|IR|Sus/.test(p.i)&&k<=1?1e9:-1;
+  var t=dToday(), a=(Math.floor(t/7)+k)*7, from=left?Math.max(a,t):a, back=p.r?dOff(midBack(p)):p.i&&/Out|IR|Sus/.test(p.i)&&k<=1?1e9:-1;
   return G.filter(function(d){return d>=from&&d<a+7&&d>=back})}
 function effG(n){return n}
 function wkPts(p,k,left,lock){if(lock){var g=gDays(p,k,left);return g.length?stay(p,g):0}return p.lv*effG(gDays(p,k,left).length)*(k===0&&p.i&&!/Out|IR|Sus/.test(p.i)?.75:.92)}
@@ -1775,7 +1775,7 @@ function weekLine(lg,me){if(!hasSched()||!me)return '';var G=weekGame(lg,me,0), 
   if(G)return [poPct(G.p),'Win this week'];return [t.g,'Games left'];}
 function weekHtml(lg,me,roster,fa){
   var k=WKK, left=k===0, lock=lockIn(lg), G=me?weekGame(lg,me,k):null, t=dToday(), pct=function(v){return Math.max(6,Math.min(94,Math.round(v*100)))};
-  var dl=function(p){var d=gDays(p,k,left);return d.length?d.map(function(x){return left&&x===t?'<b>Today</b>':DAYS[x%7]}).join(' · '):p.i&&/Out|IR|Sus/.test(p.i)?(p.r&&dOff(p.r)>Math.max.apply(null,D.sched.t[p.t]||[0])?'Out for the season':p.r?'Back around '+new Date(p.r+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Out'):'No games'+(left?' left':'')};
+  var dl=function(p){var d=gDays(p,k,left);return d.length?d.map(function(x){return left&&x===t?'<b>Today</b>':DAYS[x%7]}).join(' · '):isOut(p)?whenBack(p).replace(/^./,function(c){return c.toUpperCase()}):'No games'+(left?' left':'')};
   // his week, day by day: blue = a game, green = today, empty circle = already played
   var mon=(Math.floor(t/7)+k)*7, L7=['M','T','W','T','F','S','S'], out=function(p){return p.i&&/Out|IR|Sus/.test(p.i)};
   var week7=function(p){var g=gDays(p,k,false);return '<span class="d7" aria-hidden="true">'+L7.map(function(x,i){var d=mon+i, has=g.indexOf(d)>=0;return '<i class="'+(has?(left&&d<t?'p':left&&d===t?'t':'g'):'')+'">'+x+'</i>'}).join('')+'</span>'};
@@ -1899,13 +1899,20 @@ var SLM={PG:1,SG:2,SF:4,PF:8,C:16,G:3,F:12,UTIL:31};
 function isOut(p){return !!p.i&&/Out|IR|Sus/.test(p.i)}
 function today0(){return Date.parse(new Date(Date.now()-5*36e5).toISOString().slice(0,10))}
 // days until he is expected back. No date given: three weeks, or the whole season if he has almost no games left
-function outDays(p,t0){if(!isOut(p))return 0;if(!p.r)return (p.eg||0)<4?999:21;return Math.max(1,Math.round((Date.parse(p.r)-t0)/864e5))}
-// when an injured player should be back, in a few words
-function whenBack(p){if(!isOut(p))return 'day-to-day';if(!p.r)return 'no return date yet';if(p.od<=2)return 'back any day';
-  if(hasSched()){var m=0;Object.keys(D.sched.t).forEach(function(k){var g=D.sched.t[k];m=Math.max(m,g[g.length-1]||0)});if(dOff(p.r)>m)return 'out for the season'}return 'back about '+backOn(p)}
+function outDays(p,t0){if(!isOut(p))return 0;if(!p.r)return (p.eg||0)<4?999:21;return Math.max(1,Math.round((Date.parse(midBack(p))-t0)/864e5))}
+/* when an injured player should be back. p.r is the injury report's date, which is usually too early. p.rb is what happened to players like him this
+   season: the day 1 in 4 were back, the middle day (used in every calculation) and the day 2 in 3 were back */
+function midBack(p){return p.rb&&p.rb[1]||p.r}
+function dShort(d){return new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function lastDay(){if(D.lastDay==null){var m=0;Object.keys(D.sched.t).forEach(function(k){var g=D.sched.t[k];m=Math.max(m,g[g.length-1]||0)});D.lastDay=m}return D.lastDay}
+function backR(p){if(!p.rb||!p.rb[0])return dShort(p.r);var a=p.rb[0],b=p.rb[2];if(!b||hasSched()&&dOff(b)>lastDay())return 'after '+dShort(a);return a===b?dShort(a):dShort(a)+'-'+(a.slice(0,7)===b.slice(0,7)?+b.slice(8):dShort(b))}
+function backK(p){return !isOut(p)?'dtd':!p.r?'no':hasSched()&&dOff(p.rb&&p.rb[0]||p.r)>lastDay()?'end':p.od<=3?'soon':'day'}
+function whenBack(p){return {dtd:'day-to-day',no:'no return date yet',end:'out for the season',soon:'back any day'}[backK(p)]||'back '+backR(p)}
 // the same on the player's name plate, for players in a trade
-function plateI(p){if(!p.i)return '';var o=isOut(p),w=whenBack(p);return '<em class="bk'+(o?' o':'')+'">'+(!o?'Day-to-day':w==='back any day'?'Back soon':w==='out for the season'?'Season over':/^no/.test(w)?'No date yet':'Back '+backOn(p))+'</em>'}
-function backOn(p){return p.r?new Date(p.r+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}
+function plateI(p){if(!p.i)return '';var k=backK(p),r=k==='day'?backR(p):'';return '<em class="bk'+(k==='dtd'?'':' o')+(r.length>9?' l':'')+'">'+({dtd:'Day-to-day',no:'No date yet',end:'Season over',soon:'Back soon'}[k]||(/^after/.test(r)?'After'+r.slice(5):'<u>Back </u>'+r))+'</em>'}
+function outWords(p){var k=backK(p),hi=p.rb&&p.rb[2];if(k!=='day'||!p.rb)return 'He is out'+(k==='no'?', with no return date yet.':k==='end'?' for the season.':', '+whenBack(p)+'.');
+  return 'He is out. The injury report says '+dShort(p.r)+', but it is often too early. This season, half of the players in his spot were back by '+backOn(p)+(hi&&!(hasSched()&&dOff(hi)>lastDay())?' and 2 in 3 by '+dShort(hi):'')+'.'}
+function backOn(p){return midBack(p)?dShort(midBack(p)):''}
 function dayName(n){return new Date(today0()+n*864e5+432e5).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}
 // days of this fantasy season still to play, to the end of the league's playoffs
 function daysLeft(lg){var d=100;if(hasSched()){var m=0;Object.keys(D.sched.t).forEach(function(k){var g=D.sched.t[k];m=Math.max(m,g[g.length-1]||0)});d=m-dToday()+1}
@@ -2489,7 +2496,7 @@ function openPlayer(id){
     var t=dToday(), L7=['M','T','W','T','F','S','S'], isOut=p.i&&/Out|IR|Sus/.test(p.i);
     wk='<section class="pz-g">'+[0,1].map(function(k){var all=gDays(p,k,false),n=gDays(p,k,!k).length,mon=(Math.floor(t/7)+k)*7;
       return '<div class="rw"><p>'+(k?'Next week':'This week')+'<span><b>'+n+'</b> game'+(n===1?'':'s')+(k?'':' left')+'</span></p><span class="d7" role="img" aria-label="'+(n?gDays(p,k,!k).map(function(x){return x===t?'Today':DAYS[x%7]}).join(', '):'No games')+'">'+L7.map(function(x,i){var d=mon+i,has=all.indexOf(d)>=0;return '<i class="'+(has?(d<t?'p':d===t?'t':'g'):'')+'">'+x+'</i>'}).join('')+'</span></div>'}).join('')+'</section>'+
-      (isOut?'<p class="pz-p" style="margin-top:10px">'+(p.r?'He is out. Back around '+new Date(p.r+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})+'.':'He is out, with no return date yet.')+'</p>':'')}
+      (isOut?'<p class="pz-p" style="margin-top:10px">'+outWords(p)+'</p>':'')}
   var Z=CATS.map(function(k){return {k:k,z:p.z[k]}}).sort(function(a,b){return b.z-a.z}), nm=function(L){L=L.map(function(x){return CATN[x.k]});return L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]};
   var hp=Z.filter(function(x){return x.z>.5}).slice(0,3), ht=Z.filter(function(x){return x.z<-.5}).reverse().slice(0,2);
   var cell=function(v,n,big){return '<div'+(big?' class="bg"':'')+'><b>'+v+'</b><small>'+n+'</small></div>'};

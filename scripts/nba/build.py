@@ -8,6 +8,7 @@ The page itself turns the predicted statistics into values for each league's own
 import csv, datetime, json, math, os, re, sys, unicodedata
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine"))
 import engine as E
+from back import back, day
 wd, old_p, out_p = sys.argv[1:4]; W = lambda n: os.path.join(wd, n); TODAY = datetime.date.today()
 rows = lambda n: list(csv.DictReader(open(W(n), encoding="utf-8")))
 def F(v):
@@ -76,16 +77,21 @@ res = []; used = set()
 for i, f in q.items():
     p = players[i]
     if not p["team"]: continue
-    st, share, fut = E.forecast(model, f); g = games.get(i, []); left = f["left"]; eg = share * left; h = hurt.get(i)
+    st, share, fut = E.forecast(model, f); g = games.get(i, []); left = f["left"]; eg = share * left; h = hurt.get(i); rb = None
     if h and h[0] == "Out" and h[1]:                       # out until a date: he cannot play the games before it
-        try: lost = max(0, (datetime.date.fromisoformat(str(h[1])[:10]) - TODAY).days) * 82 / 174
-        except ValueError: lost = 0
+        try: due = (datetime.date.fromisoformat(str(h[1])[:10]) - TODAY).days
+        except ValueError: due = 0
+        dl = left * 174 / 82                               # days left in the season
+        if due > dl: lost = left
+        else:                                              # the report's date is usually too early: count the days he will really miss, on average
+            c = back(due, (TODAY - datetime.date.fromisoformat(g[-1][0])).days if g else 60); lost = sum(1 - v for v in c[:int(dl)]) * 82 / 174
+            rb = [(TODAY + datetime.timedelta(days=x)).isoformat() if x is not None else None for x in (day(c, .25), day(c, .5), day(c, .65))]
         eg = min(eg, max(0., left - lost) * .92)
     t = abbr.get(p["team"], ""); c = link.get(norm(NAMES.get(p["name"], p["name"])), []); m = next((x for x in c if x[2] == t), c[0] if c else None)
     sid = str(m[0]) if m and m[0] not in used else "e%d" % i; used.add(sid)
     cur = [sum(x[3][k] for x in g) / len(g) for k in range(13)] if g else None; now = E.fp(st)
     res.append(dict(id=sid, n=m[3] if m and sid == str(m[0]) else p["name"], t=t, p=(m[1] if m and m[1] else POS.get(p["pa"], ["SF"])), a=round(p["age"], 1) if E.ok(p["age"]) else None, y=p["exp"], no=str(p["no"]).split(".")[0] if p["no"] not in ("", None) else None,
-                    i=h[0] if h else None, r=str(h[1])[:10] if h and h[0] == "Out" and h[1] else None, gp=len(g), eg=round(eg, 1), s=[round(v, 2) for v in st], c=[round(v, 1) for v in cur] if cur else None, f=[[round(max(0., a / max(now, 8.)), 3), round(b * 82, 1)] for a, b in fut], fp=now))
+                    i=h[0] if h else None, r=str(h[1])[:10] if h and h[0] == "Out" and h[1] else None, rb=rb, gp=len(g), eg=round(eg, 1), s=[round(v, 2) for v in st], c=[round(v, 1) for v in cur] if cur else None, f=[[round(max(0., a / max(now, 8.)), 3), round(b * 82, 1)] for a, b in fut], fp=now))
 res.sort(key=lambda x: -x["fp"]); keep = [x for x in res if x["fp"] > 8 or (x["y"] <= 1 and x["f"][1][0] * max(x["fp"], 8) > 12)]
 if len(keep) < 250 or keep[0]["fp"] < 30: sys.exit("nba: values look wrong (%d players), not written" % len(keep))
 
@@ -105,7 +111,7 @@ for x in P:
     x["v1"] = E.over(x["fp"], 1, repl, 3.5) * x["eg"] + sum(.85 ** h * E.over(max(x["fp"], 8) * r, 1, repl, .9 * UP(x) * model["sig"][h - 1]) * g for h, (r, g) in enumerate(x["f"], 1))
 top = [max(x["v%d" % k] for x in P) for k in range(3)]
 for x in P: x["v"] = [round(x["v%d" % k] / top[k] * 10000) for k in range(3)]
-out = dict(date=TODAY.isoformat(), season=str(season - 1), engine=2, through=max(d[-1] for d in teams.values()), links=datetime.datetime.now(datetime.timezone.utc).date().isoformat() if os.path.exists(W("players.json")) else old.get("links"), sig=model["sig"], stats=E.ST[:13], players=[{k: x[k] for k in ("id", "n", "t", "p", "a", "y", "no", "i", "gp", "eg", "s", "c", "f", "v")} | ({"r": x["r"]} if x["r"] else {}) for x in P])
+out = dict(date=TODAY.isoformat(), season=str(season - 1), engine=2, through=max(d[-1] for d in teams.values()), links=datetime.datetime.now(datetime.timezone.utc).date().isoformat() if os.path.exists(W("players.json")) else old.get("links"), sig=model["sig"], stats=E.ST[:13], players=[{k: x[k] for k in ("id", "n", "t", "p", "a", "y", "no", "i", "gp", "eg", "s", "c", "f", "v")} | ({"r": x["r"]} if x["r"] else {}) | ({"rb": x["rb"]} if x["rb"] else {}) for x in P])
 # every team's game days from Monday of this week to the end of the season, as days after that Monday (US Eastern dates), for
 # "this week" and the title odds: on past seasons the number of games said more about a week than who the players are
 if os.path.exists(W("schedule.csv")):
