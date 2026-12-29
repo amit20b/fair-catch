@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-voZFQ44uxBB/3Rk9pXXVt4OkwFSTwq0RYDXzO1yOx2Y=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7zN7Ny3lBksR0VxF+5+Z+AQVGHaIXBYLufEcrFB9dp8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -810,6 +810,24 @@ footer a{color:var(--muted)}
 .cx-s{list-style:none;counter-reset:s;margin:0 0 16px;padding:0;display:grid;gap:10px}.cx-s li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:12px;font-size:14.5px;line-height:1.35}.cx-s li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--card-3);font:400 19px/1 var(--ntd);color:var(--accent)}
 @media (max-width:350px){.nt-b,.nt-r{left:30px;right:30px}.nt-n b{font-size:32px}.nt-t{font-size:23px}.nt.big .nt-t{font-size:29px}.cx-p{gap:6px}.cx-p button{font-size:13.5px}.cx-p button:not(.w) small svg{display:none}.cx-b{padding:16px 13px}}
 .cx .cn .btn{flex:0 1 auto}.cx .err{margin:10px 0 0}.cx-b .lg-pick{margin-top:14px}
+/* lock or wait, the player you want, the chance of a yes and the message */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lk ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.lk-r{--vc:var(--muted);display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px 12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.lk-r.lock{--vc:var(--win);border-color:#24744F}.lk-r.wait{--vc:var(--even)}.lk-r.open{--vc:#5FE3F0}.lk-r.set{--vc:var(--win)}
+.lk-p{display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;text-align:start}.lk-p>span:last-child{min-width:0}.lk-p b{display:block;font-size:15.5px;line-height:1.25}.lk-p small{display:block;color:var(--muted);font-size:13px;line-height:1.35}
+.lk-i input{width:100%;box-sizing:border-box;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card-2);color:var(--ink);font:400 24px/1 var(--fd);letter-spacing:.02em;text-align:center;outline:none}.lk-i input::placeholder{font:600 14px/1 var(--f);letter-spacing:0;color:var(--muted)}.lk-i input:focus{border-color:#5FE3F0}.lk-i input:disabled{opacity:1;color:var(--win)}
+.lk-v{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}.lk-v em{display:inline-flex;align-items:center;gap:6px;min-width:92px;font:400 25px/1 var(--fd);letter-spacing:.03em;text-transform:uppercase;color:var(--vc)}.lk-v em svg{width:19px;height:19px;flex:none;margin-top:-2px}.lk-v p{margin:0;font-size:13.5px;line-height:1.4;color:#C3CCEA}
+.lk-b{grid-column:1/-1;height:5px;margin-top:5px;border-radius:3px;background:var(--card-3);overflow:hidden}.lk-b u{display:block;height:100%;border-radius:3px;background:var(--vc)}
+.lk-a{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.lk-a:empty{display:none}.lk-a button{min-height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--card-2);font-weight:700;font-size:13.5px}.lk-r.lock .lk-a [data-lkset]{background:var(--win);border-color:var(--win);color:#04150D}
+.lk-n{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin:0 0 12px;padding:10px 14px;border-radius:15px;background:var(--win-soft);border:1px solid #24744F;text-align:start}.lk-n>span{flex:1;min-width:0}.lk-n b{display:block;font-size:15px;line-height:1.3}.lk-n small{color:#A9D9C3;font-size:13px}.lk-n>svg{flex:none;width:22px;height:22px;color:var(--win)}.lk-n>svg:last-child{width:18px;height:18px;transform:rotate(-90deg);color:#A9D9C3}
+.wn{scroll-margin-top:70px}.wn .srch{margin-top:0}.wn .wrl{margin-bottom:12px}.wn .wrw small{color:var(--muted);font-size:13px}.wn-h{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px 14px 10px 6px;border-radius:16px;background:linear-gradient(#263FB0,#1B2E86);}.wn-h .jp{flex:none;width:66px}.wn-h .jp .sp-n{display:none}.wn-h>div{flex:1;min-width:0}.wn-h b{display:block;font-size:17px;line-height:1.2}.wn-h small{font-size:13px;color:#DCE4FF}.wn-n{margin:4px 0 12px;font-size:14.5px;line-height:1.45;color:#C3CCEA}.wn .deals+.wn-n{margin-top:16px}.wn-h>button{min-height:40px;padding:0 14px;border-radius:11px;background:var(--bg);font-weight:700;font-size:13.5px}
+.yc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 9px;font-size:14px;color:var(--ink);--yc:var(--even)}.yc.g{--yc:var(--win)}.yc.l{--yc:var(--lose)}.yc b{color:var(--yc)}.yc i{flex:none;width:58px;height:7px;border-radius:4px;background:var(--card-3);overflow:hidden}.yc u{display:block;height:100%;border-radius:4px;background:var(--yc)}
+.dl-b{display:grid;gap:8px;margin-top:auto}.dlc .dl-b .btn{margin:0}.tw .yc{margin-top:12px}.tw-m{display:block;width:100%;min-height:46px;margin-top:12px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);font-weight:800;font-size:15px;text-align:center;overflow-wrap:anywhere}
+.ms-t{width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font:500 16px/1.5 var(--f);resize:vertical;outline:none}.ms-t:focus{border-color:#5FE3F0}.ms-a{display:flex;gap:8px;margin-top:12px}.ms-a .btn{flex:1}#sheet .seg{margin-top:14px}
+.otb{margin:0 0 6px;padding:13px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.otb>b{font:400 22px/1 var(--fd);letter-spacing:.03em;text-transform:uppercase}.otb ul{list-style:none;margin:4px 0 0;padding:0}.otb li button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:42px;font-weight:700;font-size:15px;text-align:start}.otb li+li{border-top:1px solid var(--line)}.otb li span{flex:none;color:#FF8F9F;font-weight:600;font-size:13.5px}.otb p{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+/* an injured player in a trade: when he should be back, as the bottom edge of his name plate */
+.sp-n .bk{display:block;margin:5px -9px -5px;padding:3px 7px 4px;border-radius:0 0 10px 10px;background:#FFC24B;color:#1B1303;font:800 11.5px/1.25 var(--f);letter-spacing:.01em;white-space:nowrap}.sp-n .bk.o{background:#FF7488;color:#1C060B}.many .sp-n .bk{margin:4px -7px -4px;font-size:11px;padding:2px 4px 3px}.jp .sp-n .bk{letter-spacing:0;margin:4px -6px -4px;border-radius:0 0 9px 9px;font-size:11px;padding:2px 4px 3px}
+@media (max-width:350px){.jp .sp-n .bk{margin-inline:-4px;padding-inline:2px;font-size:10.5px;letter-spacing:0}.many .sp-n .bk{padding-inline:2px;font-size:10.5px;letter-spacing:0}}
 /* what a trade means for you, before and after an injured player is back */
 .tw{max-width:560px;margin:16px auto 4px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;--tc:var(--even)}.tw.up{--tc:var(--win)}.tw.dn{--tc:var(--lose)}
 .tw h3{margin:0 0 8px;font:400 25px/1.05 var(--fd);letter-spacing:.02em;text-transform:uppercase;color:var(--tc);text-wrap:balance}.tw p{margin:0;font-size:15px;line-height:1.45}.tw .tw-l{color:var(--muted);font-size:14px}
@@ -1079,9 +1097,10 @@ function accTok(){try{var a=JSON.parse(localStorage.getItem('faircatch-acc')||'n
 function pushIsOn(){try{return localStorage.getItem('faircatch-push')==='on'&&typeof Notification!=='undefined'&&Notification.permission==='granted'}catch(e){return false}}
 function wSync(){var tok=accTok();if(!tok||!D)return;clearTimeout(WSYNC);WSYNC=setTimeout(function(){
   var list=Object.keys(WATCH).filter(function(id){return IDX[id]}).map(function(id){return {id:id,n:IDX[id].n}});
+  var me=S.league&&myRoster();if(me)rosPs(me).forEach(function(p){if(p.i&&!WATCH[p.id])list.push({id:p.id,n:p.n,r:1})});
   fetch(PW+'/push/watch',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({sport:'nba',k:S.type==='dyn'?1:S.fmt==='cat'?2:0,list:list})}).catch(function(){})},800)}
 function wInfo(){if(!Object.keys(WATCH).length)return '';
-  return '<p class="winfo">'+(accTok()&&pushIsOn()?'Phone alerts are on for this list: you get one when a player here moves 10% or is ruled out.':'Want a phone alert when one of them moves 10% or gets hurt? Sign in and turn on alerts on the <a href="index.html">football page</a>, in My League. They cover basketball too.')+'</p>'}
+  return '<p class="winfo">'+(accTok()&&pushIsOn()?'Phone alerts are on for this list: you get one when a player here moves 10%, is ruled out or is back. You also hear when an injured player on your team is back.':'Want a phone alert when one of them moves 10% or gets hurt? Sign in and turn on alerts on the <a href="index.html">football page</a>, in My League. They cover basketball too.')+'</p>'}
 function wKey(){return S.fmt+'|'+S.teams+'|'+JSON.stringify(S.sc||DEF_SC)+'|'+Object.keys(S.punt).filter(function(k){return S.punt[k]}).join(',')}
 function wNow(p){return S.type==='dyn'?p.vd:p.vr}
 function wToggle(id){var p=IDX[id];if(!p)return;
@@ -1117,7 +1136,7 @@ function posC(p){return POSC[(p.p||[])[0]]||'c'}
 function injI(p){if(!p.i)return '';return '<em class="ist'+(/Out|IR|Sus/.test(p.i)?' o':'')+'">'+esc(p.i==='GTD'?'DTD':p.i)+'</em>'}
 function posI(p){return '<i class="q-'+posC(p)+'">'+esc((p.p||[''])[0])+'</i> '}
 // a player on the small courts: his jersey and a name tag
-function jp(p,sub,tag){return '<button class="jp" data-p="'+p.id+'" aria-label="'+esc(p.n)+(sub==null?', '+esc((p.p||[''])[0])+(p.i?', '+esc(p.i):''):'')+'">'+(tag||'')+floorJersey(p)+'<span class="sp-n">'+(sub!=null?'':injI(p))+'<b>'+esc(shortName(p.n,9))+'</b><small>'+(sub!=null?sub:posI(p)+(val(p)>=10?num(val(p)):p.lv.toFixed(1)))+'</small></span></button>'}
+function jp(p,sub,tag,when){return '<button class="jp" data-p="'+p.id+'" aria-label="'+esc(p.n)+(sub==null?', '+esc((p.p||[''])[0])+(p.i?', '+esc(p.i)+', '+whenBack(p):''):'')+'">'+(tag||'')+floorJersey(p)+'<span class="sp-n">'+(sub!=null||when?'':injI(p))+'<b>'+esc(shortName(p.n,9))+'</b><small>'+(sub!=null?sub:posI(p)+(val(p)>=10?num(val(p)):p.lv.toFixed(1)))+'</small>'+(when?plateI(p):'')+'</span></button>'}
 function jpPick(k){return '<span class="jp"><span class="sp-k" style="width:46px;height:56px;font-size:20px">'+(k.slot[0]==='1'?'1st':'2nd')+'<small>'+k.yr+'</small></span><span class="sp-n"><b>Pick</b><small>'+num(pickVal(k))+'</small></span></span>'}
 function court(a,b,za,zb){return '<div class="ctc">'+za+'<div class="dls">'+a+'</div><i class="cl"></i><span class="dlb" aria-hidden="true">'+BBS+'</span><div class="dls">'+b+'</div>'+zb+'</div>'}
 var ZGET=['<span class="pnt"><span>They get</span></span>','<span class="pnt r"><span>You get</span></span>'];
@@ -1129,7 +1148,7 @@ function vRow(p,rk,max,extra){return '<button class="vcr '+posC(p)+'" data-p="'+
 var TIERS=[['Elite',7000],['Stars',5000],['Starters',2500],['Depth',1000],['Bench',0]];
 function tierOf(v){for(var i=0;i<TIERS.length;i++)if(v>=TIERS[i][1])return i;return TIERS.length-1}
 var FLOOR='<svg viewBox="0 0 361 220" aria-hidden="true"><path d="M26 0V34C40 122 110 172 180.5 172S321 122 335 34V0Z" fill="#263FB0"/><path d="M122 0H239V96H122ZM138.5 96A42 42 0 0 0 222.5 96Z" fill="var(--sc)"/><g fill="none" stroke="#F3F6FF" stroke-width="2.5"><path d="M122 0V96H239V0M138.5 96A42 42 0 0 0 222.5 96"/><path d="M26 0V34C40 122 110 172 180.5 172S321 122 335 34V0"/></g><g fill="none" stroke="#070B1A" stroke-width="3"><path d="M158 11H203"/><circle cx="180.5" cy="21" r="8.5"/></g></svg>';
-function spot(p,rm){return '<div class="sp'+(p.id===JUST?' pop':'')+'"><button class="sp-j" data-p="'+p.id+'" aria-label="'+esc(p.n)+', '+esc((p.p||[''])[0])+', '+num(val(p))+(p.i?', '+esc(p.i):'')+'">'+floorJersey(p)+'<span class="sp-n">'+injI(p)+'<b>'+esc(shortName(p.n,9))+'</b><small>'+posI(p)+num(val(p))+'</small></span></button><button class="sp-x" data-rm="'+rm+'" aria-label="Remove '+esc(p.n)+'">'+ICON.x+'</button></div>'}
+function spot(p,rm){return '<div class="sp'+(p.id===JUST?' pop':'')+'"><button class="sp-j" data-p="'+p.id+'" aria-label="'+esc(p.n)+', '+esc((p.p||[''])[0])+', '+num(val(p))+(p.i?', '+esc(p.i)+', '+whenBack(p):'')+'">'+floorJersey(p)+'<span class="sp-n"><b>'+esc(shortName(p.n,9))+'</b><small>'+posI(p)+num(val(p))+'</small>'+plateI(p)+'</span></button><button class="sp-x" data-rm="'+rm+'" aria-label="Remove '+esc(p.n)+'">'+ICON.x+'</button></div>'}
 function pickSpot(k,rm){return '<div class="sp"><span class="sp-j"><span class="sp-k">'+(k.slot[0]==='1'?'1st':'2nd')+'<small>'+k.yr+'</small></span><span class="sp-n"><b>'+({E:'Early',M:'Mid',L:'Late'})[k.slot[1]]+' pick</b><small>'+num(pickVal(k))+'</small></span></span><button class="sp-x" data-rmp="'+rm+'" aria-label="Remove '+esc(pickName(k))+'">'+ICON.x+'</button></div>'}
 function sideBlock(key,pk,label,cls,dim){
   var ids=S[key].filter(function(id){return IDX[id]}), pks=S[pk], n=ids.length+pks.length, tot=tradeScore(sideVals(ids,pks),[]).a;
@@ -1366,10 +1385,56 @@ function gDays(p,k,left){
   if(!hasSched())return [];var G=D.sched.t[p.t];if(!G)return [];
   var t=dToday(), a=(Math.floor(t/7)+k)*7, from=left?Math.max(a,t):a, back=p.r?dOff(p.r):p.i&&/Out|IR|Sus/.test(p.i)&&k<=1?1e9:-1;
   return G.filter(function(d){return d>=from&&d<a+7&&d>=back})}
-// one-game-a-week leagues (Sleeper's lock-in mode): a second game only gives him another try
-function effG(n,lock){return lock?(n?1+.2*(n-1):0):n}
-function wkPts(p,k,left,lock){return p.lv*effG(gDays(p,k,left).length,lock)*(k===0&&p.i&&!/Out|IR|Sus/.test(p.i)?.75:.92)}
+function effG(n){return n}
+function wkPts(p,k,left,lock){if(lock){var g=gDays(p,k,left);return g.length?stay(p,g):0}return p.lv*effG(gDays(p,k,left).length)*(k===0&&p.i&&!/Out|IR|Sus/.test(p.i)?.75:.92)}
 function teamWk(r,k,left,lock){var g=0,s=0;r.players.map(function(id){return IDX[id]}).filter(Boolean).map(function(p){return [wkPts(p,k,left,lock),gDays(p,k,left).length]}).sort(function(a,b){return b[0]-a[0]}).slice(0,S.starters).forEach(function(x){s+=x[0];g+=x[1]});return {pts:s,g:g}}
+// ---------- lock or wait: leagues where one game a week counts (Sleeper's lock-in mode) ----------
+/* After a game you can lock its score until his next game starts. If you never lock, his last game counts, even a 0 if he sits.
+   stay() is what keeping him open is worth: the games left, how much a player like him swings from night to night, and the chance
+   that he sits one out. Lock when the score is higher. The swing and the chances to play come from the 2014-2026 seasons. Replayed on
+   25,655 player weeks (2016-2026): never locking 27.1 points a player, locking the first game 30.6, this rule 34.8, perfect hindsight 38.2 */
+var LZ=[-1.77,-1.35,-1.11,-.91,-.75,-.6,-.47,-.34,-.21,-.09,.03,.16,.29,.43,.58,.75,.94,1.18,1.51,2.15], LK=null;
+function swingOf(p){if(!VAL.m150){var a=VAL.rank.map(function(x){return x.lv}).sort(function(a,b){return b-a}).slice(0,150);VAL.m150=a.reduce(function(s,v){return s+v},0)/a.length||1}return p.lv*.363*Math.pow(Math.max(.4,p.lv/VAL.m150),-.658)}
+function playQ(p,d,i){if(p.i&&!isOut(p)&&i===0)return .6;var G=(D.sched.t[p.t]||[]);return G.indexOf(d-1)>=0?.86:.925}
+function stay(p,days){var sd=swingOf(p),v=0;for(var i=days.length-1;i>=0;i--){var q=playQ(p,days[i],i),s=0;LZ.forEach(function(z){s+=Math.max(p.lv+z*sd,v,0)});v=q*s/20+(1-q)*v}return v}
+function tops(p,s){var z=(s-p.lv)/swingOf(p),n=LZ.length;if(z<=LZ[0])return Math.min(1,.975+.05*(LZ[0]-z));if(z>=LZ[n-1])return .025*Math.exp(-1.6*(z-LZ[n-1]));for(var i=1;i<n;i++)if(z<LZ[i])return 1-(.025+.05*(i-1+(z-LZ[i-1])/(LZ[i]-LZ[i-1])))}
+function beat(p,days,s){var no=1;days.forEach(function(d,i){no*=1-playQ(p,d,i)*tops(p,s)});no=1-no;return no-.065*no*no} // the last bit: in past seasons the highest chances came true a little less often
+function lkKey(lg){return lg.id+'|'+(lg.week||1)+'|'+Math.floor(dToday()/7)}
+function lkOf(lg){var k=lkKey(lg);if(!LK||LK.k!==k){LK=ls.get('lock')||{};if(LK.k!==k)LK={k:k,s:{}}}return LK.s}
+function lkSave(){ls.set('lock',LK)}
+function etHour(){return new Date(Date.now()-5*36e5).getUTCHours()}
+// games still to come this week. Tonight's game counts as still to come until late evening in the US, or until you say it is over
+function toCome(lg,p){var t=dToday(),x=lkOf(lg)[p.id];return gDays(p,0,true).filter(function(d){return d!==t||!(etHour()>=22||x&&x.t===t)})}
+function lkStarters(lg,me){var m=lg.wkp&&lg.wkp[me.roster_id],L=m?m.st.map(function(id){return IDX[id]}).filter(Boolean):[];if(!L.length)L=rosPs(me).filter(function(p){return !isOut(p)}).sort(function(a,b){return b.lv-a.lv}).slice(0,S.starters);return L}
+function lkScore(lg,me,p){var x=lkOf(lg)[p.id];if(x&&x.s!=null)return x.s;var m=lg.wkp&&lg.wkp[me.roster_id],v=m&&m.pp?+m.pp[p.id]:0;return v?v:null}
+function lkVerdict(lg,me,p){ // k: lock, wait, set (locked by you), end (no games left), open (no score yet), last
+  var x=lkOf(lg)[p.id]||{},s=lkScore(lg,me,p),d=toCome(lg,p),n=d.length,r=function(v){return String(Math.round(v*2)/2)};
+  if(x.l&&s!=null)return {k:'set',h:'Locked',t:r(s)+' points are yours for this week.'};
+  if(!n)return s!=null?{k:'end',h:'Final',t:'No games left this week, so this one counts.'}:{k:'end',h:'Done',t:'No games left this week.'};
+  if(s==null)return n===1?{k:'open',h:'One game',t:'Only one game left, so it counts whatever he scores.'}:{k:'open',h:'Lock from '+Math.ceil(stay(p,d.slice(1))),t:'After his next game, lock that score or more.'};
+  var v=stay(p,d),b=beat(p,d,s),pc=Math.max(1,Math.min(99,Math.round(b*100))),g=n===1?'his last game':'one of his '+n+' games left';
+  if(s>=v)return {k:'lock',h:'Lock it',b:b,t:(s-v<1?'Close call. ':'')+pc+'% to beat it in '+g+'. Waiting is worth about '+Math.round(v)+'.'};
+  return {k:'wait',h:'Wait',b:b,t:(v-s<1?'Close call. ':'')+pc+'% to beat it in '+g+'. Waiting is worth about '+Math.round(v)+'.'+(n===1?' If he sits out, you get 0.':'')}}
+function lkRow(lg,me,p){var v=lkVerdict(lg,me,p),s=lkScore(lg,me,p),d=toCome(lg,p),t=dToday(),x=lkOf(lg)[p.id]||{},all=gDays(p,0,true);
+  var when=d.length?d.length+' game'+(d.length>1?'s':'')+' left · '+(d[0]===t?'tonight':DAYS[d[0]%7])+(d.length>1?', '+d.slice(1).map(function(y){return DAYS[y%7]}).join(', '):''):'No games left';
+  return '<li class="lk-r '+v.k+'" data-lk="'+p.id+'"><button class="lk-p" data-p="'+p.id+'">'+avatar(p)+'<span><b>'+esc(p.n)+injTag(p)+'</b><small>'+when+'</small></span></button>'+
+    '<label class="lk-i"><span class="sr">'+esc(p.n)+' score so far</span><input inputmode="decimal" maxlength="5" placeholder="Score" value="'+(s==null?'':s)+'"'+(x.l?' disabled':'')+'></label>'+
+    '<div class="lk-v">'+lkSay(v)+'</div>'+
+    '<div class="lk-a">'+(v.k==='set'?'<button data-lkset="0">Undo</button>':v.k==='lock'?'<button data-lkset="1">I locked it</button>':'')+(all.indexOf(t)>=0&&etHour()<22&&v.k!=='set'?'<button data-lkt="'+(x.t===t?0:1)+'">'+(x.t===t?'Tonight is still to come':'Tonight\'s game is over')+'</button>':'')+'</div></li>'}
+function lkSay(v){return '<em>'+(v.k==='lock'||v.k==='set'?LOCKI:v.k==='wait'?WAITI:'')+esc(v.h)+'</em><p>'+esc(v.t)+'</p>'+(v.b!=null?'<i class="lk-b" aria-hidden="true"><u style="width:'+Math.round(v.b*100)+'%"></u></i>':'')}
+var LOCKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.500"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>', WAITI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>';
+function lockHtml(lg,me){if(!me||!hasSched()||!lockIn(lg))return '';
+  var L=lkStarters(lg,me), o={lock:0,wait:1,open:2,set:3,end:4}, V=L.map(function(p){return [p,lkVerdict(lg,me,p)]}).sort(function(a,b){return o[a[1].k]-o[b[1].k]||b[0].lv-a[0].lv}), live=!!(lg.wkp&&lg.wkp[me.roster_id]), n=V.filter(function(x){return x[1].k==='lock'}).length;
+  return '<section class="lk">'+lhd('Lock or wait?',(n?'<b>'+n+' to lock now.</b> ':'')+'Only one game a week counts for each starter. '+(live?'Scores come from Sleeper; fix one if it is off.':'Type what he scored, and see if it is worth locking.'))+'<ul>'+V.map(function(x){return lkRow(lg,me,x[0])}).join('')+'</ul><p class="fine">You lock in the Sleeper app, before his next game starts. This is advice from his usual scores and the games he has left, not a promise.</p></section>'}
+function lockNow(lg,me){if(!me||!hasSched()||!lockIn(lg)||!(lg.wkp&&lg.wkp[me.roster_id]))return '';var L=lkStarters(lg,me).filter(function(p){return lkVerdict(lg,me,p).k==='lock'});
+  return L.length?'<button class="lk-n" data-lt="week">'+LOCKI+'<span><b>Lock now: '+esc(andList(L.slice(0,3).map(cn)))+(L.length>3?' and '+(L.length-3)+' more':'')+'</b><small>'+(L.length>1?'These scores are':'This score is')+' better than waiting</small></span>'+ICON.chev+'</button>':''}
+document.addEventListener('input',function(e){var r=e.target.closest&&e.target.closest('[data-lk]');if(!r||!S.league)return;var lg=S.league,me=myRoster(),p=IDX[r.dataset.lk],s=lkOf(lg),v=e.target.value.replace(',','.').replace(/[^\d.]/g,'');if(!p)return;
+  s[p.id]=s[p.id]||{};if(v===''||isNaN(+v))delete s[p.id].s;else s[p.id].s=Math.min(200,+v);lkSave();var q=v===''?Object.assign({},lkVerdict(lg,me,p)):lkVerdict(lg,me,p);r.className='lk-r '+q.k;$('.lk-v',r).innerHTML=lkSay(q);
+  var a=$('.lk-a',r),b=$('[data-lkset]',a);if(q.k==='lock'&&!b)a.insertAdjacentHTML('afterbegin','<button data-lkset="1">I locked it</button>');else if(q.k!=='lock'&&b)b.remove()});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lkset],[data-lkt]');if(!b||!S.league)return;var id=b.closest('[data-lk]').dataset.lk,s=lkOf(S.league),x=s[id]=s[id]||{};
+  if(b.dataset.lkset!=null){if(b.dataset.lkset==='1'){x.s=lkScore(S.league,myRoster(),IDX[id]);x.l=1}else delete x.l}else if(b.dataset.lkt==='1')x.t=dToday();else delete x.t;lkSave();buzz(8);renderLeague()});
+// the final score we expect for a team in a lock-in week: each starter is worth his score so far or what waiting is worth
+function lockFinal(lg,rid){var m=lg.wkp&&lg.wkp[rid];if(!m||!m.st.length)return null;var s=0,o=0,mine=rid===lg.my?lkOf(lg):{};m.st.forEach(function(id){var p=IDX[id],x=+m.pp[id]||0,q=mine[id]||{};if(q.s!=null)x=q.s;var d=p&&!q.l?toCome(lg,p):[];if(!d.length){s+=x;return}o++;s+=Math.max(x,stay(p,d))});return {mu:s,open:o/m.st.length}}
 // ---------- title odds (Sleeper leagues): play out the games left and the playoffs, from each roster now and the record so far ----------
 var PO=null, POK='';
 function poLoad(lg){ // remaining schedule: who plays whom in each week before the playoffs (loaded after the league, in the background)
@@ -1378,7 +1443,7 @@ function poLoad(lg){ // remaining schedule: who plays whom in each week before t
   var from=Math.max(1,+lg.week||1), ws=[];for(var w=from;w<lg.pws&&ws.length<30;w++)ws.push(w);
   lg.sched='loading';
   Promise.all(ws.map(function(w){return j('league/'+lg.id+'/matchups/'+w).then(function(ms){var by={},out=[];
-    (ms||[]).forEach(function(m){if(m&&w===from&&+m.roster_id)(lg.now=lg.now||{})[+m.roster_id]=+m.points||0;if(m&&m.matchup_id!=null){(by[m.matchup_id]=by[m.matchup_id]||[]).push(+m.roster_id)}});
+    (ms||[]).forEach(function(m){if(m&&w===from&&+m.roster_id){(lg.now=lg.now||{})[+m.roster_id]=+m.points||0;(lg.wkp=lg.wkp||{})[+m.roster_id]={pp:m.players_points||{},st:(m.starters||[]).map(String).filter(function(x){return x!=='0'})}}if(m&&m.matchup_id!=null){(by[m.matchup_id]=by[m.matchup_id]||[]).push(+m.roster_id)}});
     Object.keys(by).forEach(function(k){if(by[k].length===2)out.push([w,by[k][0],by[k][1]])});return out})})).then(function(a){
     if(S.league!==lg)return;lg.sched=[].concat.apply([],a);PO=null;if(S.tab==='league'&&(LT==='overview'||LT==='odds'||LT==='week'))renderLeague();
   });
@@ -1409,7 +1474,9 @@ function playoffOdds(){
     if(!sc||k<0||k>24){T.forEach(function(x){o.mu[x.rid]=x.mu;o.g[x.rid]=0});return o}
     var F=T.map(function(x){return teamWk(x.r,k,false,lockin)}), m=F.reduce(function(s,f){return s+f.pts},0)/T.length||1, live=k===0&&!cat&&T.some(function(x){return now[x.rid]>0});
     T.forEach(function(x,i){o.mu[x.rid]=x.mu+avgW*.9*(F[i].pts/m-1-x.rel);o.g[x.rid]=F[i].g});
-    if(live){var L=T.map(function(x){return teamWk(x.r,0,true,lockin).pts}), c=avgW/m;T.forEach(function(x,i){o.mu[x.rid]=(now[x.rid]||0)+c*L[i]});
+    var LF=live&&lockin?T.map(function(x){return lockFinal(lg,x.rid)}):null;
+    if(LF&&LF.every(Boolean)){T.forEach(function(x,i){o.mu[x.rid]=LF[i].mu});o.sd=sd*Math.sqrt(Math.max(.02,LF.reduce(function(s,v){return s+v.open},0)/T.length));o.now=true}
+    else if(live){var L=T.map(function(x){return teamWk(x.r,0,true,lockin).pts}), c=avgW/m;T.forEach(function(x,i){o.mu[x.rid]=(now[x.rid]||0)+c*L[i]});
       o.sd=sd*Math.sqrt(Math.min(1,L.reduce(function(s,v){return s+v},0)/T.length/m));o.now=true}
     return o};
   // category c: the gap between two teams that week. One game more counts like .8 of the spread between players
@@ -1707,7 +1774,7 @@ function weekGame(lg,me,k){ // your game that week: both sides' games, points an
 function weekLine(lg,me){if(!hasSched()||!me)return '';var G=weekGame(lg,me,0), t=teamWk(me,0,true);
   if(G)return [poPct(G.p),'Win this week'];return [t.g,'Games left'];}
 function weekHtml(lg,me,roster,fa){
-  var k=WKK, left=k===0, lock=!!(PO&&PO.lock), G=me?weekGame(lg,me,k):null, t=dToday(), pct=function(v){return Math.max(6,Math.min(94,Math.round(v*100)))};
+  var k=WKK, left=k===0, lock=lockIn(lg), G=me?weekGame(lg,me,k):null, t=dToday(), pct=function(v){return Math.max(6,Math.min(94,Math.round(v*100)))};
   var dl=function(p){var d=gDays(p,k,left);return d.length?d.map(function(x){return left&&x===t?'<b>Today</b>':DAYS[x%7]}).join(' · '):p.i&&/Out|IR|Sus/.test(p.i)?(p.r&&dOff(p.r)>Math.max.apply(null,D.sched.t[p.t]||[0])?'Out for the season':p.r?'Back around '+new Date(p.r+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Out'):'No games'+(left?' left':'')};
   // his week, day by day: blue = a game, green = today, empty circle = already played
   var mon=(Math.floor(t/7)+k)*7, L7=['M','T','W','T','F','S','S'], out=function(p){return p.i&&/Out|IR|Sus/.test(p.i)};
@@ -1719,6 +1786,7 @@ function weekHtml(lg,me,roster,fa){
     h+='<div class="jmb"><div class="jmb-r"><div><small>You</small><b>'+big(G.pa,G.a)+'</b><span>'+(G.cat?'games'+(left?' left':''):gl(G.a))+'</span></div><div class="vs"><small>Week</small>'+G.w+'</div><div><small>'+esc(G.th.team)+'</small><b>'+big(G.pb,G.b)+'</b><span>'+(G.cat?'games'+(left?' left':''):gl(G.b))+'</span></div></div>'+
       '<div class="wtr" style="--w:'+pct(G.p)+'%" aria-hidden="true"><u>'+BBS+'</u></div><p class="wp">You win <b>'+poPct(G.p)+'</b> of the time</p>'+
       (G.cat?'':'<p>'+(G.now?'Now '+num(Math.round(G.now[lg.my]||0))+' to '+num(Math.round(G.now[G.th.roster_id]||0))+'. ':'')+'The big numbers are the final score we expect.</p>')+'</div>'}
+  if(me&&left)h+=lockHtml(lg,me);
   if(me)h+=lhd('Your players','What each one should '+(S.fmt==='cat'?'add':'score')+(left?' from here on.':' next week.'))+'<div class="wrl">'+roster.slice().sort(by).map(row).join('')+'</div>';
   if(!lg.partial){var F=fa.slice().sort(by).slice(0,10), last=me?roster.filter(function(p){return !out(p)}).sort(by).slice(-1)[0]:null;
     h+=lhd('Pickups for '+(left?'this week':'next week'),last&&F[0]&&wkPts(F[0],k,left,lock)>wkPts(last,k,left,lock)*1.15?esc(F[0].n)+' should score more than '+esc(last.n)+' '+(left?'from here on':'next week')+'.':'Free agents by what they should score in those games.')+'<div class="wrl">'+F.map(row).join('')+'</div>'}
@@ -1776,7 +1844,7 @@ function renderLeague(){
     if(po&&po.me)t3.push(['odds',poPct(po.me.odds),'Playoffs'],['odds',poPct(po.me.title),'Title']);if(wl)t3.push(['week',wl[0],wl[1]]);
     body=(me?'<section class="hq" aria-label="Your best five">'+FLOOR+'<h3 class="ct-l">'+esc(me.team)+'</h3><b class="ct-t">#'+myPow+'<small>of '+lg.rosters.length+'</small></b><div class="rw">'+spots(['PF','C','SF'])+'</div><div class="rw">'+spots(['PG','SG'])+'</div></section>':'<p class="empty">We could not find your team in this league.</p>')+
      (t3.length?'<div class="t3b"'+(t3.length<3?' style="grid-template-columns:repeat('+t3.length+',minmax(0,1fr))"':'')+'>'+t3.map(function(x){return '<button data-lt="'+x[0]+'"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'}).join('')+'</div>':'')+
-     manCard(lg)+deadlineHtml(lg)+(me?'<button class="fnd2" data-lt="find"><span><b>Find a trade</b><span>Fair deals that fix what your team is missing</span></span>'+ICON.chev+'</button>':'')+
+     lockNow(lg,me)+manCard(lg)+deadlineHtml(lg)+(me?'<button class="fnd2" data-lt="find"><span><b>Find a trade</b><span>Fair deals that fix what your team is missing</span></span>'+ICON.chev+'</button>':'')+
      (lg.partial||!fa.length?'':lhd('Best free agents','','<button data-lt="fa">See all</button>')+bench('On the bench',fa.slice(0,8)))+
      (lg.man?'':lhd('Latest trade','',gradable(lg).length>1?'<button data-lt="trades">See all '+gradable(lg).length+'</button>':'')+(gradesHtml(lg,1)||'<p class="empty">No trades in this league yet this season.</p>'));
   }else if(LT==='week')body=weekHtml(lg,me,roster,fa);
@@ -1791,11 +1859,14 @@ function renderLeague(){
   $('#lgx').onclick=function(){openSheet('<h2 class="sh-h">Your league</h2><p class="sh-sub">'+esc(lg.name)+'</p><div class="sh-acts"><button class="btn hold" id="lgOff" data-hold="Hold to use a different league"><span class="hl">Hold to use a different league</span></button></div><p class="fine" style="text-align:center">Your trade and league view here will reset.</p>');$('#lgOff').onclick=function(e){if(!holdOk(this,e))return;closeSheet();S.league=null;S.sc=null;ls.set('league',null);S.give=[];S.get=[];S.gpk=[];S.tpk=[];refreshAfterLeague()}};
 }
 // the roster as a locker room: where the team ranks, then a locker for each player
+// who is out on your team, and when you get the alert
+function outHtml(roster){var L=roster.filter(isOut);if(!L.length)return '';var on=accTok()&&typeof pushIsOn==='function'&&pushIsOn(), one=L.length===1;
+  return '<div class="otb"><b>Out right now</b><ul>'+L.map(function(p){return '<li><button data-p="'+p.id+'">'+esc(p.n)+'<span>'+whenBack(p)+'</span></button></li>'}).join('')+'</ul><p>'+(on?'You get a phone alert when '+(one?'he is':'one of them is')+' back.':'Want a phone alert when '+(one?'he is':'one of them is')+' back? Sign in and turn on alerts on the <a href="index.html">football page</a>, in My League.')+'</p></div>'}
 function rosterHtml(lg,me,roster,pow){
   var R=ttRanks(lg.rosters.map(function(r){return {rid:r.roster_id,players:r.players}}),me.roster_id), K=ttKeys().slice(1), cat=S.fmt==='cat';
   var lk=function(L){return '<ul class="lkr">'+L.map(function(p){return '<li class="'+posC(p)+'">'+jp(p)+'</li>'}).join('')+'</ul>'};
   return '<div class="stg"><div class="stg-r"><b>#'+pow+'</b><small>roster<br>of '+lg.rosters.length+' teams</small></div><div class="stg-p'+(cat?' two':'')+'">'+K.map(function(k){return '<div class="'+(R[k]>R.N*2/3?'wk':'')+'"><span>'+esc(cat?({fg:'FG%',ft:'FT%',tp:'3PT',pts:'PTS',reb:'REB',ast:'AST',stl:'STL',blk:'BLK',to:'TO'})[k]||ttLabel(k):ttLabel(k))+'</span><i><i style="width:'+Math.round((R.N-R[k]+1)/R.N*100)+'%"></i></i><em>#'+R[k]+'</em></div>'}).join('')+'</div></div>'+
-    lhd('Best '+Math.min(S.starters,roster.length)+' players')+lk(roster.slice(0,S.starters))+(roster.length>S.starters?lhd('The rest')+lk(roster.slice(S.starters)):'')+
+    outHtml(roster)+lhd('Best '+Math.min(S.starters,roster.length)+' players')+lk(roster.slice(0,S.starters))+(roster.length>S.starters?lhd('The rest')+lk(roster.slice(S.starters)):'')+
     '<button class="go-l" data-lt="fa"><span>Best free agents in your league</span><i>Waivers ›</i></button>'}
 // who gained the most value in trades, once enough teams have traded
 function tradersHtml(lg){var G={};gradable(lg).forEach(function(t){var S2=tradeSides(lg,t);if(!S2)return;var d=S2.sc.a-S2.sc.b;[[S2.sides[0].rid,d],[S2.sides[1].rid,-d]].forEach(function(x){G[x[0]]=(G[x[0]]||0)+x[1]})});
@@ -1829,6 +1900,11 @@ function isOut(p){return !!p.i&&/Out|IR|Sus/.test(p.i)}
 function today0(){return Date.parse(new Date(Date.now()-5*36e5).toISOString().slice(0,10))}
 // days until he is expected back. No date given: three weeks, or the whole season if he has almost no games left
 function outDays(p,t0){if(!isOut(p))return 0;if(!p.r)return (p.eg||0)<4?999:21;return Math.max(1,Math.round((Date.parse(p.r)-t0)/864e5))}
+// when an injured player should be back, in a few words
+function whenBack(p){if(!isOut(p))return 'day-to-day';if(!p.r)return 'no return date yet';if(p.od<=2)return 'back any day';
+  if(hasSched()){var m=0;Object.keys(D.sched.t).forEach(function(k){var g=D.sched.t[k];m=Math.max(m,g[g.length-1]||0)});if(dOff(p.r)>m)return 'out for the season'}return 'back about '+backOn(p)}
+// the same on the player's name plate, for players in a trade
+function plateI(p){if(!p.i)return '';var o=isOut(p),w=whenBack(p);return '<em class="bk'+(o?' o':'')+'">'+(!o?'Day-to-day':w==='back any day'?'Back soon':w==='out for the season'?'Season over':/^no/.test(w)?'No date yet':'Back '+backOn(p))+'</em>'}
 function backOn(p){return p.r?new Date(p.r+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}
 function dayName(n){return new Date(today0()+n*864e5+432e5).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}
 // days of this fantasy season still to play, to the end of the league's playoffs
@@ -1882,8 +1958,8 @@ function depthAt(lg,g,ps){ // players who can hold down that spot, best first: h
   var fa=freeAgent(lg), L=VAL.dl||(VAL.dl=VAL.rank.map(function(p){return p.lv}).sort(function(a,b){return b-a})), bar=.85*Math.min(fa?fa.lv:99,L[Math.min(L.length-1,S.teams*S.starters)]||0), G=GRP[g];
   return ps.filter(function(p){return (p.p||[]).some(function(x){return G[1].indexOf(x)>=0})&&p.od<=7&&(S.fmt==='cat'?val(p)>0:p.lv>=bar)}).sort(function(a,b){return b.lv-a.lv})}
 function cn(p){return shortName(p.n,11)}
-function dealWords(lg,give,get,w){ // what you get and what you give up, position by position
-  var L=[], me=rosterOf(lg.my), aft=rosPs(me).filter(function(p){return give.indexOf(p)<0}).concat(get), best=function(ps,g){return ps.filter(function(p){return grpOf(p)===g}).sort(function(a,b){return b.lv-a.lv})[0]};
+function dealWords(lg,give,get,w,rid){ // what you get and what you give up, position by position
+  var L=[], me=rosterOf(rid||lg.my), aft=rosPs(me).filter(function(p){return give.indexOf(p)<0}).concat(get), best=function(ps,g){return ps.filter(function(p){return grpOf(p)===g}).sort(function(a,b){return b.lv-a.lv})[0]};
   var nm=function(p){return shortName(p.n,11)}, big=S.fmt==='cat'?2.5:1.5, used=[], parts=[], note='';
   ['G','F','C'].forEach(function(g){var i=best(get,g), o=best(give,g), G=GRP[g][0];if(!i)return;
     if(o){used.push(o);var d=i.lv-o.lv, wait=o.od>3&&!(i.od>3), late=i.od>3&&!(o.od>3);
@@ -1894,8 +1970,8 @@ function dealWords(lg,give,get,w){ // what you get and what you give up, positio
   var lose=[];['G','F','C'].forEach(function(g){var o=give.filter(function(p){return grpOf(p)===g}).sort(function(a,b){return a.lv-b.lv}), n=o.length-get.filter(function(p){return grpOf(p)===g}).length;if(n>0)lose=lose.concat(o.slice(0,n))});
   var say='You get '+andList(parts)+'.'+note, lg1={}, more=[];
   var also='';lose.forEach(function(p){var g=grpOf(p);(lg1[g]=lg1[g]||[]).push(p)});
-  ['G','F','C'].forEach(function(g){var x=lg1[g];if(!x)return;var G=GRP[g], need=lg.slots&&lg.slots.length?Math.max(1,lg.slots.filter(function(m){return m!==31&&(g==='G'?m&3:g==='F'?m&12:m&16)}).length):G[2], dp=depthAt(lg,g,aft), n=dp.length, top=dp.slice(0,3).map(nm), what=x.length>1?numWord(x.length)+' '+G[0]+'s':'a '+G[0];
-    more.push('You '+also+'give up '+what+(n>=need+2?', but you have plenty of those: '+(n>3?top.join(', ')+' and '+numWord(n-3)+' more':andList(top))+". You're covered."
+  ['G','F','C'].forEach(function(g){var x=lg1[g];if(!x)return;var G=GRP[g], need=lg.slots&&lg.slots.length?Math.max(1,lg.slots.filter(function(m){return m!==31&&(g==='G'?m&3:g==='F'?m&12:m&16)}).length):G[2], dp=depthAt(lg,g,aft), n=dp.length, own=dp.filter(function(p){return get.indexOf(p)<0}), top=dp.slice(0,3).map(nm), what=x.length>1?numWord(x.length)+' '+G[0]+'s':'a '+G[0];
+    more.push('You '+also+'give up '+what+(n>=need+2?', but you '+(own.length>need?'have plenty of those: '+(own.length>3?own.slice(0,3).map(nm).join(', ')+' and '+numWord(own.length-3)+' more':andList(own.map(nm))):'still have plenty of those')+". You're covered."
       :n>need?', and '+andList(top)+' still cover that spot.':n===need?'. '+andList(top)+(n>1?' are':' is')+' just enough for that spot.':' and get thin there'+(n?': only '+andList(top)+(n>1?' are':' is')+' left':'')+'. Plan to add one.'));also='also '});
   return {get:say,give:more,thin:more.some(function(x){return /get thin/.test(x)})?['G','F','C'].filter(function(g){return lg1[g]&&more.some(function(x){return x.indexOf(GRP[g][0])>=0&&/get thin/.test(x)})}).map(function(g){return GRP[g][0]})[0]:null}}
 function pw(v){var a=Math.abs(v);return S.fmt==='cat'?a.toFixed(1):a<1?a.toFixed(1):String(Math.round(a))}
@@ -1944,17 +2020,64 @@ function talkHtml(){
   if(S.type==='dyn')L+=' This counts this season only.';
   if(v[0]==='up'&&T.thin)L='Good for you. Just pick up a '+T.thin+' afterwards.';
   if(v[0]==='wa'&&w.now>0&&give.indexOf(w.hurt)>=0)L='It pays off only if '+h+' stays out until about '+dayName(ev)+'. If you can wait, keeping him is the better move.';
-  return '<section class="tw '+v[0]+'" aria-label="What this trade means for you"><h3>'+esc(v[1])+'</h3><p>'+esc(T.get)+' '+esc(T.give.join(' '))+'</p>'+bar+'<p class="tw-l">'+esc(L)+'</p>'+
+  return '<section class="tw '+v[0]+'" aria-label="What this trade means for you"><h3>'+esc(v[1])+'</h3><p>'+esc(T.get)+' '+esc(T.give.join(' '))+'</p>'+bar+'<p class="tw-l">'+esc(L)+'</p>'+(rid!=null?yesHtml(yesChance(lg,rid,give,get,w))+'<button class="tw-m" data-msg="t">Write a message to '+esc((rosterOf(rid)||{}).team||'them')+'</button>':'')+
     '<div id="twb">'+bdHtml()+'</div></section>'}
 function bdKey(){return [S.give.join('.'),S.get.join('.'),S.opp,S.fmt,S.type,S.strat,(S.league||{}).id,D.date].join('|')}
 function bdHtml(){if(BD_K!==bdKey()||!BD.length)return '';
   var nm=function(ps){return esc(ps.map(cn).join(' + '))};
-  return '<h4>Better trades for you</h4><div class="tw-b">'+BD.map(function(x,i){var q=x.v;return '<button data-bd="'+i+'"><span><b>'+nm(x.g)+'</b> for <b>'+nm(x.t)+'</b><small>'+(q.hurt?pmN(q.now)+' a week now, '+pmN(q.later)+' once '+esc(cn(q.hurt))+' is back':pmN(q.all)+' '+unitName(q.all)+' a week')+(x.rid!==S.opp?' · with '+esc(x.team):'')+'</small></span>'+ICON.chev+'</button>'}).join('')+'</div>'}
+  return '<h4>Better trades for you</h4><div class="tw-b">'+BD.map(function(x,i){var q=x.v;return '<button data-bd="'+i+'"><span><b>'+nm(x.g)+'</b> for <b>'+nm(x.t)+'</b><small>'+(q.hurt?pmN(q.now)+' a week now, '+pmN(q.later)+' once '+esc(cn(q.hurt))+' is back'+(q.hurt.r&&q.hurt.od>2?' (about '+backOn(q.hurt)+')':''):pmN(q.all)+' '+unitName(q.all)+' a week')+x.g.concat(x.t).filter(function(p){return isOut(p)&&p!==q.hurt}).map(function(p){return ' · '+esc(cn(p))+' '+whenBack(p)}).join('')+(x.rid!==S.opp?' · with '+esc(x.team):'')+'</small></span>'+ICON.chev+'</button>'}).join('')+'</div>'}
 function bdBind(){$$('#twb [data-bd]').forEach(function(b){b.onclick=function(){var x=BD[+b.dataset.bd];if(!x)return;var keep={give:S.give,get:S.get,opp:S.opp};S.give=x.g.map(function(p){return p.id});S.get=x.t.map(function(p){return p.id});S.opp=x.rid;buzz();renderTrade();
   toast('Trade changed',function(){S.give=keep.give;S.get=keep.get;S.opp=keep.opp;renderTrade()})}})}
 function bdRun(){var lg=S.league;if(!$('#twb')||!lg)return;bdBind();var k=bdKey();if(BD_K===k||BD_ON===k)return;BD_ON=k;
   var P=function(id){return IDX[id]}, th=rosterOf(S.opp);
   betterDeals(lg,S.give.map(P),S.get.map(P),th&&S.get.every(function(id){return th.players.indexOf(id)>=0})?S.opp:null,function(r){BD_ON='';if(k!==bdKey())return;BD=r;BD_K=k;var e=$('#twb');if(e){e.innerHTML=bdHtml();bdBind()}})}
+// ---------- the chance of a yes, and a message to send ----------
+// An estimate, not a measured number: what their lineup gains, how the values compare, and who gets the best player
+function yesChance(lg,rid,give,get,w){var th=rosterOf(rid);if(!th||w.ta==null)return null;var cat=S.fmt==='cat',d=tradeScore(get.map(val),give.map(val)).d,line=cat?20:Math.max(1,unitOf(lg)*lineAt(lg,rosPs(th),0,0,true));
+  var g=(.5*w.tn+.5*w.ta)/line/.015, top=give.concat(get).sort(function(a,b){return b.lv-a.lv})[0], s=40+36*Math.tanh(g*.9)-130*Math.max(0,d)+70*Math.max(0,-d)+(give.indexOf(top)>=0?7:-5)-(give.some(function(p){return p.od>3})?8:0);
+  return Math.max(5,Math.min(90,Math.round(s/5)*5))}
+function yesHtml(v){return v==null?'':'<span class="yc '+(v>=60?'g':v>=40?'m':'l')+'"><i aria-hidden="true"><u style="width:'+v+'%"></u></i>Chance of a yes: <b>about '+v+'%</b></span>'}
+function msgText(lg,rid,give,get,w,short){ // written to the other manager, so everything is from his side, and only what is true for him
+  var T=dealWords(lg,get,give,w,rid), e=S.fmt==='cat'?.06:.8, un=S.fmt==='cat'?' categories':' points', nm=function(ps){return andList(ps.map(function(p){return p.n}))}, d=tradeScore(get.map(val),give.map(val)).d, L=[], why=[], H=give.filter(isOut), h2=get.filter(function(p){return isOut(p)&&p.od>3})[0];
+  if(h2&&!give.some(isOut))why.push('You get '+(give.length>1?'players who can play':'someone who can play')+' now, while '+h2.n+' is out'+(h2.r?' until about '+backOn(h2):'')+'.');
+  var g1=T.get.replace(/ [^.]*better when healthy\./,'');if(!/a step below|right now|just as good/.test(g1))why.push(g1);T.give.forEach(function(x){if(/plenty/.test(x))why.push(x.replace(/ those:.*$/,' those.').replace(" You're covered.",''));else if(/still cover/.test(x))why.push(x)});
+  if(w.ta>e)why.push('Your lineup should gain about '+pw(w.ta)+un+' a week.');else if(w.tn>e&&!(w.hurt&&w.hurt.od<=3))why.push('It helps you right away: about '+pw(w.tn)+un+' a week'+(w.hurt?' until '+cn(w.hurt)+' is back':'')+'.');
+  if(Math.abs(d)<=.06)why.push('On value it is about even.');
+  L.push(short?'Hey, quick trade idea: my '+nm(give)+' for your '+nm(get)+'.':'Hey! I have a trade idea.\n\nYou get '+nm(give)+'.\nI get '+nm(get)+'.');
+  if(why.length)L.push((short?why.slice(0,2):why).join(' '));if(H.length)L.push('Just so you know: '+andList(H.map(function(p){return p.n+(p.od>2&&p.r?' is out until about '+backOn(p):' is out right now'+(p.od<=2?', back any day':''))}))+'.');L.push(short?'What do you think?':'Let me know what you think.');return L.join(short?' ':'\n\n').replace(/Jr\.\./g,'Jr.')}
+function openMsg(rid,give,get){var lg=S.league,th=rosterOf(rid);if(!lg||!th)return;var w=weigh(lg,rid,give,get,true),draw=function(short){var T=$('#msT');T.value=msgText(lg,rid,give,get,w,short);T.style.height='auto';T.style.height=Math.min(innerHeight*.5,T.scrollHeight+4)+'px';$$('[data-mst]').forEach(function(b){b.setAttribute('aria-pressed',(b.dataset.mst==='1')===short)})};
+  openSheet('<h2 class="sh-h">Your message</h2><p class="sh-sub">For '+esc(th.team)+'. Change anything you like.</p><div class="seg" role="group" aria-label="Length"><button data-mst="0">Full</button><button data-mst="1">Short</button></div><textarea id="msT" class="ms-t" rows="4" aria-label="Message"></textarea><div class="ms-a"><button class="btn" id="msC">Copy</button>'+(navigator.share?'<button class="btn ghost" id="msS">Share</button>':'')+'</div>');
+  draw(false);$$('[data-mst]').forEach(function(b){b.onclick=function(){buzz(6);draw(b.dataset.mst==='1')}});
+  $('#msC').onclick=function(){var b=this,t=$('#msT');(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(function(){t.select();return document.execCommand('copy')?0:Promise.reject()}).then(function(){b.textContent='Copied';buzz();setTimeout(function(){b.textContent='Copy'},1600)}).catch(function(){t.select();toast('Press and hold the text to copy it')})};
+  if($('#msS'))$('#msS').onclick=function(){navigator.share({text:$('#msT').value}).catch(function(){})}}
+// ---------- one player you want: what to give for him ----------
+var WANT=null, WQ='', WC=null;
+function wantDeals(lg,t){var o=ownerOf(lg,t.id);if(!o||o.roster_id===lg.my)return null;var k=[lg.id,lg.my,t.id,D.date,S.fmt,S.type,JSON.stringify(S.punt)].join('|');if(WC&&WC.k===k)return WC;
+  var me=rosPs(rosterOf(lg.my)), th=rosPs(o), cat=S.fmt==='cat', e=cat?.06:.8, by=function(a,b){return val(b)-val(a)}, mine=me.filter(function(p){return val(p)>0&&!(p.od>45)}).sort(by).slice(0,14), extra=th.filter(function(p){return p!==t&&val(p)>0&&!(p.od>14)&&val(p)<val(t)}).sort(by).slice(0,cat?5:9), C=[];
+  var combos=function(L,n){var r=[];(function f(i,c){if(c.length)r.push(c);if(c.length<n)for(var j=i;j<L.length;j++)f(j+1,c.concat(L[j]))})(0,[]);return r}, vs=function(ps){return ps.map(val)};
+  var test=function(g,r){var d=tradeScore(vs(r),vs(g)).d;if(d<-.12||d>.1)return;C.push({give:g,get:r,d:d,rid:o.roster_id,team:o.team})};
+  combos(mine,3).forEach(function(g){test(g,[t])});combos(mine,2).forEach(function(g){extra.forEach(function(x){test(g,[t,x])})});
+  C.forEach(function(x){x.w=weigh(lg,x.rid,x.give,x.get,true);x.y=yesChance(lg,x.rid,x.give,x.get,x.w)||5;x.sc=(x.w.all)/(cat?.1:unitOf(lg)*1.6)+x.y/16});
+  var good=C.filter(function(x){return x.w.all>=e&&x.w.later>=-e&&x.y>=20}).sort(function(a,b){return b.sc-a.sc}), res=[], n={};
+  good.forEach(function(x){if(res.length>=4)return;var a=x.give.slice().sort(by)[0].id;if((n[a]||0)>=2)return;n[a]=(n[a]||0)+1;x.t=dealWords(lg,x.give,x.get,x.w);res.push(x)});
+  var E=[], costs=function(x){return x.w.all*(cat?12:1)/(cat?1:unitOf(lg))+x.y/9};
+  if(res.length<2)C.filter(function(x){return x.y>=35&&res.indexOf(x)<0&&(res.length?x.y>res[0].y:1)}).sort(function(a,b){return costs(b)-costs(a)}).some(function(x){if(E.some(function(y){return y.give[0]===x.give[0]&&y.get.length===x.get.length}))return false;x.t=dealWords(lg,x.give,x.get,x.w);E.push(x);return E.length>=2});
+  return WC={k:k,L:res,E:E,o:o}}
+function wantHtml(lg){
+  var h='<section class="wn">'+lhd('Want a player?','Pick anyone on another team and see what is fair to give for him.')+'<div class="srch"><span aria-hidden="true">'+ICON.search+'</span><input id="wnQ" type="search" placeholder="Search a player" aria-label="Search a player you want" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="'+esc(WQ)+'"></div><div id="wnL"></div>', t=WANT&&IDX[WANT], R=t&&wantDeals(lg,t);
+  if(R){h+='<div class="wn-h">'+jp(t)+'<div><b>'+esc(t.n)+'</b><small>with '+esc(R.o.team)+'</small></div><button data-want="">Clear</button></div>'+
+    (R.L.length?'<ul class="deals'+(R.L.length<2?' one':'')+'">'+R.L.map(function(x,i){return dealCard(x,'w'+i)}).join('')+'</ul>':'<p class="wn-n">Nothing fair for '+esc(cn(t))+' makes your team better right now.'+(R.E.length?'':' Try someone a little cheaper.')+'</p>')+
+    (R.E.length?'<p class="wn-n">'+(R.L.length?'More likely to get a yes, but they help your team less:':'The closest fair deals, so you can see what is missing:')+'</p><ul class="deals'+(R.E.length<2?' one':'')+'">'+R.E.map(function(x,i){return dealCard(x,'e'+i)}).join('')+'</ul>':'')}
+  return h+'</section>'}
+function wantList(){var b=$('#wnL'),lg=S.league;if(!b||!lg)return;var n=norm(WQ);if(!n){b.innerHTML='';return}
+  var L=VAL.rank.filter(function(p){if(norm(p.n).indexOf(n)<0)return false;var o=ownerOf(lg,p.id);return o&&o.roster_id!==lg.my}).slice(0,6);
+  b.innerHTML=L.length?'<div class="wrl">'+L.map(function(p){return '<button class="wrw" data-want="'+p.id+'">'+avatar(p)+'<span><span class="nm">'+esc(p.n)+injTag(p)+'</span><small>'+esc((p.p||[]).join(', '))+' · '+esc(ownerOf(lg,p.id).team)+'</small></span><b>'+num(val(p))+'</b></button>'}).join('')+'</div>':'<p class="fine">No one on another team by that name.</p>'}
+document.addEventListener('input',function(e){if(e.target.id==='wnQ'){WQ=e.target.value;wantList()}});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-want],[data-msg]');if(!b)return;
+  if(b.dataset.want!=null){WANT=b.dataset.want||null;WQ='';buzz(8);renderLeague();var s=$('.wn');if(s&&WANT)s.scrollIntoView({block:'start'});return}
+  var k=b.dataset.msg,x=k==='t'?{rid:S.opp,give:S.give.map(function(i){return IDX[i]}),get:S.get.map(function(i){return IDX[i]})}:dealBy(k);if(x)openMsg(x.rid,x.give,x.get)});
+function dealBy(k){return k[0]==='w'?WC&&WC.L[+k.slice(1)]:k[0]==='e'?WC&&WC.E[+k.slice(1)]:IDEAS[+k]}
+function ownerOf(lg,id){return lg.rosters.filter(function(r){return r.players.indexOf(String(id))>=0})[0]||null}
 var FTC=null;
 function findTrades(lg,me){var k=[lg.id,lg.my,D.date,S.fmt,S.type,S.strat,JSON.stringify(S.punt),lg.rosters.map(function(r){return r.players.join('.')}).join('|')].join('/');if(FTC&&FTC.k===k)return FTC.v;FTC={k:k,v:findTrades0(lg,me)};return FTC.v}
 function findTrades0(lg,me){
@@ -2001,23 +2124,24 @@ function findTrades0(lg,me){
 }
 function findHtml(lg,me){
   var F=findTrades(lg,me), cat=S.fmt==='cat';IDEAS=F.ideas;
-  var head=deadlineHtml(lg);
+  var head=deadlineHtml(lg)+wantHtml(lg);
   if(cat){var weak=CATS.filter(function(c){return F.W.w[c]>1}).map(function(c){return CATN[c]+' '+ord(F.W.rk[c])}), strong=CATS.filter(function(c){return F.W.w[c]>0&&F.W.w[c]<1}).map(function(c){return CATN[c]}), sp=function(a,none){return a.length?a.map(function(x){return '<span>'+esc(x)+'</span>'}).join(''):'<b>'+none+'</b>'};
     head+='<div class="chps"><div><small>Your team needs</small>'+sp(weak,'Nothing big')+'</div><div class="ok"><small>You can spare</small>'+sp(strong,'Nothing much')+'</div></div>';}
   var away=rosPs(me).filter(function(p){return p.od>3&&p.od<daysLeft(lg)-14&&p.lv>=(freeAgent(lg)||{lv:0}).lv}).sort(function(a,b){return b.lv-a.lv}).slice(0,2);
   head+=lhd('Best deals for you','Fair on value, and your team gets better'+(away.length?'. '+andList(away.map(function(p){return esc(cn(p))+(p.r?' (back about '+backOn(p)+')':'')}))+(away.length>1?' count':' counts')+' at full strength once healthy, so nothing here sells '+(away.length>1?'them':'him')+' cheap':'')+'.');
   if(!IDEAS.length)return head+'<p class="empty">No fair trade helps your team right now. Check back after the next games.</p>';
-  return head+'<ul class="deals">'+IDEAS.map(function(x,i){
-    var why=cat?(x.best.length?'Helps your '+x.best.map(function(c){return CATN[c]}).join(', ').replace(/, ([^,]*)$/,' and $1'):'Adds value across your categories')+(x.cost&&x.cost.length?', costs you some '+x.cost.map(function(c){return CATN[c]}).join(' and '):'')+(x.need.length?'. They need '+CATN[x.need[0]]+', which you send.':'.')
-      :(x.give.length>1?(x.gain?'Two of yours for one better player: he fills one spot, and the open one goes to a free agent. Both lineups should gain.':'Two of yours for one better player: your lineup gets stronger and a roster spot opens.'):x.d>0.02?'A fair swap that leaves you a little ahead.':'An even swap: about the same value both ways.');
-    if(x.t)why=cat?why+' '+x.t.give.join(' '):x.t.get+' '+x.t.give.join(' ');
-    var num2=x.w?'<div class="dl-w">'+(x.w.hurt?'<span>'+pmN(x.w.now)+'until '+esc(cn(x.w.hurt))+' is back'+(x.w.hurt.r?', about '+backOn(x.w.hurt):'')+'</span><span>'+pmN(x.w.later)+'after that</span>':'<span>'+pmN(x.w.all)+unitName(x.w.all)+' a week for your lineup</span>')+'</div>':'';
-    var pct=Math.round(Math.abs(x.d)*100);
-    var P=function(ps){return ps.map(function(p){return jp(p)}).join('')};
-    return '<li class="dlc"><div class="d-h"><span>with <b>'+esc(x.team)+'</b></span><em class="'+(x.d>0.02?'up':'')+'">'+(x.d>0.02?'You +'+pct+'%':'Even')+'</em></div>'+court(P(x.give),P(x.get),ZGET[0],ZGET[1])+
-      '<p>'+esc(why)+'</p>'+num2+'<button class="btn" data-idea="'+i+'">Open trade</button></li>'}).join('')+'</ul>'+
-    '<p class="fine">Ideas use today\'s values'+(cat?' and each team\'s category ranks (its top '+S.starters+' players)':'')+'. Within 10% counts as fair. In a 2-for-1, the open roster spot goes to the best free agent.</p>';
+  return head+'<ul class="deals">'+IDEAS.map(function(x,i){return dealCard(x,String(i))}).join('')+'</ul>'+
+    '<p class="fine">Ideas use today\'s values'+(cat?' and each team\'s category ranks (its top '+S.starters+' players)':'')+'. Within 10% counts as fair. In a 2-for-1, the open roster spot goes to the best free agent. The chance of a yes is our estimate.</p>';
 }
+function dealCard(x,key){var cat=S.fmt==='cat',lg=S.league;
+    var why=cat&&!x.best?'':cat?(x.best.length?'Helps your '+x.best.map(function(c){return CATN[c]}).join(', ').replace(/, ([^,]*)$/,' and $1'):'Adds value across your categories')+(x.cost&&x.cost.length?', costs you some '+x.cost.map(function(c){return CATN[c]}).join(' and '):'')+(x.need.length?'. They need '+CATN[x.need[0]]+', which you send.':'.')
+      :(x.give.length>1?(x.gain?'Two of yours for one better player: he fills one spot, and the open one goes to a free agent. Both lineups should gain.':'Two of yours for one better player: your lineup gets stronger and a roster spot opens.'):x.d>0.02?'A fair swap that leaves you a little ahead.':'An even swap: about the same value both ways.');
+    if(x.t)why=cat&&x.best?why+' '+x.t.give.join(' '):x.t.get+' '+x.t.give.join(' ');
+    var num2=x.w?'<div class="dl-w">'+(x.w.hurt?'<span>'+pmN(x.w.now)+'until '+esc(cn(x.w.hurt))+' is back</span><span>'+pmN(x.w.later)+'after that</span>':'<span>'+pmN(x.w.all)+unitName(x.w.all)+' a week for your lineup</span>')+'</div>':'';
+    var pct=Math.round(Math.abs(x.d)*100);
+    var P=function(ps){return ps.map(function(p){return jp(p,null,'',true)}).join('')};
+    return '<li class="dlc"><div class="d-h"><span>with <b>'+esc(x.team)+'</b></span><em class="'+(x.d>0.02?'up':'')+'">'+(x.d>0.02?'You +'+pct+'%':'Even')+'</em></div>'+court(P(x.give),P(x.get),ZGET[0],ZGET[1])+
+      '<p>'+esc(why)+'</p>'+num2+(x.w?yesHtml(yesChance(lg,x.rid,x.give,x.get,x.w)):'')+'<div class="dl-b"><button class="btn" data-idea="'+key+'">Open trade</button>'+(x.w?'<button class="btn ghost" data-msg="'+key+'">Write a message</button>':'')+'</div></li>'}
 function gradeLetter(d){return d>=0.25?['A+','g-a']:d>=0.1?['A','g-a']:d>-0.1?['B','g-b']:d>-0.25?['C','g-c']:['D','g-d']}
 // trades of this season only (some sites hand over every trade the league ever made), and only those where both sides got something we can value
 function gradable(lg){var t0=new Date(+D.season||new Date().getFullYear(),6,1).getTime();
@@ -2305,6 +2429,7 @@ function xReload(sl){if(sl.plat==='man'){if(sl.man&&Array.isArray(sl.man.teams))
     if(sl.plat==='fx'&&e&&e.nk)FXWAIT={id:sl.id,name:sl.name,msg:e.message};   // the connect screen opens with the key box ready
     lgFailed(FXWAIT?'':e&&e.message)})}
 function applyLeague(lg){
+  setTimeout(wSync,1500);
   var ov0=ls.get('league')||{}, ov=lg.plat?ov0:String(ov0.id)===String(lg.id)?{fmt:ov0.fmt}:{};
   S.league=lg;S.sc=lg.sc;S.teams=lg.teams;S.starters=lg.starters;S.fmt=ov.fmt||(lg.cat?'cat':'pts');S.type=ov.type||(lg.ltype===2?'dyn':'redraft');
   var o=lg.rosters.filter(function(r){return r.roster_id!==lg.my});S.opp=o[0]?o[0].roster_id:null;
@@ -2390,7 +2515,7 @@ $('#scrim').onclick=closeSheet;
 (function(){var y0=null,sh=$('#sheet');sh.addEventListener('touchstart',function(e){y0=($('.pz-b',sh)||sh).scrollTop<=0?e.touches[0].clientY:null},{passive:true});sh.addEventListener('touchend',function(e){if(y0!=null&&e.changedTouches[0].clientY-y0>70)closeSheet();y0=null},{passive:true})})();
 document.addEventListener('click',function(e){
   var t=e.target.closest('[data-add],[data-bal],[data-rm],[data-rmp],[data-p],[data-pick],[data-tab],[data-lt],[data-idea]');if(!t)return;
-  if(t.dataset.idea){var I=IDEAS[+t.dataset.idea];if(!I)return;S.opp=I.rid;S.give=I.give.map(function(p){return p.id});S.get=I.get.map(function(p){return p.id});S.gpk=[];S.tpk=[];JUST=S.get[0];buzz();S.tab='trade';render();window.scrollTo(0,0);return}
+  if(t.dataset.idea){var I=dealBy(t.dataset.idea);if(!I)return;S.opp=I.rid;S.give=I.give.map(function(p){return p.id});S.get=I.get.map(function(p){return p.id});S.gpk=[];S.tpk=[];JUST=S.get[0];buzz();S.tab='trade';render();window.scrollTo(0,0);return}
   if(t.dataset.tab){S.tab=t.dataset.tab;closeSheet();render();window.scrollTo(0,0);return}
   if(t.dataset.lt){LT=t.dataset.lt;renderLeague();return}
   if(t.dataset.pick){openPicker(t.dataset.pick);return}

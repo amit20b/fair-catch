@@ -256,19 +256,27 @@ async function nbaWatch(D, uid, NBA, msgs) {
   const w = await D.prepare('SELECT k, list FROM push_watch WHERE user_id = ?1 AND sport = ?2').bind(uid, 'nba').first();
   if (!w || !NBA) return;
   let list = []; try { list = JSON.parse(w.list); } catch (e) {}
+  if (!list.length) return;
+  const all = await D.prepare('SELECT pid, v, inj FROM push_wstate WHERE user_id = ?1 AND sport = ?2').bind(uid, 'nba').all();   // one read for the whole list
+  const ST = {}; for (const r of (all && all.results) || []) ST[r.pid] = r;
   for (const x of list.slice(0, 60)) {
     const p = NBA[x.id]; if (!p || !p.v) continue;
     const cur = +p.v[w.k] || 0, inj = String(p.i || ''), nm = clean(p.n);
-    const st = await D.prepare('SELECT v, inj FROM push_wstate WHERE user_id = ?1 AND sport = ?2 AND pid = ?3').bind(uid, 'nba', x.id).first();
+    const st = ST[x.id];
     if (!st) { await D.prepare('INSERT OR REPLACE INTO push_wstate (user_id, sport, pid, v, inj) VALUES (?1, ?2, ?3, ?4, ?5)').bind(uid, 'nba', x.id, cur, inj).run(); continue; }
     let v = st.v;
-    if (st.v >= 100 && Math.abs(cur - st.v) / st.v >= 0.1) {
+    if (!x.r && st.v >= 100 && Math.abs(cur - st.v) / st.v >= 0.1) {   // r: an injured player on the person's own team, watched only for his return
       const pct = Math.round((cur - st.v) / st.v * 100); v = cur;
       msgs.push(pct < 0 ? { title: `${nm} is down ${-pct}%`, body: 'A player on your basketball watchlist dropped in value. Could be a good time to buy.', url: SITE + 'nba.html#rank' }
         : { title: `${nm} is up ${pct}%`, body: 'A player on your basketball watchlist is getting pricier.', url: SITE + 'nba.html#rank' });
     }
-    if (inj !== st.inj && /^(Out|IR|Sus)/i.test(inj)) msgs.push({ title: `${nm} is now ${inj}`, body: 'A player on your basketball watchlist was ruled out. His value counts the games he will miss.', url: SITE + 'nba.html#rank' });
-    if (v !== st.v || inj !== st.inj) await D.prepare('UPDATE push_wstate SET v = ?4, inj = ?5 WHERE user_id = ?1 AND sport = ?2 AND pid = ?3').bind(uid, 'nba', x.id, v, inj).run();
+    // out -> day-to-day is kept as 'DTD<', so the alert for being fully back still comes later
+    const was = String(st.inj || ''), wasOut = /^(Out|IR|Sus)/i.test(was), half = was.endsWith('<'), isOut = /^(Out|IR|Sus)/i.test(inj), url = SITE + (x.r ? 'nba.html#league' : 'nba.html#rank');
+    const now = inj && !isOut && (wasOut || half) ? inj + '<' : inj;
+    if ((wasOut || half) && !inj) msgs.push({ title: `${nm} is back`, body: 'He is off the injury list.' + (x.r ? ' Check your lineup.' : ' His value counts the games he can play again.'), url });
+    else if (wasOut && !isOut) msgs.push({ title: `${nm} could be back soon`, body: 'He went from out to day-to-day.' + (x.r ? ' Check your lineup before his next game.' : ''), url });
+    else if (!x.r && !wasOut && isOut) msgs.push({ title: `${nm} is now ${inj}`, body: 'A player on your basketball watchlist was ruled out. His value counts the games he will miss.', url: SITE + 'nba.html#rank' });
+    if (v !== st.v || now !== was) await D.prepare('UPDATE push_wstate SET v = ?4, inj = ?5 WHERE user_id = ?1 AND sport = ?2 AND pid = ?3').bind(uid, 'nba', x.id, v, now).run();
   }
 }
 
@@ -375,7 +383,7 @@ export default {
       if (p === '/push/watch' && req.method === 'POST') {
         if (body.sport !== 'nba') return json(req, { error: 'Bad sport.' }, 400);
         const k = [0, 1, 2].includes(+body.k) ? +body.k : 0;
-        const list = (Array.isArray(body.list) ? body.list : []).slice(0, 60).map((x) => ({ id: String((x && x.id) || '').replace(/[^\w-]/g, '').slice(0, 20), n: clean(x && x.n) })).filter((x) => x.id);
+        const list = (Array.isArray(body.list) ? body.list : []).slice(0, 60).map((x) => ({ id: String((x && x.id) || '').replace(/[^\w-]/g, '').slice(0, 20), n: clean(x && x.n), ...(x && x.r ? { r: 1 } : {}) })).filter((x) => x.id);
         if (!list.length) {
           await D.batch([D.prepare('DELETE FROM push_watch WHERE user_id = ?1 AND sport = ?2').bind(uid, 'nba'), D.prepare('DELETE FROM push_wstate WHERE user_id = ?1 AND sport = ?2').bind(uid, 'nba')]);
           return json(req, { ok: true, n: 0 });
