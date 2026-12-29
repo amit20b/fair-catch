@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iTywBR4S5HkKfSU8wxz/OfUQI0vMK3wgH2tVbG7KmWg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7zN7Ny3lBksR0VxF+5+Z+AQVGHaIXBYLufEcrFB9dp8=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -825,7 +825,9 @@ footer a{color:var(--muted)}
 .dl-b{display:grid;gap:8px;margin-top:auto}.dlc .dl-b .btn{margin:0}.tw .yc{margin-top:12px}.tw-m{display:block;width:100%;min-height:46px;margin-top:12px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);font-weight:800;font-size:15px;text-align:center;overflow-wrap:anywhere}
 .ms-t{width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);font:500 16px/1.5 var(--f);resize:vertical;outline:none}.ms-t:focus{border-color:#5FE3F0}.ms-a{display:flex;gap:8px;margin-top:12px}.ms-a .btn{flex:1}#sheet .seg{margin-top:14px}
 .otb{margin:0 0 6px;padding:13px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.otb>b{font:400 22px/1 var(--fd);letter-spacing:.03em;text-transform:uppercase}.otb ul{list-style:none;margin:4px 0 0;padding:0}.otb li button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:42px;font-weight:700;font-size:15px;text-align:start}.otb li+li{border-top:1px solid var(--line)}.otb li span{flex:none;color:#FF8F9F;font-weight:600;font-size:13.5px}.otb p{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
-.hb{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.hb li{padding:6px 11px;border-radius:10px;background:#3A2E12;color:#FFDF9A;font-size:13.5px;line-height:1.3}.hb li.o{background:#3A1622;color:#FFB9C3}.hb b{color:var(--ink)}.ct-x>.hb{margin-top:10px;justify-content:center}
+/* an injured player in a trade: when he should be back, as the bottom edge of his name plate */
+.sp-n .bk{display:block;margin:5px -9px -5px;padding:3px 7px 4px;border-radius:0 0 10px 10px;background:#FFC24B;color:#1B1303;font:800 11.5px/1.25 var(--f);letter-spacing:.01em;white-space:nowrap}.sp-n .bk.o{background:#FF7488;color:#1C060B}.many .sp-n .bk{margin:4px -7px -4px;font-size:11px;padding:2px 4px 3px}.jp .sp-n .bk{letter-spacing:0;margin:4px -6px -4px;border-radius:0 0 9px 9px;font-size:11px;padding:2px 4px 3px}
+@media (max-width:350px){.jp .sp-n .bk{margin-inline:-4px;padding-inline:2px;font-size:10.5px;letter-spacing:0}.many .sp-n .bk{padding-inline:2px;font-size:10.5px;letter-spacing:0}}
 /* what a trade means for you, before and after an injured player is back */
 .tw{max-width:560px;margin:16px auto 4px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-sizing:border-box;--tc:var(--even)}.tw.up{--tc:var(--win)}.tw.dn{--tc:var(--lose)}
 .tw h3{margin:0 0 8px;font:400 25px/1.05 var(--fd);letter-spacing:.02em;text-transform:uppercase;color:var(--tc);text-wrap:balance}.tw p{margin:0;font-size:15px;line-height:1.45}.tw .tw-l{color:var(--muted);font-size:14px}
@@ -1134,7 +1136,7 @@ function posC(p){return POSC[(p.p||[])[0]]||'c'}
 function injI(p){if(!p.i)return '';return '<em class="ist'+(/Out|IR|Sus/.test(p.i)?' o':'')+'">'+esc(p.i==='GTD'?'DTD':p.i)+'</em>'}
 function posI(p){return '<i class="q-'+posC(p)+'">'+esc((p.p||[''])[0])+'</i> '}
 // a player on the small courts: his jersey and a name tag
-function jp(p,sub,tag){return '<button class="jp" data-p="'+p.id+'" aria-label="'+esc(p.n)+(sub==null?', '+esc((p.p||[''])[0])+(p.i?', '+esc(p.i):''):'')+'">'+(tag||'')+floorJersey(p)+'<span class="sp-n">'+(sub!=null?'':injI(p))+'<b>'+esc(shortName(p.n,9))+'</b><small>'+(sub!=null?sub:posI(p)+(val(p)>=10?num(val(p)):p.lv.toFixed(1)))+'</small></span></button>'}
+function jp(p,sub,tag,when){return '<button class="jp" data-p="'+p.id+'" aria-label="'+esc(p.n)+(sub==null?', '+esc((p.p||[''])[0])+(p.i?', '+esc(p.i)+', '+whenBack(p):''):'')+'">'+(tag||'')+floorJersey(p)+'<span class="sp-n">'+(sub!=null||when?'':injI(p))+'<b>'+esc(shortName(p.n,9))+'</b><small>'+(sub!=null?sub:posI(p)+(val(p)>=10?num(val(p)):p.lv.toFixed(1)))+'</small>'+(when?plateI(p):'')+'</span></button>'}
 function jpPick(k){return '<span class="jp"><span class="sp-k" style="width:46px;height:56px;font-size:20px">'+(k.slot[0]==='1'?'1st':'2nd')+'<small>'+k.yr+'</small></span><span class="sp-n"><b>Pick</b><small>'+num(pickVal(k))+'</small></span></span>'}
 function court(a,b,za,zb){return '<div class="ctc">'+za+'<div class="dls">'+a+'</div><i class="cl"></i><span class="dlb" aria-hidden="true">'+BBS+'</span><div class="dls">'+b+'</div>'+zb+'</div>'}
 var ZGET=['<span class="pnt"><span>They get</span></span>','<span class="pnt r"><span>You get</span></span>'];
@@ -1146,7 +1148,7 @@ function vRow(p,rk,max,extra){return '<button class="vcr '+posC(p)+'" data-p="'+
 var TIERS=[['Elite',7000],['Stars',5000],['Starters',2500],['Depth',1000],['Bench',0]];
 function tierOf(v){for(var i=0;i<TIERS.length;i++)if(v>=TIERS[i][1])return i;return TIERS.length-1}
 var FLOOR='<svg viewBox="0 0 361 220" aria-hidden="true"><path d="M26 0V34C40 122 110 172 180.5 172S321 122 335 34V0Z" fill="#263FB0"/><path d="M122 0H239V96H122ZM138.5 96A42 42 0 0 0 222.5 96Z" fill="var(--sc)"/><g fill="none" stroke="#F3F6FF" stroke-width="2.5"><path d="M122 0V96H239V0M138.5 96A42 42 0 0 0 222.5 96"/><path d="M26 0V34C40 122 110 172 180.5 172S321 122 335 34V0"/></g><g fill="none" stroke="#070B1A" stroke-width="3"><path d="M158 11H203"/><circle cx="180.5" cy="21" r="8.5"/></g></svg>';
-function spot(p,rm){return '<div class="sp'+(p.id===JUST?' pop':'')+'"><button class="sp-j" data-p="'+p.id+'" aria-label="'+esc(p.n)+', '+esc((p.p||[''])[0])+', '+num(val(p))+(p.i?', '+esc(p.i):'')+'">'+floorJersey(p)+'<span class="sp-n">'+injI(p)+'<b>'+esc(shortName(p.n,9))+'</b><small>'+posI(p)+num(val(p))+'</small></span></button><button class="sp-x" data-rm="'+rm+'" aria-label="Remove '+esc(p.n)+'">'+ICON.x+'</button></div>'}
+function spot(p,rm){return '<div class="sp'+(p.id===JUST?' pop':'')+'"><button class="sp-j" data-p="'+p.id+'" aria-label="'+esc(p.n)+', '+esc((p.p||[''])[0])+', '+num(val(p))+(p.i?', '+esc(p.i)+', '+whenBack(p):'')+'">'+floorJersey(p)+'<span class="sp-n"><b>'+esc(shortName(p.n,9))+'</b><small>'+posI(p)+num(val(p))+'</small>'+plateI(p)+'</span></button><button class="sp-x" data-rm="'+rm+'" aria-label="Remove '+esc(p.n)+'">'+ICON.x+'</button></div>'}
 function pickSpot(k,rm){return '<div class="sp"><span class="sp-j"><span class="sp-k">'+(k.slot[0]==='1'?'1st':'2nd')+'<small>'+k.yr+'</small></span><span class="sp-n"><b>'+({E:'Early',M:'Mid',L:'Late'})[k.slot[1]]+' pick</b><small>'+num(pickVal(k))+'</small></span></span><button class="sp-x" data-rmp="'+rm+'" aria-label="Remove '+esc(pickName(k))+'">'+ICON.x+'</button></div>'}
 function sideBlock(key,pk,label,cls,dim){
   var ids=S[key].filter(function(id){return IDX[id]}), pks=S[pk], n=ids.length+pks.length, tot=tradeScore(sideVals(ids,pks),[]).a;
@@ -1301,7 +1303,7 @@ function renderTrade(){
   if(lg){var me=myRoster();opp='<label class="with"><span>Trading with</span><select id="oppSel">'+lg.rosters.filter(function(r){return !me||r.roster_id!==me.roster_id}).map(function(r){return '<option value="'+r.roster_id+'"'+(r.roster_id===S.opp?' selected':'')+'>'+esc(r.team)+'</option>'}).join('')+'</select>'+ICON.chev+'</label>'}
   $('#app').innerHTML=opp+'<div class="ct-x v-'+cls+'">'+head+'<div class="court">'+sideBlock('give','gpk','They receive','c-give',cls==='win')+
     '<div class="ct-m"><span class="ct-c" aria-hidden="true"><svg id="ball" viewBox="-54 -54 108 108" data-to="'+by+'" style="transform:translateY(calc('+PREV.y+'px*var(--k,1)))"><g transform="rotate(-18)"><circle r="48" fill="currentColor"/><path d="M-48 0H48M0-48V48M32.5 -35A45 45 0 0 0 32.5 35M-32.5 -35A45 45 0 0 1 -32.5 35" stroke="#070B1A" stroke-width="5.5" fill="none"/></g></svg></span></div>'+
-    sideBlock('get','tpk','I receive','c-get',cls==='lose')+'</div>'+hurtLine(S.give.concat(S.get).map(function(i){return IDX[i]}))+starsRow(A,B)+balRow(A,B)+
+    sideBlock('get','tpk','I receive','c-get',cls==='lose')+'</div>'+starsRow(A,B)+balRow(A,B)+
     (empty?'':'<div class="acts"><button class="act" id="clr">'+ICON.trash+'Clear</button><button class="act" id="swp">'+ICON.swap+'Swap</button><button class="act" id="shr"><span class="lab">'+ICON.share+'Share</span><span class="ok">'+ICON.check+'Copied</span></button></div>')+
     (empty?'<div class="starts"><button class="start" id="ex"><b>Try an example</b><span>See a full verdict in one tap</span></button><button class="start" id="goLg"><b>Trades in my league</b><span>'+(S.league?'Fair offers from every team':'Connect it to trade from real rosters')+'</span></button></div>':'')+'</div>'+
     (!empty&&A.length&&B.length?'<p class="fine">Within 10% counts as fair. Values show what a player adds over a free agent, so they add up.'+consNote(A,B)+'</p>':'')+
@@ -1898,10 +1900,11 @@ function isOut(p){return !!p.i&&/Out|IR|Sus/.test(p.i)}
 function today0(){return Date.parse(new Date(Date.now()-5*36e5).toISOString().slice(0,10))}
 // days until he is expected back. No date given: three weeks, or the whole season if he has almost no games left
 function outDays(p,t0){if(!isOut(p))return 0;if(!p.r)return (p.eg||0)<4?999:21;return Math.max(1,Math.round((Date.parse(p.r)-t0)/864e5))}
-// when an injured player should be back, in a few words, and the line that says it for everyone hurt in a trade
+// when an injured player should be back, in a few words
 function whenBack(p){if(!isOut(p))return 'day-to-day';if(!p.r)return 'no return date yet';if(p.od<=2)return 'back any day';
   if(hasSched()){var m=0;Object.keys(D.sched.t).forEach(function(k){var g=D.sched.t[k];m=Math.max(m,g[g.length-1]||0)});if(dOff(p.r)>m)return 'out for the season'}return 'back about '+backOn(p)}
-function hurtLine(ps){var L=ps.filter(function(p){return p&&p.i});return L.length?'<ul class="hb" aria-label="Injured players in this trade">'+L.map(function(p){return '<li class="'+(isOut(p)?'o':'')+'"><b>'+esc(cn(p))+'</b> '+whenBack(p)+'</li>'}).join('')+'</ul>':''}
+// the same on the player's name plate, for players in a trade
+function plateI(p){if(!p.i)return '';var o=isOut(p),w=whenBack(p);return '<em class="bk'+(o?' o':'')+'">'+(!o?'Day-to-day':w==='back any day'?'Back soon':w==='out for the season'?'Season over':/^no/.test(w)?'No date yet':'Back '+backOn(p))+'</em>'}
 function backOn(p){return p.r?new Date(p.r+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}
 function dayName(n){return new Date(today0()+n*864e5+432e5).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}
 // days of this fantasy season still to play, to the end of the league's playoffs
@@ -2136,8 +2139,8 @@ function dealCard(x,key){var cat=S.fmt==='cat',lg=S.league;
     if(x.t)why=cat&&x.best?why+' '+x.t.give.join(' '):x.t.get+' '+x.t.give.join(' ');
     var num2=x.w?'<div class="dl-w">'+(x.w.hurt?'<span>'+pmN(x.w.now)+'until '+esc(cn(x.w.hurt))+' is back</span><span>'+pmN(x.w.later)+'after that</span>':'<span>'+pmN(x.w.all)+unitName(x.w.all)+' a week for your lineup</span>')+'</div>':'';
     var pct=Math.round(Math.abs(x.d)*100);
-    var P=function(ps){return ps.map(function(p){return jp(p)}).join('')};
-    return '<li class="dlc"><div class="d-h"><span>with <b>'+esc(x.team)+'</b></span><em class="'+(x.d>0.02?'up':'')+'">'+(x.d>0.02?'You +'+pct+'%':'Even')+'</em></div>'+court(P(x.give),P(x.get),ZGET[0],ZGET[1])+hurtLine(x.give.concat(x.get))+
+    var P=function(ps){return ps.map(function(p){return jp(p,null,'',true)}).join('')};
+    return '<li class="dlc"><div class="d-h"><span>with <b>'+esc(x.team)+'</b></span><em class="'+(x.d>0.02?'up':'')+'">'+(x.d>0.02?'You +'+pct+'%':'Even')+'</em></div>'+court(P(x.give),P(x.get),ZGET[0],ZGET[1])+
       '<p>'+esc(why)+'</p>'+num2+(x.w?yesHtml(yesChance(lg,x.rid,x.give,x.get,x.w)):'')+'<div class="dl-b"><button class="btn" data-idea="'+key+'">Open trade</button>'+(x.w?'<button class="btn ghost" data-msg="'+key+'">Write a message</button>':'')+'</div></li>'}
 function gradeLetter(d){return d>=0.25?['A+','g-a']:d>=0.1?['A','g-a']:d>-0.1?['B','g-b']:d>-0.25?['C','g-c']:['D','g-d']}
 // trades of this season only (some sites hand over every trade the league ever made), and only those where both sides got something we can value
