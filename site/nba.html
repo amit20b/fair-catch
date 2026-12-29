@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="fc-build" content="dev">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cPb6BqalgLjJ+gePI0lcvAW4rfXsLSR7FIwpmZMZUKA=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YOQZzq86qQUynpawmQ7d8qLTeoySCcc9KfzDjpiQIQc=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://api.sleeper.app https://fair-catch-push.amitibaum.workers.dev https://fair-catch-yahoo.amitibaum.workers.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070B1A">
 <meta name="color-scheme" content="dark">
@@ -1383,7 +1383,7 @@ function hasSched(){return !!(D&&D.sched&&D.sched.t)}
 // his game days in week k from now (0 = this week). left: only the ones still to come
 function gDays(p,k,left){
   if(!hasSched())return [];var G=D.sched.t[p.t];if(!G)return [];
-  var t=dToday(), a=(Math.floor(t/7)+k)*7, from=left?Math.max(a,t):a, back=p.r?dOff(midBack(p)):p.i&&/Out|IR|Sus/.test(p.i)&&k<=1?1e9:-1;
+  var t=dToday(), a=(Math.floor(t/7)+k)*7, from=left?Math.max(a,t):a, back=p.rb&&!p.rb[1]?1e9:p.r?dOff(midBack(p)):p.i&&/Out|IR|Sus/.test(p.i)&&k<=1?1e9:-1;
   return G.filter(function(d){return d>=from&&d<a+7&&d>=back})}
 function effG(n){return n}
 function wkPts(p,k,left,lock){if(lock){var g=gDays(p,k,left);return g.length?stay(p,g):0}return p.lv*effG(gDays(p,k,left).length)*(k===0&&p.i&&!/Out|IR|Sus/.test(p.i)?.75:.92)}
@@ -1899,19 +1899,20 @@ var SLM={PG:1,SG:2,SF:4,PF:8,C:16,G:3,F:12,UTIL:31};
 function isOut(p){return !!p.i&&/Out|IR|Sus/.test(p.i)}
 function today0(){return Date.parse(new Date(Date.now()-5*36e5).toISOString().slice(0,10))}
 // days until he is expected back. No date given: three weeks, or the whole season if he has almost no games left
-function outDays(p,t0){if(!isOut(p))return 0;if(!p.r)return (p.eg||0)<4?999:21;return Math.max(1,Math.round((Date.parse(midBack(p))-t0)/864e5))}
-/* when an injured player should be back. p.r is the injury report's date, which is usually too early. p.rb is what happened to players like him this
-   season: the day 1 in 4 were back, the middle day (used in every calculation) and the day 2 in 3 were back */
+function outDays(p,t0){if(!isOut(p))return 0;if(p.rb&&!p.rb[1])return 999;if(!p.r)return (p.eg||0)<4?999:21;return Math.max(1,Math.round((Date.parse(midBack(p))-t0)/864e5))}
+/* when an injured player should be back. p.r is the injury report's date, which is usually too early. p.rb is our window, learned from this
+   season's reports and real returns (scripts/nba/engine/back.py): the day 1 in 4 are back, the middle day (used in every calculation) and the day
+   2 in 3 are back. An empty day means not before the season ends */
 function midBack(p){return p.rb&&p.rb[1]||p.r}
 function dShort(d){return new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}
 function lastDay(){if(D.lastDay==null){var m=0;Object.keys(D.sched.t).forEach(function(k){var g=D.sched.t[k];m=Math.max(m,g[g.length-1]||0)});D.lastDay=m}return D.lastDay}
-function backR(p){if(!p.rb||!p.rb[0])return dShort(p.r);var a=p.rb[0],b=p.rb[2];if(!b||hasSched()&&dOff(b)>lastDay())return 'after '+dShort(a);return a===b?dShort(a):dShort(a)+'-'+(a.slice(0,7)===b.slice(0,7)?+b.slice(8):dShort(b))}
+function backR(p){if(!p.rb)return dShort(p.r);var a=p.rb[0]||p.r,b=p.rb[2];if(!b||hasSched()&&dOff(b)>lastDay())return 'after '+dShort(a);return a===b?dShort(a):dShort(a)+'-'+(a.slice(0,7)===b.slice(0,7)?+b.slice(8):dShort(b))}
 function backK(p){return !isOut(p)?'dtd':!p.r?'no':hasSched()&&dOff(p.rb&&p.rb[0]||p.r)>lastDay()?'end':p.od<=3?'soon':'day'}
 function whenBack(p){return {dtd:'day-to-day',no:'no return date yet',end:'out for the season',soon:'back any day'}[backK(p)]||'back '+backR(p)}
 // the same on the player's name plate, for players in a trade
 function plateI(p){if(!p.i)return '';var k=backK(p),r=k==='day'?backR(p):'';return '<em class="bk'+(k==='dtd'?'':' o')+(r.length>9?' l':'')+'">'+({dtd:'Day-to-day',no:'No date yet',end:'Season over',soon:'Back soon'}[k]||(/^after/.test(r)?'After'+r.slice(5):'<u>Back </u>'+r))+'</em>'}
 function outWords(p){var k=backK(p),hi=p.rb&&p.rb[2];if(k!=='day'||!p.rb)return 'He is out'+(k==='no'?', with no return date yet.':k==='end'?' for the season.':', '+whenBack(p)+'.');
-  return 'He is out. The injury report says '+dShort(p.r)+', but it is often too early. This season, half of the players in his spot were back by '+backOn(p)+(hi&&!(hasSched()&&dOff(hi)>lastDay())?' and 2 in 3 by '+dShort(hi):'')+'.'}
+  return 'He is out. The injury report says '+dShort(p.r)+', but it is often too early. '+(p.rb[1]?'About half of the players in his spot are back by '+backOn(p)+(hi?', and 2 in 3 by '+dShort(hi):'')+'.':'Most players in his spot need longer.')}
 function backOn(p){return midBack(p)?dShort(midBack(p)):''}
 function dayName(n){return new Date(today0()+n*864e5+432e5).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}
 // days of this fantasy season still to play, to the end of the league's playoffs

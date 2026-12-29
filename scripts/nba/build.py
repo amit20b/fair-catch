@@ -8,7 +8,7 @@ The page itself turns the predicted statistics into values for each league's own
 import csv, datetime, json, math, os, re, sys, unicodedata
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine"))
 import engine as E
-from back import back, day
+from back import curve, window
 wd, old_p, out_p = sys.argv[1:4]; W = lambda n: os.path.join(wd, n); TODAY = datetime.date.today()
 rows = lambda n: list(csv.DictReader(open(W(n), encoding="utf-8")))
 def F(v):
@@ -56,14 +56,25 @@ for i in set(ros) | set(games):
 q = E.features(players, games, teams)
 
 # ---------- injuries: a name, a status and a date ----------
-hurt = {}
+hurt = {}; news = {}
 try:
     import pyarrow.parquet as pq
-    t = pq.read_table(W("injuries.parquet"), columns=["as_of_date", "athlete_id", "status", "detail_return_date"]).to_pylist(); last = max(r["as_of_date"] for r in t)
+    t = pq.read_table(W("injuries.parquet"), columns=["as_of_date", "athlete_id", "status", "detail_return_date", "detail_type", "detail_fantasy_status", "injury_date", "short_comment"]).to_pylist(); last = max(r["as_of_date"] for r in t)
     if (TODAY - last).days <= 4:
         for r in t:
             if r["as_of_date"] == last: hurt[I(r["athlete_id"])] = ("DTD" if r["status"] == "Day-To-Day" else "Out" if r["status"] == "Out" else r["status"], r["detail_return_date"])
+        for r in sorted((r for r in t if r["status"] == "Out"), key=lambda r: r["as_of_date"]):                 # what the return window needs: the newest line, and since when this date stands
+            k = I(r["athlete_id"]); o = news.get(k); d = str(r["detail_return_date"])[:10]; g = games.get(k)
+            since = o["since"] if o and o["d"] == d and not (g and g[-1][0] >= o["since"].isoformat()) else r["as_of_date"]
+            news[k] = dict(d=d, since=since, part=r["detail_type"] or "", gtd=r["detail_fantasy_status"] == "GTD", at=str(r["injury_date"] or "")[:10], rest=r["detail_type"] == "Rest" or bool(re.search("management|rest", (r["short_comment"] or "").lower())))
 except Exception as e: print("nba: no injury list this run (%s)" % type(e).__name__)
+# every team's games still to come, for the return window
+ahead = {}
+if os.path.exists(W("schedule.csv")):
+    for r in rows("schedule.csv"):
+        if r["season_type"] != "2" or r["status_type_name"] in ("STATUS_POSTPONED", "STATUS_CANCELED"): continue
+        for t in (r["home_id"], r["away_id"]):
+            if r["game_date"][:10] >= TODAY.isoformat() and r["game_date"][:10] not in teams.get(t, []): ahead.setdefault(t, set()).add((datetime.date.fromisoformat(r["game_date"][:10]) - TODAY).days)
 
 # ---------- links to Sleeper leagues ----------
 link = {}
@@ -81,11 +92,11 @@ for i, f in q.items():
     if h and h[0] == "Out" and h[1]:                       # out until a date: he cannot play the games before it
         try: due = (datetime.date.fromisoformat(str(h[1])[:10]) - TODAY).days
         except ValueError: due = 0
-        dl = left * 174 / 82                               # days left in the season
-        if due > dl: lost = left
-        else:                                              # the report's date is usually too early: count the days he will really miss, on average
-            c = back(due, (TODAY - datetime.date.fromisoformat(g[-1][0])).days if g else 60); lost = sum(1 - v for v in c[:int(dl)]) * 82 / 174
-            rb = [(TODAY + datetime.timedelta(days=x)).isoformat() if x is not None else None for x in (day(c, .25), day(c, .5), day(c, .65))]
+        if due > left * 174 / 82: lost = left              # not this season
+        else:                                              # the report's date is usually too early: count the games he will really miss, on average
+            x = news.get(i, {}); ds = sorted(ahead.get(p["team"], ())) or list(range(1, int(left * 174 / 82), 2)); td = teams[p["team"]]; f0 = g[-1][0] if g else ""; age = lambda a: (TODAY - a).days
+            c = curve(due, ds, sum(d > f0 for d in td) if g else len(td) + 3, age(datetime.date.fromisoformat(f0)) if g else 60, x.get("part", ""), age(datetime.date.fromisoformat(x["at"])) if x.get("at") else 10,
+                      age(x["since"]) if x else 0, x.get("gtd", False), x.get("rest", False)); lost = sum(1 - v for v in c); rb = window(c, ds, TODAY)
         eg = min(eg, max(0., left - lost) * .92)
     t = abbr.get(p["team"], ""); c = link.get(norm(NAMES.get(p["name"], p["name"])), []); m = next((x for x in c if x[2] == t), c[0] if c else None)
     sid = str(m[0]) if m and m[0] not in used else "e%d" % i; used.add(sid)
